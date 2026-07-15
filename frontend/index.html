@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI Travel Planning</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header>
+    <div class="wrap topbar">
+      <div>
+        <h1>AI Travel Planning</h1>
+        <p class="subtitle">Hệ thống tạo 4 phương án (Tournament). Bạn chọn dần từng cặp → duyệt từng phần → hệ thống học sở thích và lưu vào users.csv.</p>
+      </div>
+      <div class="status" id="dataStatus">Sẵn sàng</div>
+    </div>
+  </header>
+  <div class="wrap">
+    <main>
+      <section class="panel">
+        <div class="key-card">
+          <div class="key-row">
+            <p class="key-title">Google API key</p>
+            <span class="key-badge" id="keyBadge">Đang kiểm tra</span>
+          </div>
+          <p class="key-detail" id="keyDetail">Đang đọc trạng thái GOOGLE_API_KEY trên server.</p>
+          <div class="key-input-row">
+            <input id="apiKeyInput" type="password" autocomplete="off" placeholder="Nhập GOOGLE_API_KEY">
+            <button class="secondary-btn" id="saveKeyBtn" type="button">Nạp key</button>
+          </div>
+          <button class="secondary-btn" id="checkKeyBtn" type="button">Kiểm tra lại</button>
+          <button class="secondary-btn danger-btn" id="clearKeyBtn" type="button">Xóa key</button>
+        </div>
+        <div class="key-card">
+          <div class="key-row">
+            <p class="key-title">Người dùng mới?</p>
+            <button class="secondary-btn" id="newUserBtn" type="button">Làm khảo sát</button>
+          </div>
+          <p class="key-detail">Chưa có lịch sử? Trả lời 5 câu để hệ thống hiểu sở thích và tạo mã người dùng mới.</p>
+          <div id="surveyBox" class="survey-box" hidden></div>
+        </div>
+        <form id="planForm">
+          <label for="query">Yêu cầu lập kế hoạch</label>
+          <textarea id="query" name="query" required>Lập kế hoạch du lịch 4 ngày từ TP Hồ Chí Minh đến Đà Nẵng dưới 30 triệu. Tôi thích địa điểm lịch sử và hải sản.</textarea>
+          <div class="row">
+            <div>
+              <label for="userId">Mã người dùng</label>
+              <input id="userId" name="userId" type="number" min="1" value="1">
+            </div>
+            <div>
+              <label for="topK">Top điểm tham quan</label>
+              <input id="topK" name="topK" type="number" min="1" max="200" value="30">
+            </div>
+          </div>
+          <button id="submitBtn" type="submit">Tạo phương án</button>
+          <button id="smartBtn" type="button" class="secondary-btn">🏆 AI chọn giúp (đấu loại)</button>
+          <p class="example">Ngân sách nhập bằng VND: ví dụ "dưới 30 triệu", "25tr", hoặc "20.000.000". Mọi chi phí hiển thị bằng VND.</p>
+        </form>
+      </section>
+      <section class="result-panel">
+        <div class="result-head">
+          <h2 class="result-title">Kết quả</h2>
+          <div class="status" id="status">Chưa có truy vấn</div>
+        </div>
+        <div class="content" id="result">
+          <div class="timeline" id="processTimeline"></div>
+          <pre>Kết quả lập kế hoạch sẽ xuất hiện ở đây.</pre>
+        </div>
+      </section>
+    </main>
+  </div>
+  <script src="/app.js"></script>
+</body>
+</html>

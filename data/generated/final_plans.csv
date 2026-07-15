@@ -1,0 +1,5 @@
+user_id,strategy,destination,days,total_cost,total_travel_time_min,total_travel_distance_km,approved_tags,rejected_tags
+1,time_distance_efficient,Đà Nẵng,3,1095.99,48.0,24.2,biển|bảo tàng|gia đình|kiến trúc|lịch sử|phiêu lưu|thiên nhiên|yên tĩnh|đời sống đêm,biển|đời sống đêm|thiên nhiên
+1,preference,Đà Nẵng,3,910.63,148.0,74.2,biển|bảo tàng|gia đình|kiến trúc|lịch sử|thiên nhiên|yên tĩnh|đời sống đêm|ẩm thực địa phương,
+6,time_distance_efficient,Đà Nẵng,3,1042.09,132.0,65.9,biển|bảo tàng|gia đình|kiến trúc|lịch sử|thiên nhiên|yên tĩnh|đời sống đêm|ẩm thực địa phương,thiên nhiên|lịch sử|kiến trúc
+1,time_distance_efficient,Đà Nẵng,3,258.15,30.0,15.0,bảo tàng|gia đình|kiến trúc|lịch sử|yên tĩnh|đời sống đêm,

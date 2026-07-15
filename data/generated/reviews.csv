@@ -1,0 +1,121 @@
+review_id,user_id,poi_id,rating,review_text
+1,2,43,4,"Nơi này hơi quá du lịch hóa so với gu của tôi, dù chi tiết về yên tĩnh khá hay."
+2,4,70,3,Trải nghiệm yên tĩnh rất đáng nhớ và nhân viên hỗ trợ nhiệt tình.
+3,11,79,5,"Tôi rất thích yếu tố biển và không khí thanh bình, nhưng phần đắt đỏ làm tôi hơi thất vọng."
+4,1,4,2,Trải nghiệm yên tĩnh rất đáng nhớ và nhân viên hỗ trợ nhiệt tình.
+5,11,68,3,Trải nghiệm bảo tàng rất đáng nhớ và nhân viên hỗ trợ nhiệt tình.
+6,7,24,3,Rất hợp với người thích biển; nên cân nhắc nếu bạn không thích đông đúc.
+7,9,48,3,"Tôi rất thích yếu tố ẩm thực địa phương và không khí thanh bình, nhưng phần ồn ào làm tôi hơi thất vọng."
+8,10,52,4,"Nơi này hơi quá cay so với gu của tôi, dù chi tiết về lịch sử khá hay."
+9,12,21,3,Rất hợp với người thích thiên nhiên; nên cân nhắc nếu bạn không thích quá du lịch hóa.
+10,3,18,4,"Tôi rất thích yếu tố bảo tàng và không khí thanh bình, nhưng phần đông đúc làm tôi hơi thất vọng."
+11,8,25,5,"Tôi rất thích yếu tố kiến trúc và không khí thanh bình, nhưng phần xếp hàng lâu làm tôi hơi thất vọng."
+12,9,55,3,"Tôi rất thích yếu tố phiêu lưu và không khí thân thiện, nhưng phần ồn ào làm tôi hơi thất vọng."
+13,9,54,2,"Nơi này hơi ồn ào so với gu của tôi, dù chi tiết về ẩm thực địa phương khá hay."
+14,12,22,5,"Tôi rất thích yếu tố thiên nhiên và không khí địa phương, nhưng phần xếp hàng lâu làm tôi hơi thất vọng."
+15,11,45,4,"Tôi rất thích yếu tố bảo tàng và không khí thân thiện, nhưng phần đắt đỏ làm tôi hơi thất vọng."
+16,9,59,1,"Nơi này hơi ồn ào so với gu của tôi, dù chi tiết về gia đình khá hay."
+17,1,43,4,Trải nghiệm bảo tàng rất đáng nhớ và nhân viên hỗ trợ nhiệt tình.
+18,6,62,1,Trải nghiệm đời sống đêm rất đáng nhớ và nhân viên hỗ trợ nhiệt tình.
+19,4,29,5,"Tôi rất thích yếu tố lịch sử và không khí thanh bình, nhưng phần đông đúc làm tôi hơi thất vọng."
+20,10,48,2,Trải nghiệm gia đình rất đáng nhớ và nhân viên hỗ trợ nhiệt tình.
+21,10,57,3,"Tôi rất thích yếu tố bảo tàng và không khí thanh bình, nhưng phần quá du lịch hóa làm tôi hơi thất vọng."
+22,4,71,1,Trải nghiệm kiến trúc rất đáng nhớ và nhân viên hỗ trợ nhiệt tình.
+23,4,68,4,"Nơi này hơi đông đúc so với gu của tôi, dù chi tiết về yên tĩnh khá hay."
+24,4,70,5,"Tôi rất thích yếu tố kiến trúc và không khí địa phương, nhưng phần đông đúc làm tôi hơi thất vọng."
+25,2,57,5,"Tôi rất thích yếu tố lịch sử và không khí thân thiện, nhưng phần xếp hàng lâu làm tôi hơi thất vọng."
+26,9,14,5,Rất hợp với người thích gia đình; nên cân nhắc nếu bạn không thích ồn ào.
+27,8,12,3,"Tôi rất thích yếu tố kiến trúc và không khí địa phương, nhưng phần xếp hàng lâu làm tôi hơi thất vọng."
+28,1,48,4,Rất hợp với người thích kiến trúc; nên cân nhắc nếu bạn không thích đông đúc.
+29,2,18,3,Rất hợp với người thích yên tĩnh; nên cân nhắc nếu bạn không thích quá du lịch hóa.
+30,12,46,1,Trải nghiệm kiến trúc rất đáng nhớ và nhân viên hỗ trợ nhiệt tình.
+31,5,16,4,Trải nghiệm thiên nhiên rất đáng nhớ và nhân viên hỗ trợ nhiệt tình.
+32,1,78,3,Trải nghiệm yên tĩnh rất đáng nhớ và nhân viên hỗ trợ nhiệt tình.
+33,10,15,2,Trải nghiệm lịch sử rất đáng nhớ và nhân viên hỗ trợ nhiệt tình.
+34,12,58,4,"Tôi rất thích yếu tố kiến trúc và không khí thanh bình, nhưng phần xếp hàng lâu làm tôi hơi thất vọng."
+35,2,10,4,Rất hợp với người thích yên tĩnh; nên cân nhắc nếu bạn không thích quá du lịch hóa.
+36,11,49,1,Trải nghiệm bảo tàng rất đáng nhớ và nhân viên hỗ trợ nhiệt tình.
+37,1,44,1,"Nơi này hơi xếp hàng lâu so với gu của tôi, dù chi tiết về kiến trúc khá hay."
+38,2,24,4,Rất hợp với người thích yên tĩnh; nên cân nhắc nếu bạn không thích đông đúc.
+39,7,30,2,Trải nghiệm gia đình rất đáng nhớ và nhân viên hỗ trợ nhiệt tình.
+40,5,17,5,Rất hợp với người thích phiêu lưu; nên cân nhắc nếu bạn không thích đắt đỏ.
+41,8,43,1,Trải nghiệm lịch sử rất đáng nhớ và nhân viên hỗ trợ nhiệt tình.
+42,6,75,3,Rất hợp với người thích phiêu lưu; nên cân nhắc nếu bạn không thích đông đúc.
+43,8,78,4,Rất hợp với người thích yên tĩnh; nên cân nhắc nếu bạn không thích xếp hàng lâu.
+44,5,9,3,Rất hợp với người thích đời sống đêm; nên cân nhắc nếu bạn không thích quá du lịch hóa.
+45,9,13,4,"Tôi rất thích yếu tố phiêu lưu và không khí địa phương, nhưng phần ồn ào làm tôi hơi thất vọng."
+46,4,19,3,Trải nghiệm kiến trúc rất đáng nhớ và nhân viên hỗ trợ nhiệt tình.
+47,9,32,3,Trải nghiệm ẩm thực địa phương rất đáng nhớ và nhân viên hỗ trợ nhiệt tình.
+48,11,42,4,Rất hợp với người thích kiến trúc; nên cân nhắc nếu bạn không thích đắt đỏ.
+49,3,18,4,"Nơi này hơi đông đúc so với gu của tôi, dù chi tiết về phiêu lưu khá hay."
+50,7,73,4,"Tôi rất thích yếu tố biển và không khí thanh bình, nhưng phần đông đúc làm tôi hơi thất vọng."
+51,12,40,5,"Tôi rất thích yếu tố thiên nhiên và không khí thanh bình, nhưng phần xếp hàng lâu làm tôi hơi thất vọng."
+52,2,75,3,Trải nghiệm lịch sử rất đáng nhớ và nhân viên hỗ trợ nhiệt tình.
+53,12,55,2,"Nơi này hơi quá du lịch hóa so với gu của tôi, dù chi tiết về yên tĩnh khá hay."
+54,5,33,1,Trải nghiệm phiêu lưu rất đáng nhớ và nhân viên hỗ trợ nhiệt tình.
+55,4,7,4,Rất hợp với người thích lịch sử; nên cân nhắc nếu bạn không thích đắt đỏ.
+56,9,13,5,"Tôi rất thích yếu tố phiêu lưu và không khí thanh bình, nhưng phần ồn ào làm tôi hơi thất vọng."
+57,1,11,2,Trải nghiệm kiến trúc rất đáng nhớ và nhân viên hỗ trợ nhiệt tình.
+58,1,25,4,"Tôi rất thích yếu tố yên tĩnh và không khí thân thiện, nhưng phần đắt đỏ làm tôi hơi thất vọng."
+59,1,28,4,"Tôi rất thích yếu tố yên tĩnh và không khí thân thiện, nhưng phần xếp hàng lâu làm tôi hơi thất vọng."
+60,7,79,3,"Tôi rất thích yếu tố biển và không khí địa phương, nhưng phần đông đúc làm tôi hơi thất vọng."
+61,2,79,4,"Nơi này hơi đông đúc so với gu của tôi, dù chi tiết về yên tĩnh khá hay."
+62,1,4,4,Trải nghiệm yên tĩnh rất đáng nhớ và nhân viên hỗ trợ nhiệt tình.
+63,10,43,3,"Tôi rất thích yếu tố lịch sử và không khí thanh bình, nhưng phần quá cay làm tôi hơi thất vọng."
+64,3,68,3,Trải nghiệm phiêu lưu rất đáng nhớ và nhân viên hỗ trợ nhiệt tình.
+65,9,76,5,Rất hợp với người thích phiêu lưu; nên cân nhắc nếu bạn không thích ồn ào.
+66,5,62,4,Trải nghiệm phiêu lưu rất đáng nhớ và nhân viên hỗ trợ nhiệt tình.
+67,9,36,3,Rất hợp với người thích ẩm thực địa phương; nên cân nhắc nếu bạn không thích ồn ào.
+68,9,61,3,Rất hợp với người thích đời sống đêm; nên cân nhắc nếu bạn không thích ồn ào.
+69,7,12,5,"Tôi rất thích yếu tố gia đình và không khí thanh bình, nhưng phần đông đúc làm tôi hơi thất vọng."
+70,9,27,2,Trải nghiệm phiêu lưu rất đáng nhớ và nhân viên hỗ trợ nhiệt tình.
+71,3,21,4,Rất hợp với người thích phiêu lưu; nên cân nhắc nếu bạn không thích đông đúc.
+72,4,45,3,Rất hợp với người thích lịch sử; nên cân nhắc nếu bạn không thích đắt đỏ.
+73,2,2,3,"Nơi này hơi xếp hàng lâu so với gu của tôi, dù chi tiết về lịch sử khá hay."
+74,1,30,2,"Nơi này hơi xếp hàng lâu so với gu của tôi, dù chi tiết về bảo tàng khá hay."
+75,1,33,2,"Nơi này hơi xếp hàng lâu so với gu của tôi, dù chi tiết về kiến trúc khá hay."
+76,6,27,4,Trải nghiệm phiêu lưu rất đáng nhớ và nhân viên hỗ trợ nhiệt tình.
+77,4,73,3,Trải nghiệm gia đình rất đáng nhớ và nhân viên hỗ trợ nhiệt tình.
+78,5,12,2,"Nơi này hơi đắt đỏ so với gu của tôi, dù chi tiết về đời sống đêm khá hay."
+79,6,79,3,Rất hợp với người thích đời sống đêm; nên cân nhắc nếu bạn không thích đông đúc.
+80,4,47,3,Rất hợp với người thích kiến trúc; nên cân nhắc nếu bạn không thích đắt đỏ.
+81,5,4,4,"Tôi rất thích yếu tố phiêu lưu và không khí thanh bình, nhưng phần đắt đỏ làm tôi hơi thất vọng."
+82,3,65,5,Rất hợp với người thích bảo tàng; nên cân nhắc nếu bạn không thích đông đúc.
+83,7,12,1,"Nơi này hơi đông đúc so với gu của tôi, dù chi tiết về kiến trúc khá hay."
+84,10,31,5,"Tôi rất thích yếu tố lịch sử và không khí thanh bình, nhưng phần quá cay làm tôi hơi thất vọng."
+85,10,30,3,"Tôi rất thích yếu tố gia đình và không khí thân thiện, nhưng phần quá du lịch hóa làm tôi hơi thất vọng."
+86,1,41,3,"Tôi rất thích yếu tố kiến trúc và không khí địa phương, nhưng phần đông đúc làm tôi hơi thất vọng."
+87,9,55,5,Rất hợp với người thích đời sống đêm; nên cân nhắc nếu bạn không thích ồn ào.
+88,3,70,3,"Nơi này hơi đông đúc so với gu của tôi, dù chi tiết về phiêu lưu khá hay."
+89,4,29,4,Rất hợp với người thích kiến trúc; nên cân nhắc nếu bạn không thích đắt đỏ.
+90,5,9,5,"Tôi rất thích yếu tố phiêu lưu và không khí địa phương, nhưng phần đắt đỏ làm tôi hơi thất vọng."
+91,6,35,4,"Tôi rất thích yếu tố biển và không khí thân thiện, nhưng phần đông đúc làm tôi hơi thất vọng."
+92,9,37,4,Trải nghiệm ẩm thực địa phương rất đáng nhớ và nhân viên hỗ trợ nhiệt tình.
+93,6,70,4,Rất hợp với người thích phiêu lưu; nên cân nhắc nếu bạn không thích đông đúc.
+94,7,19,4,Trải nghiệm gia đình rất đáng nhớ và nhân viên hỗ trợ nhiệt tình.
+95,4,26,3,"Tôi rất thích yếu tố kiến trúc và không khí thân thiện, nhưng phần quá cay làm tôi hơi thất vọng."
+96,7,72,1,Trải nghiệm biển rất đáng nhớ và nhân viên hỗ trợ nhiệt tình.
+97,8,61,5,Rất hợp với người thích đời sống đêm; nên cân nhắc nếu bạn không thích xếp hàng lâu.
+98,7,46,3,Trải nghiệm gia đình rất đáng nhớ và nhân viên hỗ trợ nhiệt tình.
+99,2,70,4,Trải nghiệm lịch sử rất đáng nhớ và nhân viên hỗ trợ nhiệt tình.
+100,12,45,3,Rất hợp với người thích yên tĩnh; nên cân nhắc nếu bạn không thích xếp hàng lâu.
+101,9,47,2,Trải nghiệm phiêu lưu rất đáng nhớ và nhân viên hỗ trợ nhiệt tình.
+102,3,59,3,Trải nghiệm phiêu lưu rất đáng nhớ và nhân viên hỗ trợ nhiệt tình.
+103,7,16,1,Trải nghiệm kiến trúc rất đáng nhớ và nhân viên hỗ trợ nhiệt tình.
+104,6,46,1,"Nơi này hơi đông đúc so với gu của tôi, dù chi tiết về đời sống đêm khá hay."
+105,5,51,5,"Tôi rất thích yếu tố đời sống đêm và không khí địa phương, nhưng phần quá du lịch hóa làm tôi hơi thất vọng."
+106,8,23,4,Rất hợp với người thích kiến trúc; nên cân nhắc nếu bạn không thích xếp hàng lâu.
+107,9,31,1,"Nơi này hơi ồn ào so với gu của tôi, dù chi tiết về ẩm thực địa phương khá hay."
+108,9,26,3,"Tôi rất thích yếu tố đời sống đêm và không khí thân thiện, nhưng phần ồn ào làm tôi hơi thất vọng."
+109,5,70,3,Trải nghiệm đời sống đêm rất đáng nhớ và nhân viên hỗ trợ nhiệt tình.
+110,8,12,4,Rất hợp với người thích lịch sử; nên cân nhắc nếu bạn không thích xếp hàng lâu.
+111,5,80,3,"Nơi này hơi đắt đỏ so với gu của tôi, dù chi tiết về đời sống đêm khá hay."
+112,1,38,2,Trải nghiệm yên tĩnh rất đáng nhớ và nhân viên hỗ trợ nhiệt tình.
+113,7,75,2,Trải nghiệm ẩm thực địa phương rất đáng nhớ và nhân viên hỗ trợ nhiệt tình.
+114,6,10,4,"Nơi này hơi đông đúc so với gu của tôi, dù chi tiết về biển khá hay."
+115,8,4,4,"Nơi này hơi xếp hàng lâu so với gu của tôi, dù chi tiết về yên tĩnh khá hay."
+116,7,61,4,"Nơi này hơi đông đúc so với gu của tôi, dù chi tiết về ẩm thực địa phương khá hay."
+117,3,66,5,Rất hợp với người thích phiêu lưu; nên cân nhắc nếu bạn không thích đông đúc.
+118,1,38,1,"Nơi này hơi xếp hàng lâu so với gu của tôi, dù chi tiết về bảo tàng khá hay."
+119,2,29,4,"Tôi rất thích yếu tố lịch sử và không khí thanh bình, nhưng phần xếp hàng lâu làm tôi hơi thất vọng."
+120,2,28,4,Rất hợp với người thích yên tĩnh; nên cân nhắc nếu bạn không thích quá du lịch hóa.

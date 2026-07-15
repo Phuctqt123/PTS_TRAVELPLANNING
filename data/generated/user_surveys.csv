@@ -1,0 +1,6 @@
+user_id,strategy,budget_level,likes,dislikes,weights,answers
+13,cost_efficient,tiết kiệm,lịch sử|bảo tàng|kiến trúc,đông đúc,"{""cost"": 1.5, ""rating"": 1.0}","{""q1"": ""B"", ""q2"": ""A"", ""q3"": ""A"", ""q4"": ""D"", ""q5"": ""A""}"
+14,discovery,cao cấp,thiên nhiên|phiêu lưu,,"{""diversity"": 1.0, ""rating"": 1.5, ""distance"": 0.5}","{""q1"": ""C"", ""q2"": ""D"", ""q3"": ""C"", ""q4"": ""D"", ""q5"": ""B""}"
+15,discovery,trung bình,yên tĩnh|biển,đông đúc,"{""diversity"": 1.0, ""quiet"": 1.0}","{""q1"": ""A"", ""q2"": ""D"", ""q3"": ""B"", ""q4"": ""B"", ""q5"": ""A""}"
+16,preference,trung bình,yên tĩnh|biển,đông đúc,"{""preference"": 1.0, ""quiet"": 1.0}","{""q1"": ""A"", ""q2"": ""C"", ""q3"": ""B"", ""q4"": ""B"", ""q5"": ""A""}"
+17,cost_efficient,tiết kiệm,yên tĩnh|biển,đông đúc,"{""cost"": 1.5, ""quiet"": 1.0}","{""q1"": ""A"", ""q2"": ""A"", ""q3"": ""A"", ""q4"": ""B"", ""q5"": ""A""}"

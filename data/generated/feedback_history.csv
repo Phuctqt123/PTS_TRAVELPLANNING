@@ -1,0 +1,8 @@
+user_id,strategy,approved,rejected,learned_likes,learned_dislikes
+1,time_distance_efficient,flight|hotel|restaurants,attractions,lãng mạn|phục vụ nhanh|bữa sáng,biển|đời sống đêm|thiên nhiên
+1,preference,flight|hotel|restaurants|attractions,,lãng mạn|phục vụ nhanh|thiên nhiên|lịch sử|biển,
+6,time_distance_efficient,flight|hotel|restaurants,attractions,lãng mạn|phục vụ nhanh|hồ bơi,thiên nhiên|lịch sử|kiến trúc
+1,preference,flight|hotel|restaurants|attractions,,lãng mạn|phục vụ nhanh|thiên nhiên|lịch sử|biển,
+1,cost_efficient,flight|hotel|restaurants|attractions,,lãng mạn|phục vụ nhanh|thiên nhiên|biển|lịch sử,
+1,preference,restaurants|attractions,flight|hotel,lãng mạn|yên tĩnh|phục vụ nhanh|thiên nhiên|lịch sử,trung tâm|hồ bơi
+1,time_distance_efficient,restaurants,flight|hotel|attractions,ẩm thực địa phương|lãng mạn|phục vụ nhanh,lịch sử|đời sống đêm

@@ -1,0 +1,23 @@
+Kế hoạch du lịch AI: TP Hồ Chí Minh -> Đà Nẵng
+Ngân sách: $1200.00 | Tổng chi phí: phụ thuộc dữ liệu sinh | Điểm phù hợp sở thích: phụ thuộc dữ liệu sinh
+
+Chuyến bay: chọn chuyến bay phù hợp có giá tốt nhất
+
+NGÀY 1
+- Bữa sáng: nhà hàng được xếp hạng cao
+- Bữa trưa: nhà hàng được xếp hạng cao
+- Bữa tối: nhà hàng được xếp hạng cao
+- Điểm tham quan:
+  * điểm tham quan phù hợp với sở thích lịch sử / kiến trúc / bảo tàng
+- Khách sạn: khách sạn phù hợp có giá tốt
+- Chi phí trong ngày: được tính từ bữa ăn, khách sạn và điểm tham quan
+
+Kiểm tra ràng buộc:
+- ngân sách: ĐẠT
+- chuyến bay: ĐẠT
+- loại phòng: ĐẠT
+- thời gian trong ngày: ĐẠT
+- số điểm tham quan mỗi ngày: ĐẠT
+- lịch bữa ăn: ĐẠT
+- không lặp điểm tham quan: ĐẠT
+- giờ mở cửa: ĐẠT
