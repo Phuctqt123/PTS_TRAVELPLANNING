@@ -1,0 +1,51 @@
+attraction_id,city,name,description,tags,price,duration,opening_hours,rating,lat,lon
+1,Đà Nẵng,Cầu Rồng,"Cầu hình rồng biểu tượng Đà Nẵng, phun lửa và nước vào cuối tuần.",kiến trúc|đời sống đêm,0.0,1.0,00:00-23:59,4.5,16.0612,108.2274
+2,Đà Nẵng,Bà Nà Hills,"Khu du lịch trên núi với cáp treo, làng Pháp cổ và khí hậu mát mẻ.",thiên nhiên|gia đình,32.0,5.0,07:00-22:00,4.4,15.9958,107.9967
+3,Đà Nẵng,Cầu Vàng (Golden Bridge),Cây cầu vàng nổi tiếng được nâng đỡ bởi đôi bàn tay đá khổng lồ tại Bà Nà Hills.,kiến trúc|thiên nhiên,0.0,1.0,07:00-21:00,4.6,15.9989,107.9953
+4,Đà Nẵng,Ngũ Hành Sơn (Marble Mountains),Cụm năm ngọn núi đá cẩm thạch với hang động và chùa chiền cổ.,thiên nhiên|lịch sử,2.5,2.5,07:00-17:30,4.4,16.0022,108.2609
+5,Đà Nẵng,Chùa Linh Ứng Bãi Bụt (Lady Buddha),Ngôi chùa lớn trên bán đảo Sơn Trà với tượng Phật Bà cao nhất Việt Nam.,lịch sử|yên tĩnh,0.0,1.5,06:00-21:00,4.7,16.1002,108.2778
+6,Đà Nẵng,Bãi biển Mỹ Khê,Bãi biển cát trắng nổi tiếng được Forbes bình chọn là một trong những bãi biển đẹp nhất hành tinh.,biển|gia đình,0.0,2.0,00:00-23:59,4.5,16.0544,108.2497
+7,Đà Nẵng,Bán đảo Sơn Trà,Bán đảo rừng nguyên sinh với voọc chà vá chân nâu quý hiếm và nhiều điểm ngắm cảnh.,thiên nhiên|phiêu lưu,0.0,3.0,06:00-18:00,4.5,16.1233,108.29
+8,Đà Nẵng,Chợ Hàn,"Khu chợ truyền thống sầm uất bán hải sản, đặc sản và hàng lưu niệm.",ẩm thực địa phương|đời sống đêm,0.0,1.0,06:00-19:00,4.2,16.0708,108.2238
+9,Đà Nẵng,Nhà thờ Con Gà,Nhà thờ Công giáo màu hồng cổ kính được xây từ thời Pháp thuộc.,kiến trúc|lịch sử,0.0,0.5,06:00-17:00,4.3,16.0678,108.2208
+10,Đà Nẵng,Bảo tàng Điêu khắc Chăm,Bảo tàng lưu giữ bộ sưu tập điêu khắc Chăm Pa lớn nhất thế giới.,bảo tàng|lịch sử,1.6,1.0,07:30-17:00,4.4,16.0594,108.2231
+11,Đà Nẵng,Suối khoáng nóng Núi Thần Tài,Khu nghỉ dưỡng suối khoáng nóng tự nhiên giữa núi rừng phía tây Đà Nẵng.,thiên nhiên|gia đình,10.0,3.0,08:00-21:00,4.3,15.9333,108.0167
+12,Đà Nẵng,Công viên Châu Á (Asia Park),Công viên giải trí với vòng quay Sun Wheel và các trò chơi cảm giác mạnh.,gia đình|đời sống đêm,8.0,3.0,15:00-22:00,4.2,16.0369,108.22833
+13,Đà Nẵng,Bảo tàng Đà Nẵng,Bảo tàng trưng bày lịch sử và văn hóa thành phố Đà Nẵng qua các thời kỳ.,bảo tàng|lịch sử,1.2,1.0,07:30-17:00,4.1,16.0728,108.2231
+14,Đà Nẵng,Đèo Hải Vân,Con đèo ven biển hùng vĩ nối Đà Nẵng và Huế với tầm nhìn toàn cảnh núi biển.,thiên nhiên|phiêu lưu,0.0,2.0,00:00-23:59,4.6,16.1987,108.1295
+15,Đà Nẵng,Chùa Quán Thế Âm,"Ngôi chùa cổ nằm dưới chân Ngũ Hành Sơn, nổi tiếng với động Quan Âm.",lịch sử|yên tĩnh,0.0,1.0,06:00-18:00,4.4,16.0,108.2611
+16,Đà Nẵng,Cầu Tình Yêu & Cá Chép hóa Rồng,Cây cầu lãng mạn bên sông Hàn với tượng cá chép hóa rồng nổi bật về đêm.,kiến trúc|đời sống đêm,0.0,0.5,00:00-23:59,4.1,16.0619,108.2288
+17,Đà Nẵng,Công viên Biển Đông,"Công viên ven biển rộng rãi với tượng cá chép, phù hợp dạo chơi buổi tối.",biển|gia đình,0.0,1.5,00:00-23:59,4.3,16.0731,108.2461
+18,Đà Nẵng,Chợ đêm Sơn Trà,Chợ đêm ven biển sôi động với ẩm thực đường phố và hải sản tươi sống.,ẩm thực địa phương|đời sống đêm,0.0,1.5,17:00-24:00,4.2,16.06045,108.2282
+19,Đà Nẵng,Bãi biển Bắc Mỹ An,"Bãi biển yên tĩnh gần khu resort cao cấp, thích hợp thư giãn buổi sáng.",biển|yên tĩnh,0.0,1.5,00:00-23:59,4.4,16.035,108.2472
+20,Đà Nẵng,Chùa Tam Thai,"Ngôi chùa cổ trên đỉnh Thủy Sơn thuộc quần thể Ngũ Hành Sơn, xây từ thế kỷ 17.",lịch sử|kiến trúc|yên tĩnh,1.6,1.0,07:00-17:30,4.6,16.0033,108.2621
+21,Đà Nẵng,Động Âm Phủ,Hang động kỳ bí trong Ngũ Hành Sơn tái hiện cảnh thiên đường và địa ngục theo tín ngưỡng dân gian.,phiêu lưu|lịch sử|kiến trúc,0.8,0.8,07:00-17:30,4.4,15.9975,108.265
+22,Đà Nẵng,Làng đá mỹ nghệ Non Nước,Làng nghề điêu khắc đá hơn 400 năm tuổi dưới chân Ngũ Hành Sơn.,kiến trúc|gia đình|lịch sử,0.0,1.0,08:00-18:00,4.3,16.0009,108.2634
+23,Đà Nẵng,Bảo tàng Văn hóa Phật giáo,Bảo tàng Phật giáo đầu tiên của Việt Nam nằm trong khuôn viên chùa Quán Thế Âm.,bảo tàng|lịch sử|yên tĩnh,0.8,1.0,08:00-17:00,4.5,15.997,108.2645
+24,Đà Nẵng,Chùa Kim Sơn,Ngôi chùa nhỏ tĩnh lặng nằm trong cụm núi Kim Sơn thuộc Ngũ Hành Sơn.,lịch sử|kiến trúc|yên tĩnh,0.0,0.8,07:00-17:30,4.4,15.9975,108.2607
+25,Đà Nẵng,Làng cổ Túy Loan,"Ngôi làng hơn 500 năm tuổi nổi tiếng với đình làng cổ và nghề làm bánh tráng, mì Quảng truyền thống.",lịch sử|gia đình|ẩm thực địa phương,0.0,2.0,07:00-18:00,4.3,15.999,108.043
+26,Đà Nẵng,Chợ Cồn,Khu chợ truyền thống sầm uất bậc nhất Đà Nẵng với đủ loại đặc sản và hàng hóa địa phương.,ẩm thực địa phương|đời sống đêm|gia đình,0.0,1.5,06:00-19:00,4.2,16.07,108.217
+27,Đà Nẵng,Bảo tàng Mỹ thuật Đà Nẵng,Bảo tàng trưng bày hơn 2.600 tác phẩm mỹ thuật hiện đại và dân gian của khu vực miền Trung.,bảo tàng|kiến trúc|yên tĩnh,0.8,1.5,08:00-17:00,4.3,16.0726,108.2167
+28,Đà Nẵng,Làng chài Nam Ô,Làng chài cổ nổi tiếng với nghề làm nước mắm truyền thống và ghềnh đá ven biển hoang sơ.,biển|ẩm thực địa phương|lịch sử,0.0,2.0,00:00-23:59,4.4,16.1175,108.16
+29,Đà Nẵng,Hải Vân Quan,"Di tích cửa ải cổ trên đỉnh đèo Hải Vân, mệnh danh thiên hạ đệ nhất hùng quan.",lịch sử|kiến trúc|thiên nhiên,1.6,1.5,07:00-17:00,4.7,16.1988,108.1313
+30,Đà Nẵng,Cầu Thuận Phước,Cầu treo dây võng dài nhất Việt Nam nằm ngay cửa sông Hàn đổ ra biển.,kiến trúc|biển|đời sống đêm,0.0,0.5,00:00-23:59,4.5,16.0825,108.2135
+31,Đà Nẵng,Cầu Sông Hàn,"Cây cầu quay đầu tiên do người Việt thiết kế, nổi tiếng với màn xoay nhịp giữa đêm.",kiến trúc|đời sống đêm|gia đình,0.0,0.5,00:00-23:59,4.6,16.0736,108.227
+32,Đà Nẵng,Công viên APEC Đà Nẵng,Công viên ven sông Hàn với các tác phẩm điêu khắc nghệ thuật của các quốc gia APEC.,gia đình|yên tĩnh|kiến trúc,0.0,1.0,00:00-23:59,4.3,16.0705,108.2245
+33,Đà Nẵng,Bảo tàng Đồng Đình,"Bảo tàng tư nhân độc đáo giữa rừng Sơn Trà, trưng bày cổ vật và nghệ thuật đương đại.",bảo tàng|thiên nhiên|yên tĩnh,1.2,1.5,08:00-17:00,4.5,16.12,108.28
+34,Đà Nẵng,Bãi biển Xuân Thiều,"Bãi biển yên bình ít khách du lịch, thích hợp nghỉ ngơi và ngắm hoàng hôn.",biển|thiên nhiên|gia đình,0.0,2.0,00:00-23:59,4.4,16.105,108.18
+35,Đà Nẵng,Suối Lương - Hải Vân Park,Khu du lịch sinh thái với suối đá và thác nước mát lành dưới chân đèo Hải Vân.,thiên nhiên|phiêu lưu|gia đình,2.0,2.5,07:00-18:00,4.2,16.183,108.1356
+36,Đà Nẵng,Chùa Pháp Lâm,Ngôi chùa lớn và cổ kính là trụ sở Giáo hội Phật giáo thành phố Đà Nẵng.,lịch sử|kiến trúc|yên tĩnh,0.0,0.8,05:00-21:00,4.5,16.0665,108.209
+37,Đà Nẵng,Ghềnh Bàng,"Bãi đá hoang sơ trên bán đảo Sơn Trà, điểm cắm trại và ngắm biển tuyệt đẹp.",biển|thiên nhiên|phiêu lưu,0.0,1.5,00:00-23:59,4.3,16.135,108.295
+38,Đà Nẵng,Đỉnh Bàn Cờ,"Đỉnh núi cao nhất bán đảo Sơn Trà, nơi lý tưởng để săn mây và ngắm toàn cảnh Đà Nẵng.",thiên nhiên|phiêu lưu,0.0,3.0,05:00-18:00,4.5,16.1213,108.2858
+39,Đà Nẵng,Nhà trưng bày Hoàng Sa,Nhà trưng bày lưu giữ tư liệu khẳng định chủ quyền quần đảo Hoàng Sa của Việt Nam.,bảo tàng|lịch sử,0.0,1.0,08:00-17:00,4.4,16.1004,108.2453
+40,Đà Nẵng,Bãi biển Làng Vân,"Bãi biển hoang sơ dưới chân đèo Hải Vân, từng là làng phong xưa nay mang vẻ đẹp tĩnh lặng khác biệt.",biển|phiêu lưu,0.0,2.5,06:00-18:00,4.3,16.1943,108.1261
+41,Đà Nẵng,Công viên 29 Tháng 3,"Công viên hồ nước rộng lớn giữa lòng thành phố, nơi người dân tập thể dục và thư giãn mỗi ngày.",gia đình|yên tĩnh,0.0,1.5,05:00-22:00,4.2,16.06405,108.20985
+42,Đà Nẵng,Cầu Nguyễn Văn Trỗi,"Cây cầu sắt cổ hơn nửa thế kỷ tuổi bắc qua sông Hàn, nay là cầu đi bộ ngắm cảnh về đêm.",kiến trúc|lịch sử,0.0,0.5,00:00-23:59,4.4,16.0666,108.2278
+43,Đà Nẵng,Chợ đêm Helio Center,Khu chợ đêm hiện đại với ẩm thực đường phố và không gian giải trí sôi động cho giới trẻ.,đời sống đêm|ẩm thực địa phương,0.0,2.0,17:00-23:00,4.1,16.0459,108.2246
+44,Đà Nẵng,Chùa Phổ Đà,"Ngôi cổ tự hơn 80 năm tuổi giữa lòng quận Hải Châu, không gian thanh tịnh cho phật tử hành hương.",kiến trúc|yên tĩnh,0.0,1.0,06:00-20:00,4.5,16.05875,108.21835
+45,Đà Nẵng,Đình làng Hải Châu,"Ngôi đình cổ gắn với lịch sử hình thành vùng đất Hải Châu, lưu giữ nhiều sắc phong quý giá.",lịch sử|kiến trúc,0.0,0.8,07:00-17:00,4.3,16.067,108.217
+46,Đà Nẵng,Chợ đầu mối thủy sản Thọ Quang,Chợ cá lớn nhất Đà Nẵng nhộn nhịp lúc rạng sáng khi tàu cá cập bến mang hải sản tươi vào bờ.,ẩm thực địa phương|đời sống đêm,0.0,1.5,02:00-06:00,4.0,16.1181,108.2314
+47,Đà Nẵng,Bãi Rạng (Sơn Trà),Bãi biển hoang sơ trên bán đảo Sơn Trà nổi tiếng với làn nước trong xanh thích hợp lặn ngắm san hô.,biển|thiên nhiên,0.0,2.0,06:00-17:00,4.4,16.1447,108.3105
+48,Đà Nẵng,Chùa Từ Tâm,Ngôi chùa nhỏ nép mình bên núi Ngũ Hành Sơn được người dân tin là linh thiêng cầu duyên.,yên tĩnh|kiến trúc,0.0,0.8,06:00-20:00,4.3,16.0028,108.2635
+49,Đà Nẵng,Bãi biển Nguyễn Tất Thành,"Bãi biển dài chạy dọc phía tây bắc thành phố, nổi tiếng với hoàng hôn tuyệt đẹp và không khí trong lành.",biển|gia đình,0.0,1.5,05:00-21:00,4.2,16.1055,108.1955
+50,Đà Nẵng,Công viên Thanh Niên,"Công viên xanh mát với hồ nước và khu vui chơi, điểm hẹn quen thuộc của người dân địa phương.",gia đình|yên tĩnh,0.0,1.0,05:00-22:00,4.1,16.0503,108.215

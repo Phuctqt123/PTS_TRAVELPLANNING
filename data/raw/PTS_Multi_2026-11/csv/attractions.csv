@@ -1,0 +1,201 @@
+attraction_id,city,name,description,tags,price,duration,opening_hours,rating,lat,lon
+1,Đà Nẵng,Cầu Rồng,"Cầu hình rồng biểu tượng Đà Nẵng, phun lửa và nước vào cuối tuần.",kiến trúc|đời sống đêm,0,1,00:00-23:59,4.5,16.06120,108.22740
+2,Đà Nẵng,Bà Nà Hills,"Khu du lịch trên núi với cáp treo, làng Pháp cổ và khí hậu mát mẻ.",thiên nhiên|gia đình,32,5,07:00-22:00,4.4,15.99580,107.99670
+3,Đà Nẵng,Cầu Vàng (Golden Bridge),Cây cầu vàng nổi tiếng được nâng đỡ bởi đôi bàn tay đá khổng lồ tại Bà Nà Hills.,kiến trúc|thiên nhiên,0,1,07:00-21:00,4.6,15.99890,107.99530
+4,Đà Nẵng,Ngũ Hành Sơn (Marble Mountains),Cụm năm ngọn núi đá cẩm thạch với hang động và chùa chiền cổ.,thiên nhiên|lịch sử,2.5,2.5,07:00-17:30,4.4,16.00220,108.26090
+5,Đà Nẵng,Chùa Linh Ứng Bãi Bụt (Lady Buddha),Ngôi chùa lớn trên bán đảo Sơn Trà với tượng Phật Bà cao nhất Việt Nam.,lịch sử|yên tĩnh,0,1.5,06:00-21:00,4.7,16.10020,108.27780
+6,Đà Nẵng,Bãi biển Mỹ Khê,Bãi biển cát trắng nổi tiếng được Forbes bình chọn là một trong những bãi biển đẹp nhất hành tinh.,biển|gia đình,0,2,00:00-23:59,4.5,16.05440,108.24970
+7,Đà Nẵng,Bán đảo Sơn Trà,Bán đảo rừng nguyên sinh với voọc chà vá chân nâu quý hiếm và nhiều điểm ngắm cảnh.,thiên nhiên|phiêu lưu,0,3,06:00-18:00,4.5,16.12330,108.29000
+8,Đà Nẵng,Chợ Hàn,"Khu chợ truyền thống sầm uất bán hải sản, đặc sản và hàng lưu niệm.",ẩm thực địa phương|đời sống đêm,0,1,06:00-19:00,4.2,16.07080,108.22380
+9,Đà Nẵng,Nhà thờ Con Gà,Nhà thờ Công giáo màu hồng cổ kính được xây từ thời Pháp thuộc.,kiến trúc|lịch sử,0,0.5,06:00-17:00,4.3,16.06780,108.22080
+10,Đà Nẵng,Bảo tàng Điêu khắc Chăm,Bảo tàng lưu giữ bộ sưu tập điêu khắc Chăm Pa lớn nhất thế giới.,bảo tàng|lịch sử,1.6,1,07:30-17:00,4.4,16.05940,108.22310
+11,Đà Nẵng,Suối khoáng nóng Núi Thần Tài,Khu nghỉ dưỡng suối khoáng nóng tự nhiên giữa núi rừng phía tây Đà Nẵng.,thiên nhiên|gia đình,10,3,08:00-21:00,4.3,15.93330,108.01670
+12,Đà Nẵng,Công viên Châu Á (Asia Park),Công viên giải trí với vòng quay Sun Wheel và các trò chơi cảm giác mạnh.,gia đình|đời sống đêm,8,3,15:00-22:00,4.2,16.03690,108.22833
+13,Đà Nẵng,Bảo tàng Đà Nẵng,Bảo tàng trưng bày lịch sử và văn hóa thành phố Đà Nẵng qua các thời kỳ.,bảo tàng|lịch sử,1.2,1,07:30-17:00,4.1,16.07280,108.22310
+14,Đà Nẵng,Đèo Hải Vân,Con đèo ven biển hùng vĩ nối Đà Nẵng và Huế với tầm nhìn toàn cảnh núi biển.,thiên nhiên|phiêu lưu,0,2,00:00-23:59,4.6,16.19870,108.12950
+15,Đà Nẵng,Chùa Quán Thế Âm,"Ngôi chùa cổ nằm dưới chân Ngũ Hành Sơn, nổi tiếng với động Quan Âm.",lịch sử|yên tĩnh,0,1,06:00-18:00,4.4,16.00000,108.26110
+16,Đà Nẵng,Cầu Tình Yêu & Cá Chép hóa Rồng,Cây cầu lãng mạn bên sông Hàn với tượng cá chép hóa rồng nổi bật về đêm.,kiến trúc|đời sống đêm,0,0.5,00:00-23:59,4.1,16.06190,108.22880
+17,Đà Nẵng,Công viên Biển Đông,"Công viên ven biển rộng rãi với tượng cá chép, phù hợp dạo chơi buổi tối.",biển|gia đình,0,1.5,00:00-23:59,4.3,16.07310,108.24610
+18,Đà Nẵng,Chợ đêm Sơn Trà,Chợ đêm ven biển sôi động với ẩm thực đường phố và hải sản tươi sống.,ẩm thực địa phương|đời sống đêm,0,1.5,17:00-23:59,4.2,16.06045,108.22820
+19,Đà Nẵng,Bãi biển Bắc Mỹ An,"Bãi biển yên tĩnh gần khu resort cao cấp, thích hợp thư giãn buổi sáng.",biển|yên tĩnh,0,1.5,00:00-23:59,4.4,16.03500,108.24720
+20,Đà Nẵng,Chùa Tam Thai,"Ngôi chùa cổ trên đỉnh Thủy Sơn thuộc quần thể Ngũ Hành Sơn, xây từ thế kỷ 17.",lịch sử|kiến trúc|yên tĩnh,1.6,1,07:00-17:30,4.6,16.00330,108.26210
+21,Đà Nẵng,Động Âm Phủ,Hang động kỳ bí trong Ngũ Hành Sơn tái hiện cảnh thiên đường và địa ngục theo tín ngưỡng dân gian.,phiêu lưu|lịch sử|kiến trúc,0.8,0.8,07:00-17:30,4.4,15.99750,108.26500
+22,Đà Nẵng,Làng đá mỹ nghệ Non Nước,Làng nghề điêu khắc đá hơn 400 năm tuổi dưới chân Ngũ Hành Sơn.,kiến trúc|gia đình|lịch sử,0,1,08:00-18:00,4.3,16.00090,108.26340
+23,Đà Nẵng,Bảo tàng Văn hóa Phật giáo,Bảo tàng Phật giáo đầu tiên của Việt Nam nằm trong khuôn viên chùa Quán Thế Âm.,bảo tàng|lịch sử|yên tĩnh,0.8,1,08:00-17:00,4.5,15.99700,108.26450
+24,Đà Nẵng,Chùa Kim Sơn,Ngôi chùa nhỏ tĩnh lặng nằm trong cụm núi Kim Sơn thuộc Ngũ Hành Sơn.,lịch sử|kiến trúc|yên tĩnh,0,0.8,07:00-17:30,4.4,15.99750,108.26070
+25,Đà Nẵng,Làng cổ Túy Loan,"Ngôi làng hơn 500 năm tuổi nổi tiếng với đình làng cổ và nghề làm bánh tráng, mì Quảng truyền thống.",lịch sử|gia đình|ẩm thực địa phương,0,2,07:00-18:00,4.3,15.99900,108.04300
+26,Đà Nẵng,Chợ Cồn,Khu chợ truyền thống sầm uất bậc nhất Đà Nẵng với đủ loại đặc sản và hàng hóa địa phương.,ẩm thực địa phương|đời sống đêm|gia đình,0,1.5,06:00-19:00,4.2,16.07000,108.21700
+27,Đà Nẵng,Bảo tàng Mỹ thuật Đà Nẵng,Bảo tàng trưng bày hơn 2.600 tác phẩm mỹ thuật hiện đại và dân gian của khu vực miền Trung.,bảo tàng|kiến trúc|yên tĩnh,0.8,1.5,08:00-17:00,4.3,16.07260,108.21670
+28,Đà Nẵng,Làng chài Nam Ô,Làng chài cổ nổi tiếng với nghề làm nước mắm truyền thống và ghềnh đá ven biển hoang sơ.,biển|ẩm thực địa phương|lịch sử,0,2,00:00-23:59,4.4,16.11750,108.16000
+29,Đà Nẵng,Hải Vân Quan,"Di tích cửa ải cổ trên đỉnh đèo Hải Vân, mệnh danh thiên hạ đệ nhất hùng quan.",lịch sử|kiến trúc|thiên nhiên,1.6,1.5,07:00-17:00,4.7,16.19880,108.13130
+30,Đà Nẵng,Cầu Thuận Phước,Cầu treo dây võng dài nhất Việt Nam nằm ngay cửa sông Hàn đổ ra biển.,kiến trúc|biển|đời sống đêm,0,0.5,00:00-23:59,4.5,16.08250,108.21350
+31,Đà Nẵng,Cầu Sông Hàn,"Cây cầu quay đầu tiên do người Việt thiết kế, nổi tiếng với màn xoay nhịp giữa đêm.",kiến trúc|đời sống đêm|gia đình,0,0.5,00:00-23:59,4.6,16.07360,108.22700
+32,Đà Nẵng,Công viên APEC Đà Nẵng,Công viên ven sông Hàn với các tác phẩm điêu khắc nghệ thuật của các quốc gia APEC.,gia đình|yên tĩnh|kiến trúc,0,1,00:00-23:59,4.3,16.07050,108.22450
+33,Đà Nẵng,Bảo tàng Đồng Đình,"Bảo tàng tư nhân độc đáo giữa rừng Sơn Trà, trưng bày cổ vật và nghệ thuật đương đại.",bảo tàng|thiên nhiên|yên tĩnh,1.2,1.5,08:00-17:00,4.5,16.12000,108.28000
+34,Đà Nẵng,Bãi biển Xuân Thiều,"Bãi biển yên bình ít khách du lịch, thích hợp nghỉ ngơi và ngắm hoàng hôn.",biển|thiên nhiên|gia đình,0,2,00:00-23:59,4.4,16.10500,108.18000
+35,Đà Nẵng,Suối Lương - Hải Vân Park,Khu du lịch sinh thái với suối đá và thác nước mát lành dưới chân đèo Hải Vân.,thiên nhiên|phiêu lưu|gia đình,2,2.5,07:00-18:00,4.2,16.18300,108.13560
+36,Đà Nẵng,Chùa Pháp Lâm,Ngôi chùa lớn và cổ kính là trụ sở Giáo hội Phật giáo thành phố Đà Nẵng.,lịch sử|kiến trúc|yên tĩnh,0,0.8,05:00-21:00,4.5,16.06650,108.20900
+37,Đà Nẵng,Ghềnh Bàng,"Bãi đá hoang sơ trên bán đảo Sơn Trà, điểm cắm trại và ngắm biển tuyệt đẹp.",biển|thiên nhiên|phiêu lưu,0,1.5,00:00-23:59,4.3,16.13500,108.29500
+38,Đà Nẵng,Đỉnh Bàn Cờ,"Đỉnh núi cao nhất bán đảo Sơn Trà, nơi lý tưởng để săn mây và ngắm toàn cảnh Đà Nẵng.",thiên nhiên|phiêu lưu,0,3,05:00-18:00,4.5,16.12130,108.28580
+39,Đà Nẵng,Nhà trưng bày Hoàng Sa,Nhà trưng bày lưu giữ tư liệu khẳng định chủ quyền quần đảo Hoàng Sa của Việt Nam.,bảo tàng|lịch sử,0,1,08:00-17:00,4.4,16.10040,108.24530
+40,Đà Nẵng,Bãi biển Làng Vân,"Bãi biển hoang sơ dưới chân đèo Hải Vân, từng là làng phong xưa nay mang vẻ đẹp tĩnh lặng khác biệt.",biển|phiêu lưu,0,2.5,06:00-18:00,4.3,16.19430,108.12610
+41,Đà Nẵng,Công viên 29 Tháng 3,"Công viên hồ nước rộng lớn giữa lòng thành phố, nơi người dân tập thể dục và thư giãn mỗi ngày.",gia đình|yên tĩnh,0,1.5,05:00-22:00,4.2,16.06405,108.20985
+42,Đà Nẵng,Cầu Nguyễn Văn Trỗi,"Cây cầu sắt cổ hơn nửa thế kỷ tuổi bắc qua sông Hàn, nay là cầu đi bộ ngắm cảnh về đêm.",kiến trúc|lịch sử,0,0.5,00:00-23:59,4.4,16.06660,108.22780
+43,Đà Nẵng,Chợ đêm Helio Center,Khu chợ đêm hiện đại với ẩm thực đường phố và không gian giải trí sôi động cho giới trẻ.,đời sống đêm|ẩm thực địa phương,0,2,17:00-23:00,4.1,16.04590,108.22460
+44,Đà Nẵng,Chùa Phổ Đà,"Ngôi cổ tự hơn 80 năm tuổi giữa lòng quận Hải Châu, không gian thanh tịnh cho phật tử hành hương.",kiến trúc|yên tĩnh,0,1,06:00-20:00,4.5,16.05875,108.21835
+45,Đà Nẵng,Đình làng Hải Châu,"Ngôi đình cổ gắn với lịch sử hình thành vùng đất Hải Châu, lưu giữ nhiều sắc phong quý giá.",lịch sử|kiến trúc,0,0.8,07:00-17:00,4.3,16.06700,108.21700
+46,Đà Nẵng,Chợ đầu mối thủy sản Thọ Quang,Chợ cá lớn nhất Đà Nẵng nhộn nhịp lúc rạng sáng khi tàu cá cập bến mang hải sản tươi vào bờ.,ẩm thực địa phương|đời sống đêm,0,1.5,02:00-06:00,4.0,16.11810,108.23140
+47,Đà Nẵng,Bãi Rạng (Sơn Trà),Bãi biển hoang sơ trên bán đảo Sơn Trà nổi tiếng với làn nước trong xanh thích hợp lặn ngắm san hô.,biển|thiên nhiên,0,2,06:00-17:00,4.4,16.14470,108.31050
+48,Đà Nẵng,Chùa Từ Tâm,Ngôi chùa nhỏ nép mình bên núi Ngũ Hành Sơn được người dân tin là linh thiêng cầu duyên.,yên tĩnh|kiến trúc,0,0.8,06:00-20:00,4.3,16.00280,108.26350
+49,Đà Nẵng,Bãi biển Nguyễn Tất Thành,"Bãi biển dài chạy dọc phía tây bắc thành phố, nổi tiếng với hoàng hôn tuyệt đẹp và không khí trong lành.",biển|gia đình,0,1.5,05:00-21:00,4.2,16.10550,108.19550
+50,Đà Nẵng,Công viên Thanh Niên,"Công viên xanh mát với hồ nước và khu vui chơi, điểm hẹn quen thuộc của người dân địa phương.",gia đình|yên tĩnh,0,1,05:00-22:00,4.1,16.05030,108.21500
+51,Hà Nội,Hồ Hoàn Kiếm,Danh thắng hồ trung tâm Hà Nội; điểm đi bộ và ngắm cảnh.,thiên nhiên|yên tĩnh,0,1,00:00-23:59,4.7,21.02890,105.85250
+52,Hà Nội,Đền Ngọc Sơn,"Đền trên đảo Ngọc, nối với bờ Hồ Hoàn Kiếm qua cầu Thê Húc.",lịch sử|kiến trúc,2,1,07:00-18:00,4.4,21.03070,105.85230
+53,Hà Nội,Văn Miếu – Quốc Tử Giám,"Quần thể di tích giáo dục, kiến trúc truyền thống Việt Nam.",lịch sử|kiến trúc,2.8,1.5,08:00-17:00,4.6,21.02880,105.83600
+54,Hà Nội,Hoàng thành Thăng Long,Khu di sản kinh thành Thăng Long với di tích và các không gian khảo cổ.,lịch sử|kiến trúc,3.9,2,08:00-17:00,4.4,21.03940,105.83720
+55,Hà Nội,Di tích Nhà tù Hỏa Lò,Di tích nhà tù lịch sử nay phục vụ tham quan và trưng bày.,lịch sử|bảo tàng,2,1.5,08:00-17:00,4.5,21.02540,105.84640
+56,Hà Nội,Bảo tàng Phụ nữ Việt Nam,"Bảo tàng về đời sống, văn hóa và lịch sử phụ nữ Việt Nam.",bảo tàng|lịch sử,1.6,1.5,08:00-17:00,4.5,21.02350,105.85160
+57,Hà Nội,Bảo tàng Dân tộc học Việt Nam,Bảo tàng văn hóa các dân tộc cùng khu trưng bày ngoài trời.,bảo tàng|gia đình,1.6,2,08:30-17:30,4.6,21.04060,105.79870
+58,Hà Nội,Bảo tàng Lịch sử Quốc gia,Bảo tàng lịch sử với các trưng bày về những thời kỳ của Việt Nam.,bảo tàng|lịch sử,1.6,1.5,08:00-17:00,4.3,21.02470,105.85970
+59,Hà Nội,Bảo tàng Mỹ thuật Việt Nam,"Bảo tàng nghệ thuật Việt Nam, gồm tranh và điêu khắc.",bảo tàng|kiến trúc,1.6,1.5,08:30-17:00,4.5,21.03060,105.83710
+60,Hà Nội,Lăng Chủ tịch Hồ Chí Minh,Công trình tưởng niệm tại Quảng trường Ba Đình.,lịch sử|kiến trúc,0,1,07:30-10:30,4.5,21.03670,105.83470
+61,Hà Nội,Chùa Một Cột,Ngôi chùa nổi bật với kiến trúc đài sen trên một cột đá.,lịch sử|kiến trúc,0,1,07:00-18:00,4.3,21.03580,105.83360
+62,Hà Nội,Chùa Trấn Quốc,Chùa bên Hồ Tây với kiến trúc Phật giáo truyền thống.,lịch sử|kiến trúc,0,1,07:30-17:00,4.4,21.04780,105.83680
+63,Hà Nội,Đền Quán Thánh,"Đền thờ Trấn Vũ, thuộc hệ thống di tích Thăng Long Tứ Trấn.",lịch sử|kiến trúc,0.4,0.5,08:00-17:00,4.5,21.04310,105.83650
+64,Hà Nội,Cầu Long Biên,Cầu thép lịch sử bắc qua sông Hồng; địa điểm ngắm cảnh ngoài trời.,lịch sử|kiến trúc,0,0.5,00:00-23:59,4.6,21.04330,105.85890
+65,Hà Nội,Công viên Thống Nhất,Công viên có hồ Bảy Mẫu và lối đi bộ giữa không gian xanh.,thiên nhiên|gia đình,0,1,06:00-22:00,4.3,21.01580,105.84480
+66,Hà Nội,Nhà hát Lớn Hà Nội,Công trình kiến trúc và sân khấu biểu diễn ở trung tâm Hà Nội.,kiến trúc|đời sống đêm,0,0.5,07:00-17:00,4.6,21.02420,105.85780
+67,Hà Nội,Đền Bạch Mã,Di tích tâm linh và kiến trúc truyền thống trong phố cổ Hà Nội.,lịch sử|kiến trúc,0.8,0.5,08:00-17:30,4.5,21.03580,105.85110
+68,Hà Nội,Ngôi nhà Di sản 87 Mã Mây,"Nhà phố cổ truyền thống phục dựng, giới thiệu không gian sinh hoạt xưa.",lịch sử|kiến trúc,0.8,0.5,08:00-17:30,4.2,21.03520,105.85230
+69,Hà Nội,Chợ Đồng Xuân,Chợ lâu đời trong phố cổ; hoạt động thương mại và khám phá văn hóa địa phương.,ẩm thực địa phương|đời sống đêm,0,1,06:00-18:00,4.1,21.03820,105.85000
+70,Hà Nội,Nhà thờ Lớn Hà Nội,Nhà thờ phong cách tân Gothic tại trung tâm Hà Nội.,kiến trúc|lịch sử,0,0.5,08:00-17:00,4.5,21.02870,105.84880
+71,Hà Nội,Khu di tích Cổ Loa,"Quần thể thành cổ gắn với kinh đô Âu Lạc thời An Dương Vương, nổi bật với dấu tích thành lũy, đình đền và không gian khảo cổ.",lịch sử|kiến trúc,1.2,2,07:30-17:30,4.5,21.11330,105.87330
+72,Hà Nội,Công viên Thiên đường Bảo Sơn,"Tổ hợp giải trí tại An Khánh với thủy cung, khu trò chơi, không gian trải nghiệm và các hoạt động phù hợp gia đình, nhóm bạn.",gia đình|phiêu lưu,12.6,5,08:00-17:00,4.0,20.99260,105.73640
+73,Hà Nội,Đình Kim Ngân,"Di tích tại phố Hàng Bạc gắn với lịch sử phố nghề kim hoàn Thăng Long, đồng thời là không gian giới thiệu các hoạt động thủ công và văn hóa truyền thống.",lịch sử|kiến trúc,0.8,0.5,08:00-17:00,4.5,21.03390,105.85290
+74,Hà Nội,Đền Quan Đế (28 Hàng Buồm),"Di tích tín ngưỡng trong phố cổ Hà Nội, gắn với đời sống cộng đồng và các hoạt động giới thiệu di sản ở khu vực Hàng Buồm.",lịch sử|kiến trúc,0.8,0.5,08:00-17:00,4.5,21.03540,105.85160
+75,Hà Nội,Trung tâm Giao lưu Văn hóa Phố cổ Hà Nội,"Không gian văn hóa tại phố Đào Duy Từ, nơi tổ chức triển lãm, trình diễn và giới thiệu các nghề thủ công, nghệ thuật dân gian của Hà Nội.",lịch sử|gia đình,0,1,08:00-17:30,4.4,21.03550,105.85290
+76,Hà Nội,Bảo tàng Hà Nội,"Bảo tàng giới thiệu lịch sử, văn hóa và đời sống Thăng Long – Hà Nội qua các trưng bày thường xuyên, chuyên đề và hoạt động giáo dục trải nghiệm.",bảo tàng|lịch sử,0,1.5,09:00-17:00,4.3,21.00920,105.78580
+77,Hà Nội,Làng cổ Đường Lâm,"Ngôi làng cổ ở Sơn Tây lưu giữ nhà truyền thống, không gian làng Việt và các giá trị lịch sử, văn hóa gắn với đời sống nông thôn Bắc Bộ.",lịch sử|kiến trúc,0.8,3,08:00-17:00,4.4,21.14810,105.47610
+78,Hà Nội,Chùa Thầy,"Quần thể chùa cổ ở khu vực núi Sài Sơn, nổi bật với kiến trúc truyền thống và cảnh quan núi, hồ gắn với văn hóa Phật giáo.",lịch sử|kiến trúc,0.4,2,07:30-17:30,4.3,21.02230,105.64560
+79,Hà Nội,Chùa Tây Phương,"Ngôi chùa cổ nổi tiếng với kiến trúc gỗ, hệ thống tượng Phật và không gian di tích trên đồi ở khu vực Thạch Thất.",lịch sử|kiến trúc,0.4,1.5,06:00-17:30,4.6,21.02590,105.58520
+80,Hà Nội,Khu di tích thắng cảnh Hương Sơn (Chùa Hương),"Quần thể thắng cảnh và di tích tín ngưỡng ở Hương Sơn, kết hợp hành trình đường thủy, cảnh quan núi đá và các điểm chùa, động.",thiên nhiên|lịch sử,4.7,6,05:00-18:00,4.3,20.61720,105.75080
+81,Hà Nội,Đền Voi Phục,"Một trong các ngôi đền thuộc hệ thống Thăng Long Tứ Trấn, gắn với tín ngưỡng bảo hộ kinh thành xưa và kiến trúc đền truyền thống.",lịch sử|kiến trúc,0,0.5,08:00-17:00,4.7,21.03050,105.81150
+82,Hà Nội,Đền Kim Liên,"Di tích tín ngưỡng thuộc hệ thống Thăng Long Tứ Trấn, gắn với lịch sử bảo vệ phía nam kinh thành Thăng Long.",lịch sử|kiến trúc,0,0.5,08:00-17:00,4.7,21.01010,105.83980
+83,Hà Nội,Bảo tàng Hồ Chí Minh,"Bảo tàng tại khu vực Ba Đình giới thiệu cuộc đời, sự nghiệp Chủ tịch Hồ Chí Minh thông qua hiện vật, tư liệu và các không gian trưng bày.",bảo tàng|lịch sử,1.6,1.5,08:00-16:30,4.2,21.03670,105.83480
+84,Hà Nội,Khu di tích Chủ tịch Hồ Chí Minh tại Phủ Chủ tịch,"Khu di tích bảo tồn các không gian sống, làm việc và cảnh quan gắn với Chủ tịch Hồ Chí Minh trong khu vực Phủ Chủ tịch.",lịch sử|yên tĩnh,1.6,1.5,07:30-16:00,4.3,21.03830,105.83340
+85,Hà Nội,Bảo tàng Lịch sử Quân sự Việt Nam,"Bảo tàng tại cơ sở mới trên Đại lộ Thăng Long trưng bày hiện vật, tư liệu và các câu chuyện về lịch sử quân sự Việt Nam.",bảo tàng|lịch sử,1.6,2.5,08:00-16:30,4.5,21.00280,105.74830
+86,Hà Nội,Bảo tàng Chiến thắng B-52,"Bảo tàng tại phố Đội Cấn trưng bày xác máy bay, vũ khí, hiện vật và tư liệu về chiến dịch phòng không bảo vệ Hà Nội năm 1972.",bảo tàng|lịch sử,0,1,08:00-16:30,4.3,21.03560,105.82610
+87,Hà Nội,Bảo tàng Phòng không – Không quân,"Bảo tàng trên đường Trường Chinh giới thiệu lịch sử lực lượng phòng không, không quân Việt Nam với khu trưng bày trong nhà và ngoài trời.",bảo tàng|lịch sử,1.2,1.5,08:00-16:00,4.5,20.99960,105.83130
+88,Hà Nội,Bảo tàng Văn học Việt Nam,"Bảo tàng tại Âu Cơ giới thiệu quá trình phát triển văn học Việt Nam qua tác phẩm, bản thảo, hiện vật và tư liệu về các nhà văn, nhà thơ.",bảo tàng|lịch sử,0.8,1,08:00-17:00,4.4,21.06640,105.82730
+89,Hà Nội,Nhà hát Múa rối Thăng Long,Nhà hát tại phố Đinh Tiên Hoàng giới thiệu nghệ thuật múa rối nước truyền thống qua các chương trình biểu diễn kết hợp âm nhạc dân tộc.,gia đình|đời sống đêm,3.9,1,09:00-22:00,4.4,21.03150,105.85330
+90,Hà Nội,Phố sách Hà Nội 19/12,"Tuyến phố văn hóa dành cho sách và hoạt động đọc, nơi có các gian hàng xuất bản phẩm cùng sự kiện giới thiệu sách, giao lưu văn học.",gia đình|yên tĩnh,0,1,08:00-22:00,4.5,21.02530,105.84880
+91,Hà Nội,Không gian bích họa phố Phùng Hưng,"Không gian nghệ thuật công cộng với tranh tường tái hiện ký ức phố phường Hà Nội, thường gắn với hoạt động văn hóa tại phố cổ.",kiến trúc|gia đình,0,0.5,00:00-23:59,4.4,21.03680,105.84650
+92,Hà Nội,Ô Quan Chưởng,"Cổng thành cổ còn lại ở lối vào khu phố cổ Hà Nội, là điểm dừng chân tìm hiểu dấu tích kiến trúc và lịch sử đô thị Thăng Long.",lịch sử|kiến trúc,0,0.5,00:00-23:59,4.6,21.03670,105.85440
+93,Hà Nội,Hồ Tây,"Hồ nước lớn của Hà Nội với không gian ven hồ, cảnh quan thoáng đãng và nhiều điểm văn hóa, tín ngưỡng nằm dọc các tuyến đường xung quanh.",thiên nhiên|yên tĩnh,0,2,00:00-23:59,4.7,21.05600,105.82000
+94,Hà Nội,Phủ Tây Hồ,"Di tích tín ngưỡng nổi tiếng bên Hồ Tây, gắn với thờ Mẫu và các sinh hoạt văn hóa tâm linh của người dân Hà Nội.",lịch sử|kiến trúc,0,1,05:00-18:00,4.7,21.06170,105.82580
+95,Hà Nội,Làng gốm Bát Tràng,"Làng nghề truyền thống bên sông Hồng nổi tiếng với sản xuất gốm, các xưởng thủ công và hoạt động trải nghiệm làm gốm dành cho du khách.",lịch sử|gia đình,0,3,08:00-18:00,4.5,20.97860,105.91250
+96,Hà Nội,Làng lụa Vạn Phúc,"Làng nghề dệt lụa truyền thống ở Hà Đông, nơi du khách tìm hiểu sản phẩm tơ lụa, nghề thủ công và đời sống phố nghề.",lịch sử|gia đình,0,2,07:00-21:00,4.5,20.97720,105.77250
+97,Hà Nội,Làng Văn hóa – Du lịch các dân tộc Việt Nam,"Không gian văn hóa tại Đồng Mô tái hiện kiến trúc và sinh hoạt truyền thống của các dân tộc Việt Nam, kết hợp trưng bày và hoạt động trải nghiệm.",gia đình|kiến trúc,1.2,4,08:00-17:00,4.3,20.99180,105.47460
+98,Hà Nội,Vườn quốc gia Ba Vì,"Khu rừng núi có cảnh quan tự nhiên, các tuyến tham quan sinh thái và điểm di tích trong vùng núi Ba Vì, thích hợp cho trải nghiệm ngoài trời.",thiên nhiên|phiêu lưu,2.4,5,05:00-19:00,4.6,21.07810,105.35830
+99,Hà Nội,Việt Phủ Thành Chương,"Không gian kiến trúc và nghệ thuật tại Sóc Sơn giới thiệu các công trình, hiện vật và yếu tố mỹ thuật lấy cảm hứng từ văn hóa truyền thống Việt Nam.",kiến trúc|gia đình,5.9,2.5,09:00-17:00,4.4,21.29540,105.81190
+100,Hà Nội,Đền Hai Bà Trưng (Đồng Nhân),"Quần thể đền, chùa, đình tại khu vực Đồng Nhân thờ Hai Bà Trưng, lưu giữ nhiều hiện vật và giá trị kiến trúc, lịch sử gắn với cuộc khởi nghĩa.",lịch sử|kiến trúc,0,0.5,08:00-17:00,4.5,21.01220,105.85890
+101,Hà Nội,Công viên Thủ Lệ (Vườn thú Hà Nội),Vườn thú kết hợp hồ nước và không gian vui chơi tại khu vực Thủ Lệ.,gia đình|thiên nhiên,1.97,2,07:30-22:00,4.1,21.03074,105.80664
+102,Hà Nội,Công viên Yên Sở,Công viên cây xanh và mặt nước rộng ở khu vực phía nam Hà Nội.,thiên nhiên|gia đình,0,2.5,05:00-22:00,4.4,20.96023,105.85571
+103,Hà Nội,Công viên Cầu Giấy,Không gian công viên đô thị có lối dạo bộ và khu vui chơi tại Cầu Giấy.,gia đình|thiên nhiên,0,1.5,06:00-22:00,4.4,21.02803,105.79105
+104,Hà Nội,Công viên Bách Thảo Hà Nội,Khu vườn cây xanh lâu đời gần khu vực Ba Đình với đường dạo và hồ nhỏ.,thiên nhiên|yên tĩnh,0.08,1.5,05:30-22:00,4.2,21.04014,105.83128
+105,Hà Nội,Vườn hoa Lý Thái Tổ,"Không gian công cộng gần hồ Hoàn Kiếm, gắn với tượng đài Lý Thái Tổ.",kiến trúc|gia đình,0,0.5,00:00-23:59,4.5,21.02745,105.85475
+106,Hà Nội,Đài quan sát Lotte Hanoi Sky,Đài quan sát trên cao tại Lotte Center với góc nhìn toàn cảnh Hà Nội.,kiến trúc|gia đình,9.06,1.5,09:30-22:30,4.4,21.0322,105.81233
+107,Hà Nội,Chùa Quán Sứ,"Ngôi chùa ở trung tâm Hà Nội, trụ sở Trung ương Giáo hội Phật giáo Việt Nam.",lịch sử|kiến trúc|yên tĩnh,0,0.75,07:30-17:30,4.7,21.02445,105.84542
+108,Hà Nội,Hồ Trúc Bạch,Hồ nước cạnh hồ Tây với tuyến đường ven hồ và không gian dạo bộ.,thiên nhiên|yên tĩnh,0,1,00:00-23:59,4.5,21.05,105.83333
+109,Hà Nội,Thung lũng hoa Hồ Tây,Khu vườn hoa và không gian chụp ảnh ở khu Nhật Chiêu ven hồ Tây.,thiên nhiên|gia đình,4.72,1.5,07:00-22:00,4.2,21.0744,105.81976
+110,Hà Nội,Công viên Lê-nin (Vườn hoa Chi Lăng),Vườn hoa trung tâm có tượng đài Lê-nin và không gian công cộng.,lịch sử|kiến trúc,0,0.75,00:00-23:59,4.3,21.03178,105.83958
+111,Hà Nội,Cột cờ Hà Nội,Di tích cột cờ lịch sử tại khu vực Bảo tàng Lịch sử quân sự cũ và Hoàng thành.,lịch sử|kiến trúc,0.79,0.5,08:00-17:00,4.5,21.03259,105.83983
+112,Hà Nội,Bảo tàng Địa chất Việt Nam,"Bảo tàng với tư liệu về địa chất, khoáng vật và tài nguyên.",bảo tàng|gia đình,0,1,08:00-17:00,4.3,21.02355,105.85877
+113,Hà Nội,Bảo tàng Thiên nhiên Việt Nam,"Bảo tàng về đa dạng sinh học, tiến hóa và mẫu vật khoa học tự nhiên.",bảo tàng|gia đình,0,1.5,08:30-16:30,4.4,21.04807,105.80054
+114,Hà Nội,Chùa Kim Liên (Tây Hồ),"Ngôi chùa cổ ở khu vực Nghi Tàm bên hồ Tây, khác Đền Kim Liên tại Đống Đa.",lịch sử|kiến trúc|yên tĩnh,0,0.75,08:00-17:00,4.6,21.05853,105.83297
+115,Hà Nội,Chùa Láng (Chiêu Thiền Tự),"Di tích chùa cổ tại khu Láng, gắn với thiền sư Từ Đạo Hạnh.",lịch sử|kiến trúc,0,0.75,07:00-18:00,4.6,21.02422,105.80289
+116,Hà Nội,Chùa Liên Phái,"Chùa cổ tại khu vực Bạch Mai, nổi tiếng với kiến trúc tôn giáo truyền thống.",lịch sử|kiến trúc|yên tĩnh,0,0.75,07:00-17:30,4.5,21.00533,105.84897
+117,Hà Nội,Chùa Vạn Niên,Chùa ven hồ Tây gắn với cảnh quan thanh tịnh và kiến trúc Phật giáo.,lịch sử|kiến trúc|yên tĩnh,0,0.75,05:00-21:00,4.7,21.06621,105.81095
+118,Hà Nội,Quảng trường Ba Đình,Quảng trường lịch sử phía trước Lăng Chủ tịch Hồ Chí Minh.,lịch sử|kiến trúc,0,0.5,05:00-22:00,4.6,21.03699,105.8358
+119,Hà Nội,Nhà thờ Cửa Bắc,Công trình nhà thờ Công giáo có kiến trúc đặc trưng tại đường Phan Đình Phùng.,kiến trúc|lịch sử,0,0.5,08:30-17:30,4.7,21.04145,105.84051
+120,Hà Nội,Vườn hoa Vạn Xuân (Hàng Đậu),Vườn hoa tại khu Hàng Đậu với không gian nghỉ chân và tượng đài.,gia đình|yên tĩnh,0,0.5,00:00-23:59,4.6,21.04013,105.84633
+121,Hà Nội,Cửa Bắc (Bắc Môn thành Hà Nội),Cổng thành lịch sử phía bắc thuộc quần thể thành cổ Hà Nội.,lịch sử|kiến trúc,0,0.5,08:00-17:00,4.5,21.04056,105.84103
+122,Hà Nội,Chùa Châu Long,"Ngôi chùa tại khu vực Trúc Bạch, nằm gần chợ Châu Long.",lịch sử|kiến trúc|yên tĩnh,0,0.5,07:00-18:00,4.3,21.04457,105.84181
+123,Hà Nội,Hậu Lâu (Lầu Công Chúa),Di tích kiến trúc nằm trong khu Trung tâm Hoàng thành Thăng Long.,lịch sử|kiến trúc,0,0.5,08:00-17:00,4.5,21.03825,105.84056
+124,Hà Nội,Làng hương Quảng Phú Cầu,Không gian làng nghề làm hương truyền thống ở khu vực Ứng Hòa.,lịch sử|gia đình,1.97,2,07:00-18:00,4.8,20.77962,105.78484
+125,Hà Nội,Vườn hoa Lạc Long Quân,Vườn hoa công cộng ven trục Lạc Long Quân gần phía tây hồ Tây.,thiên nhiên|gia đình,0,0.75,00:00-23:59,4.6,21.06913,105.81203
+126,Hà Nội,Bảo tàng Tố Hữu,Bảo tàng tư liệu gắn với nhà thơ Tố Hữu và văn học Việt Nam.,bảo tàng|lịch sử,0,1,09:00-17:00,4.9,21.03986,105.79387
+127,Hà Nội,Công viên Nghĩa Đô,Công viên khu Nghĩa Đô với hồ nước và đường dạo thích hợp gia đình.,thiên nhiên|gia đình,0,1.5,05:00-22:00,4.5,21.04088,105.796
+128,Hà Nội,Chùa Tăng Phúc (Cầu Giấy),"Ngôi chùa thuộc khu vực Cầu Giấy, có không gian tín ngưỡng địa phương.",lịch sử|yên tĩnh,0,0.5,06:00-18:00,4.5,21.03855,105.7985
+129,Hà Nội,Bảo tàng Công an Nhân dân,Không gian trưng bày tư liệu về lịch sử và hoạt động của lực lượng Công an nhân dân.,bảo tàng|lịch sử,0,1,08:00-16:30,4.2,21.02258,105.84557
+130,Hà Nội,Đền Sóc (Khu di tích Sóc Sơn),Điểm di tích tín ngưỡng thờ Thánh Gióng tại Sóc Sơn.,lịch sử|thiên nhiên,0,1.5,07:00-18:00,4.8,21.2914,105.83186
+131,Hà Nội,Hồ Đồng Quan (Sóc Sơn),"Hồ nước và cảnh quan tự nhiên tại khu vực Sóc Sơn, thích hợp dã ngoại.",thiên nhiên|phiêu lưu,0,2,00:00-23:59,4.3,21.26609,105.8215
+132,Hà Nội,Đình Mông Phụ (Đường Lâm),"Đình làng truyền thống tại Mông Phụ, trung tâm sinh hoạt cộng đồng của làng cổ.",lịch sử|kiến trúc,0,0.5,08:00-17:00,4.5,21.15847,105.47045
+133,Hà Nội,Đình Đông Sàng (Đường Lâm),Đình cổ tại khu Đông Sàng thuộc quần thể làng cổ Đường Lâm.,lịch sử|kiến trúc,0,0.5,06:00-19:00,4.9,21.16167,105.46815
+134,Hà Nội,Lăng Ngô Quyền (Sơn Tây),"Khu lăng mộ tưởng niệm Ngô Quyền gần khu vực Đường Lâm, Sơn Tây.",lịch sử|kiến trúc,0,1,07:00-17:30,4.6,21.14714,105.46249
+135,Hà Nội,Làng mây tre đan Phú Vinh,"Làng nghề thủ công mây tre đan tại Phú Vinh, khu vực Chương Mỹ.",lịch sử|gia đình,0,1.5,07:30-22:30,4.4,20.93357,105.65035
+136,Hà Nội,Công viên Hòa Bình (Hà Nội),"Công viên cây xanh tại khu vực Phạm Văn Đồng, Bắc Từ Liêm, không phải tỉnh Hòa Bình.",thiên nhiên|gia đình,0,1.5,05:00-22:00,4.2,21.062431,105.786318
+137,Hà Nội,Hồ Thiền Quang,"Hồ nước công cộng ở khu Nguyễn Du, Trần Nhân Tông, quanh hồ có lối dạo.",thiên nhiên|yên tĩnh,0,0.75,00:00-23:59,4.3,21.018429,105.845543
+138,Hà Nội,Bảo tàng Hậu cần,Bảo tàng trưng bày tư liệu lịch sử ngành hậu cần quân đội ở khu Mỹ Đình.,bảo tàng|lịch sử,0,1,07:30-16:30,4.2,21.01891,105.773
+139,Hà Nội,Bảo tàng Pháo binh,Bảo tàng chuyên ngành về lực lượng pháo binh ở khu vực Ba Đình.,bảo tàng|lịch sử,0,1,08:00-16:30,4.0,21.0385,105.80812
+140,Hà Nội,Bảo tàng Binh chủng Hóa học,Bảo tàng chuyên ngành trưng bày lịch sử binh chủng hóa học tại Cầu Giấy.,bảo tàng|lịch sử,0,1,08:00-16:30,4.3,21.03918,105.78645
+141,Hà Nội,Bảo tàng Công binh,"Bảo tàng chuyên ngành về lịch sử lực lượng công binh tại khu Bưởi, Hà Nội.",bảo tàng|lịch sử,0,1,07:30-16:00,4.1,21.05619,105.80926
+142,Hà Nội,Chùa Cầu Đông,"Ngôi chùa ở khu phố cổ, gần chợ Đồng Xuân.",lịch sử|kiến trúc,0,0.5,07:00-18:00,4.5,21.03587,105.84948
+143,Hà Nội,Đền Thanh Hà,Đền tại khu phố cổ gần khu chợ Đồng Xuân.,lịch sử|kiến trúc,0,0.5,08:00-17:00,4.9,21.03659,105.85032
+144,Hà Nội,Đền Hương Tượng,Di tích tín ngưỡng trong khu phố cổ Hàng Buồm.,lịch sử|kiến trúc,0,0.5,08:00-17:00,4.2,21.03495,105.8533
+145,Hà Nội,Vườn hoa 19-8,Vườn hoa công cộng ở khu vực Nhà hát Lớn Hà Nội.,gia đình|yên tĩnh,0,0.5,00:00-23:59,4.3,21.02349,105.85703
+146,Hà Nội,Vườn hoa Yersin (Nguyễn Cao),Vườn hoa đô thị ở khu vực Hai Bà Trưng mang tên bác sĩ Alexandre Yersin.,gia đình|yên tĩnh,0,0.5,00:00-23:59,4.8,21.01343,105.8606
+147,Hà Nội,Vườn hoa Mai Xuân Thưởng,"Vườn hoa nhỏ gần khu Quán Thánh, điểm nghỉ chân và dạo bộ.",gia đình|yên tĩnh,0,0.5,00:00-23:59,4.6,21.0422,105.83567
+148,Hà Nội,Vườn hoa Lý Tự Trọng,Không gian cây xanh và tượng đài gần khu vực Quán Thánh.,gia đình|yên tĩnh,0,0.5,00:00-23:59,4.7,21.04321,105.83518
+149,Hà Nội,Vườn hoa Lâm Hạ (Long Biên),"Vườn hoa công cộng tại khu vực Long Biên, gần hồ Hàng Không.",thiên nhiên|gia đình,0,0.5,00:00-23:59,4.7,21.04085,105.88175
+150,Hà Nội,Chợ Hôm,"Chợ truyền thống tại phố Trần Xuân Soạn, Hai Bà Trưng.",ẩm thực địa phương|gia đình,0,1,06:00-18:00,3.4,21.016998,105.85176
+151,Đà Nẵng,Thành Điện Hải,Di tích pháo đài triều Nguyễn gắn với cuộc kháng chiến chống Pháp.,lịch sử|kiến trúc,1,1,08:00-17:00,4.3,16.07612,108.22235
+152,Đà Nẵng,Bảo tàng Quân khu 5,Bảo tàng trưng bày tư liệu và hiện vật lịch sử quân sự tại đường Duy Tân.,bảo tàng|lịch sử,0,1.5,08:00-16:30,4.3,16.04895,108.21865
+153,Đà Nẵng,Bảo tàng Hồ Chí Minh - Chi nhánh Quân khu 5,Không gian trưng bày về Chủ tịch Hồ Chí Minh trong khuôn viên Quân khu 5.,bảo tàng|lịch sử,0,1,08:00-16:30,4.3,16.04945,108.21915
+154,Đà Nẵng,Bảo tàng tranh 3D Art in Paradise Đà Nẵng,Bảo tàng tranh 3D tương tác phục vụ tham quan và chụp ảnh.,bảo tàng|gia đình,6,1.5,08:30-18:00,4.4,16.09615,108.24312
+155,Đà Nẵng,Công viên nước Mikazuki 365,Tổ hợp công viên nước theo chủ đề Nhật Bản với khu vực trong nhà và ngoài trời.,gia đình|phiêu lưu,14,3.5,09:00-19:00,4.2,16.06915,108.14085
+156,Đà Nẵng,Khu du lịch Hòa Phú Thành,Khu du lịch sinh thái ở Hòa Vang với các hoạt động vui chơi và thể thao nước.,thiên nhiên|phiêu lưu,6,3,08:00-16:30,4.4,15.96215,107.95415
+157,Đà Nẵng,Làng du lịch văn hóa ToomSara,"Không gian du lịch cộng đồng, tìm hiểu văn hóa bản địa và sinh hoạt ngoài trời.",thiên nhiên|gia đình,5,2,08:00-17:00,4.4,15.98185,107.96545
+158,Đà Nẵng,Khu du lịch sinh thái Suối Hoa,"Khu sinh thái vùng Hòa Vang với suối, cảnh quan núi rừng và dã ngoại.",thiên nhiên|gia đình,4,3,08:00-17:00,3.5,15.97915,107.96215
+159,Đà Nẵng,Khu du lịch sinh thái Suối Mơ (Hòa Ninh),Điểm dã ngoại sinh thái có suối và cảnh quan tự nhiên ở Hòa Vang.,thiên nhiên|gia đình,3,2.5,07:00-18:00,4.4,16.05915,108.03815
+160,Đà Nẵng,Khu du lịch sinh thái Ngầm Đôi,Khu du lịch suối và rừng ở Hòa Vang; cần xác nhận tình trạng khai thác hiện tại.,thiên nhiên|phiêu lưu,1,2.5,08:00-17:00,4.1,15.95545,107.94685
+161,Đà Nẵng,Khu du lịch sinh thái Lái Thiêu,Không gian vườn cây và trải nghiệm sinh thái ở khu vực Hòa Vang; cần xác nhận lịch vận hành.,thiên nhiên|gia đình,4,2.5,07:30-17:00,3.7,15.98415,107.96815
+162,Đà Nẵng,Khu du lịch Bãi Cát Vàng,Điểm dã ngoại ven biển khu vực Sơn Trà; cần kiểm tra tiếp cận đường bộ hiện tại.,biển|phiêu lưu,1,2,08:00-17:00,4.0,16.14115,108.27215
+163,Đà Nẵng,Cầu Trần Thị Lý,Cầu dây văng có tháp nghiêng đặc trưng bắc qua sông Hàn.,kiến trúc|đời sống đêm,0,0.5,00:00-23:59,4.7,16.05115,108.23245
+164,Đà Nẵng,Làng cổ Phong Nam,Không gian làng truyền thống phía nam Đà Nẵng với đình làng và kiến trúc dân gian.,lịch sử|kiến trúc,0,1.5,07:00-18:00,4.5,15.99815,108.19415
+165,Đà Nẵng,Làng chiếu Cẩm Nê,"Làng nghề truyền thống sản xuất chiếu, gắn với văn hóa thủ công địa phương.",lịch sử|gia đình,0,1,07:00-18:00,4.4,15.98215,108.18845
+166,Đà Nẵng,Làng rau La Hường,Vùng trồng rau truyền thống ven sông Cẩm Lệ.,thiên nhiên|ẩm thực địa phương,0,1,07:00-17:00,4.8,16.02215,108.20815
+167,Đà Nẵng,Du lịch cộng đồng Tà Lang - Giàn Bí,"Không gian sinh hoạt văn hóa cộng đồng ở vùng núi Hòa Bắc, Hòa Vang.",thiên nhiên|lịch sử,0,3,08:00-17:00,4.6,16.14515,107.94815
+168,Đà Nẵng,Nghĩa trủng Phước Ninh,Di tích lịch sử tưởng niệm nghĩa sĩ trong buổi đầu kháng chiến chống Pháp.,lịch sử|yên tĩnh,0,0.5,08:00-17:00,5.0,16.05885,108.21915
+169,Đà Nẵng,Nghĩa trủng Hòa Vang,Di tích nghĩa trủng gắn với lịch sử chống ngoại xâm trên địa bàn Đà Nẵng.,lịch sử|yên tĩnh,0,0.5,07:00-17:00,4.9,16.02415,108.21365
+170,Đà Nẵng,Bia chùa Long Thủ,"Bia cổ gắn với di tích chùa Long Thủ, nằm trong danh mục di tích quốc gia.",lịch sử|kiến trúc,0,0.5,07:00-17:00,5.0,16.06015,108.22385
+171,Đà Nẵng,Đình Nại Nam,Đình làng là di tích kiến trúc nghệ thuật cấp quốc gia tại Hòa Cường.,lịch sử|kiến trúc,0,0.5,08:00-17:00,4.5,16.03515,108.22215
+172,Đà Nẵng,Đình Bồ Bản,"Đình làng cổ ở Hòa Phong, được xếp hạng di tích kiến trúc nghệ thuật quốc gia.",lịch sử|kiến trúc,0,0.5,08:00-17:00,4.9,15.96915,108.18115
+173,Đà Nẵng,Đình Thạc Gián,Di tích đình làng và tín ngưỡng cộng đồng vùng Thanh Khê.,lịch sử|kiến trúc,0,0.5,08:00-17:00,5.0,16.06215,108.20415
+174,Đà Nẵng,Nhà thờ chư phái tộc Quá Giáng,"Di tích kiến trúc tín ngưỡng của cộng đồng cư dân Quá Giáng, Hòa Vang.",lịch sử|kiến trúc,0,0.5,08:00-17:00,4.0,15.99215,108.22615
+175,Đà Nẵng,Mộ danh nhân Ông Ích Khiêm,Di tích gắn với danh nhân Ông Ích Khiêm của Đà Nẵng.,lịch sử|yên tĩnh,0,0.5,08:00-17:00,4.7,16.01215,108.18615
+176,Đà Nẵng,Nhà thờ tiền hiền làng An Hải và Thoại Ngọc Hầu,Di tích thờ tiền hiền và nhân vật lịch sử gắn với vùng An Hải.,lịch sử|kiến trúc,0,0.5,08:00-17:00,4.5,16.06515,108.23415
+177,Đà Nẵng,Khu căn cứ cách mạng K20,Di tích lịch sử về căn cứ cách mạng K20 tại khu vực Ngũ Hành Sơn.,lịch sử|bảo tàng,0,1.5,08:00-11:00,4.4,16.02415,108.25415
+178,Đà Nẵng,Mộ Đỗ Thúc Tịnh,Di tích phần mộ nhân vật lịch sử Đỗ Thúc Tịnh.,lịch sử|yên tĩnh,0,0.5,08:00-17:00,5.0,15.95215,108.19215
+179,Đà Nẵng,Di tích nhà Mẹ Nhu và Bảy Dũng sĩ Thanh Khê,Địa điểm tưởng niệm lịch sử kháng chiến gắn với Thanh Khê.,lịch sử|yên tĩnh,0,0.5,08:00-17:00,5.0,16.07115,108.18115
+180,Đà Nẵng,Đình Phong Lệ Bắc,Đình làng thuộc quần thể di sản dân gian ở vùng Phong Lệ.,lịch sử|kiến trúc,0,0.5,08:00-17:00,4.5,16.01415,108.18815
+181,Đà Nẵng,Đình Trung Lương,Di tích đình làng ở vùng Đà Nẵng cũ.,lịch sử|kiến trúc,0,0.5,08:00-17:00,4.5,16.01115,108.22115
+182,Đà Nẵng,Đình Lổ Giáng,"Đình làng được bản đồ ghi nhận tại phường Hòa Xuân, khu vực Cẩm Lệ.",lịch sử|kiến trúc,0,0.5,08:00-17:00,4.8,15.99815,108.23115
+183,Đà Nẵng,Đình Mân Quang,Di tích đình làng gắn với đời sống tín ngưỡng cộng đồng vùng Sơn Trà.,lịch sử|kiến trúc,0,0.5,08:00-17:00,4.7,16.09615,108.24115
+184,Đà Nẵng,Đình Nam Thọ,"Đình làng truyền thống ở vùng Thọ Quang, Sơn Trà.",lịch sử|kiến trúc,0,0.5,08:00-17:00,3.9,16.08815,108.24315
+185,Đà Nẵng,Chùa Nam Sơn,"Ngôi chùa có kiến trúc truyền thống, khuôn viên tại vùng Hòa Châu.",lịch sử|kiến trúc|yên tĩnh,0,1,05:00-21:00,4.7,15.99215,108.21215
+186,Đà Nẵng,Thánh thất Cao Đài Đà Nẵng,Cơ sở tôn giáo Cao Đài tại khu vực trung tâm thành phố.,kiến trúc|lịch sử,0,0.5,07:00-17:00,4.4,16.07115,108.21615
+187,Đà Nẵng,Bãi biển Non Nước,"Bãi tắm ven biển ở phía đông Ngũ Hành Sơn, nổi bật với dải cát dài.",biển|gia đình,0,2,05:00-19:00,4.4,16.01115,108.26715
+188,Đà Nẵng,Bãi biển Nam Ô,"Dải bờ biển và khu vực ven làng Nam Ô, thích hợp ngắm cảnh biển.",biển|thiên nhiên,0,1.5,05:00-19:00,4.5,16.12615,108.13115
+189,Đà Nẵng,Bãi biển Tiên Sa,"Bãi biển ở khu vực Tiên Sa, bán đảo Sơn Trà; cần kiểm tra điều kiện tiếp cận.",biển|thiên nhiên,0,1.5,06:00-18:00,4.0,16.13615,108.23215
+190,Đà Nẵng,Bãi Bụt (Sơn Trà),"Vùng bờ biển Bãi Bụt trên bán đảo Sơn Trà, nằm gần chùa Linh Ứng.",biển|thiên nhiên,0,1.5,06:00-18:00,4.0,16.10115,108.28115
+191,Đà Nẵng,Bãi Đá Đen (Sơn Trà),"Khu bãi đá ven biển bán đảo Sơn Trà, đường tiếp cận có thể khó.",biển|phiêu lưu,0,2,07:30-17:30,4.3,16.14215,108.26815
+192,Đà Nẵng,Mũi Nghê,"Mũi đá ở phía đông bán đảo Sơn Trà, thiên về trekking và khám phá.",biển|phiêu lưu,0,3,07:30-16:00,4.6,16.10915,108.33415
+193,Đà Nẵng,Hải đăng Sơn Trà (Tiên Sa),Ngọn hải đăng trên bán đảo Sơn Trà; cần kiểm tra quyền tiếp cận khu vực.,kiến trúc|thiên nhiên,0,1,07:30-17:30,4.3,16.13815,108.31215
+194,Đà Nẵng,Cây đa ngàn năm Sơn Trà,"Cây đa di sản trong rừng Sơn Trà, địa điểm tìm hiểu thiên nhiên.",thiên nhiên|phiêu lưu,0,1,07:30-17:30,4.5,16.13215,108.31815
+195,Đà Nẵng,Hồ Hòa Trung,"Hồ nước ngọt ở phía tây bắc Đà Nẵng, khu vực dã ngoại phong cảnh.",thiên nhiên|yên tĩnh,0,2,00:00-23:59,4.6,16.08815,108.06415
+196,Đà Nẵng,Hồ Đồng Xanh - Đồng Nghệ,Hồ chứa nước và cảnh quan sinh thái vùng Hòa Khương.,thiên nhiên|phiêu lưu,0,2,06:00-18:00,4.4,15.93815,108.10215
+197,Đà Nẵng,Giếng Trời (Hòa Vang),"Điểm khám phá rừng suối xa trung tâm, cần kiểm tra điều kiện an toàn và lối đi.",thiên nhiên|phiêu lưu,0,4,07:00-16:00,4.1,15.99215,107.93415
+198,Đà Nẵng,Thác Ba Đờ Phọt,"Thác và tuyến trekking vùng Hòa Vang, phù hợp người có kinh nghiệm ngoài trời.",thiên nhiên|phiêu lưu,0,4,07:00-16:00,4.5,15.94515,107.96215
+199,Đà Nẵng,Nhà hát Trưng Vương,Không gian biểu diễn nghệ thuật và sự kiện văn hóa tại Hải Châu.,kiến trúc|đời sống đêm,16,1.5,19:00-22:00,4.4,16.07015,108.22015
+200,Đà Nẵng,Cầu hữu nghị Việt - Nhật (Mikazuki),Cầu đi bộ bắc qua đường Nguyễn Tất Thành kết nối khu Mikazuki với bãi biển Xuân Thiều.,kiến trúc|gia đình,0,0.5,06:00-22:00,4.6,16.07015,108.14115

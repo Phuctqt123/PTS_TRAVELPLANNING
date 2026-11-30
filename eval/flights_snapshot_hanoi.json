@@ -1,0 +1,674 @@
+{
+ "fetched": "2026-11-06",
+ "currency_internal": "USD",
+ "sources": {
+  "TP Hồ Chí Minh__Hà Nội__2026-12-05": "serpapi",
+  "Hà Nội__TP Hồ Chí Minh__2026-12-07": "serpapi",
+  "Hà Nội__TP Hồ Chí Minh__2026-12-08": "serpapi",
+  "Hà Nội__TP Hồ Chí Minh__2026-12-09": "serpapi",
+  "Hà Nội__TP Hồ Chí Minh__2026-12-10": "serpapi",
+  "Hà Nội__TP Hồ Chí Minh__2026-12-11": "serpapi"
+ },
+ "routes": {
+  "TP Hồ Chí Minh__Hà Nội__2026-12-05": [
+   {
+    "flight_id": 1,
+    "origin": "TP Hồ Chí Minh",
+    "destination": "Hà Nội",
+    "departure_time": "2026-12-05 14:00",
+    "arrival_time": "2026-12-05 16:10",
+    "price": 47.67,
+    "airline": "Vietjet"
+   },
+   {
+    "flight_id": 2,
+    "origin": "TP Hồ Chí Minh",
+    "destination": "Hà Nội",
+    "departure_time": "2026-12-05 05:45",
+    "arrival_time": "2026-12-05 07:55",
+    "price": 48.59,
+    "airline": "Vietravel Airlines"
+   },
+   {
+    "flight_id": 3,
+    "origin": "TP Hồ Chí Minh",
+    "destination": "Hà Nội",
+    "departure_time": "2026-12-05 07:05",
+    "arrival_time": "2026-12-05 09:15",
+    "price": 48.59,
+    "airline": "Vietravel Airlines"
+   },
+   {
+    "flight_id": 4,
+    "origin": "TP Hồ Chí Minh",
+    "destination": "Hà Nội",
+    "departure_time": "2026-12-05 17:10",
+    "arrival_time": "2026-12-05 19:20",
+    "price": 48.59,
+    "airline": "Vietravel Airlines"
+   },
+   {
+    "flight_id": 5,
+    "origin": "TP Hồ Chí Minh",
+    "destination": "Hà Nội",
+    "departure_time": "2026-12-05 22:05",
+    "arrival_time": "2026-12-06 00:15",
+    "price": 54.38,
+    "airline": "Sun PhuQuoc Airways"
+   },
+   {
+    "flight_id": 6,
+    "origin": "TP Hồ Chí Minh",
+    "destination": "Hà Nội",
+    "departure_time": "2026-12-05 05:00",
+    "arrival_time": "2026-12-05 07:10",
+    "price": 56.17,
+    "airline": "Vietjet"
+   },
+   {
+    "flight_id": 7,
+    "origin": "TP Hồ Chí Minh",
+    "destination": "Hà Nội",
+    "departure_time": "2026-12-05 06:00",
+    "arrival_time": "2026-12-05 08:10",
+    "price": 56.17,
+    "airline": "Vietjet"
+   },
+   {
+    "flight_id": 8,
+    "origin": "TP Hồ Chí Minh",
+    "destination": "Hà Nội",
+    "departure_time": "2026-12-05 12:00",
+    "arrival_time": "2026-12-05 14:10",
+    "price": 56.17,
+    "airline": "Vietjet"
+   },
+   {
+    "flight_id": 9,
+    "origin": "TP Hồ Chí Minh",
+    "destination": "Hà Nội",
+    "departure_time": "2026-12-05 13:20",
+    "arrival_time": "2026-12-05 15:30",
+    "price": 56.17,
+    "airline": "Vietjet"
+   },
+   {
+    "flight_id": 10,
+    "origin": "TP Hồ Chí Minh",
+    "destination": "Hà Nội",
+    "departure_time": "2026-12-05 13:40",
+    "arrival_time": "2026-12-05 15:50",
+    "price": 56.17,
+    "airline": "Vietjet"
+   },
+   {
+    "flight_id": 11,
+    "origin": "TP Hồ Chí Minh",
+    "destination": "Hà Nội",
+    "departure_time": "2026-12-05 14:45",
+    "arrival_time": "2026-12-05 16:55",
+    "price": 56.17,
+    "airline": "Vietjet"
+   },
+   {
+    "flight_id": 12,
+    "origin": "TP Hồ Chí Minh",
+    "destination": "Hà Nội",
+    "departure_time": "2026-12-05 15:00",
+    "arrival_time": "2026-12-05 17:10",
+    "price": 56.17,
+    "airline": "Vietjet"
+   }
+  ],
+  "Hà Nội__TP Hồ Chí Minh__2026-12-07": [
+   {
+    "flight_id": 1,
+    "origin": "Hà Nội",
+    "destination": "TP Hồ Chí Minh",
+    "departure_time": "2026-12-07 23:10",
+    "arrival_time": "2026-12-08 01:20",
+    "price": 47.67,
+    "airline": "Vietjet"
+   },
+   {
+    "flight_id": 2,
+    "origin": "Hà Nội",
+    "destination": "TP Hồ Chí Minh",
+    "departure_time": "2026-12-07 08:35",
+    "arrival_time": "2026-12-07 10:45",
+    "price": 54.12,
+    "airline": "Vietravel Airlines"
+   },
+   {
+    "flight_id": 3,
+    "origin": "Hà Nội",
+    "destination": "TP Hồ Chí Minh",
+    "departure_time": "2026-12-07 20:00",
+    "arrival_time": "2026-12-07 22:10",
+    "price": 54.12,
+    "airline": "Vietravel Airlines"
+   },
+   {
+    "flight_id": 4,
+    "origin": "Hà Nội",
+    "destination": "TP Hồ Chí Minh",
+    "departure_time": "2026-12-07 20:15",
+    "arrival_time": "2026-12-07 22:25",
+    "price": 54.12,
+    "airline": "Vietravel Airlines"
+   },
+   {
+    "flight_id": 5,
+    "origin": "Hà Nội",
+    "destination": "TP Hồ Chí Minh",
+    "departure_time": "2026-12-07 21:45",
+    "arrival_time": "2026-12-07 23:55",
+    "price": 56.17,
+    "airline": "Vietjet"
+   },
+   {
+    "flight_id": 6,
+    "origin": "Hà Nội",
+    "destination": "TP Hồ Chí Minh",
+    "departure_time": "2026-12-07 20:50",
+    "arrival_time": "2026-12-07 23:00",
+    "price": 56.17,
+    "airline": "Vietjet"
+   },
+   {
+    "flight_id": 7,
+    "origin": "Hà Nội",
+    "destination": "TP Hồ Chí Minh",
+    "departure_time": "2026-12-07 21:55",
+    "arrival_time": "2026-12-08 00:05",
+    "price": 56.17,
+    "airline": "Vietjet"
+   },
+   {
+    "flight_id": 8,
+    "origin": "Hà Nội",
+    "destination": "TP Hồ Chí Minh",
+    "departure_time": "2026-12-07 22:25",
+    "arrival_time": "2026-12-08 00:35",
+    "price": 56.17,
+    "airline": "Vietjet"
+   },
+   {
+    "flight_id": 9,
+    "origin": "Hà Nội",
+    "destination": "TP Hồ Chí Minh",
+    "departure_time": "2026-12-07 22:45",
+    "arrival_time": "2026-12-08 00:55",
+    "price": 56.17,
+    "airline": "Vietjet"
+   },
+   {
+    "flight_id": 10,
+    "origin": "Hà Nội",
+    "destination": "TP Hồ Chí Minh",
+    "departure_time": "2026-12-07 18:35",
+    "arrival_time": "2026-12-07 20:45",
+    "price": 62.02,
+    "airline": "Sun PhuQuoc Airways"
+   },
+   {
+    "flight_id": 11,
+    "origin": "Hà Nội",
+    "destination": "TP Hồ Chí Minh",
+    "departure_time": "2026-12-07 05:45",
+    "arrival_time": "2026-12-07 07:55",
+    "price": 62.02,
+    "airline": "Sun PhuQuoc Airways"
+   },
+   {
+    "flight_id": 12,
+    "origin": "Hà Nội",
+    "destination": "TP Hồ Chí Minh",
+    "departure_time": "2026-12-07 06:30",
+    "arrival_time": "2026-12-07 08:40",
+    "price": 62.02,
+    "airline": "Sun PhuQuoc Airways"
+   }
+  ],
+  "Hà Nội__TP Hồ Chí Minh__2026-12-08": [
+   {
+    "flight_id": 1,
+    "origin": "Hà Nội",
+    "destination": "TP Hồ Chí Minh",
+    "departure_time": "2026-12-08 20:30",
+    "arrival_time": "2026-12-08 22:40",
+    "price": 47.67,
+    "airline": "Vietjet"
+   },
+   {
+    "flight_id": 2,
+    "origin": "Hà Nội",
+    "destination": "TP Hồ Chí Minh",
+    "departure_time": "2026-12-08 20:50",
+    "arrival_time": "2026-12-08 23:00",
+    "price": 47.67,
+    "airline": "Vietjet"
+   },
+   {
+    "flight_id": 3,
+    "origin": "Hà Nội",
+    "destination": "TP Hồ Chí Minh",
+    "departure_time": "2026-12-08 06:05",
+    "arrival_time": "2026-12-08 08:15",
+    "price": 47.67,
+    "airline": "Vietjet"
+   },
+   {
+    "flight_id": 4,
+    "origin": "Hà Nội",
+    "destination": "TP Hồ Chí Minh",
+    "departure_time": "2026-12-08 05:00",
+    "arrival_time": "2026-12-08 07:10",
+    "price": 47.67,
+    "airline": "Vietjet"
+   },
+   {
+    "flight_id": 5,
+    "origin": "Hà Nội",
+    "destination": "TP Hồ Chí Minh",
+    "departure_time": "2026-12-08 22:45",
+    "arrival_time": "2026-12-09 00:55",
+    "price": 47.67,
+    "airline": "Vietjet"
+   },
+   {
+    "flight_id": 6,
+    "origin": "Hà Nội",
+    "destination": "TP Hồ Chí Minh",
+    "departure_time": "2026-12-08 22:25",
+    "arrival_time": "2026-12-09 00:35",
+    "price": 47.67,
+    "airline": "Vietjet"
+   },
+   {
+    "flight_id": 7,
+    "origin": "Hà Nội",
+    "destination": "TP Hồ Chí Minh",
+    "departure_time": "2026-12-08 21:55",
+    "arrival_time": "2026-12-09 00:05",
+    "price": 47.67,
+    "airline": "Vietjet"
+   },
+   {
+    "flight_id": 8,
+    "origin": "Hà Nội",
+    "destination": "TP Hồ Chí Minh",
+    "departure_time": "2026-12-08 21:45",
+    "arrival_time": "2026-12-08 23:55",
+    "price": 47.67,
+    "airline": "Vietjet"
+   },
+   {
+    "flight_id": 9,
+    "origin": "Hà Nội",
+    "destination": "TP Hồ Chí Minh",
+    "departure_time": "2026-12-08 20:00",
+    "arrival_time": "2026-12-08 22:10",
+    "price": 48.59,
+    "airline": "Vietravel Airlines"
+   },
+   {
+    "flight_id": 10,
+    "origin": "Hà Nội",
+    "destination": "TP Hồ Chí Minh",
+    "departure_time": "2026-12-08 08:35",
+    "arrival_time": "2026-12-08 10:45",
+    "price": 48.59,
+    "airline": "Vietravel Airlines"
+   },
+   {
+    "flight_id": 11,
+    "origin": "Hà Nội",
+    "destination": "TP Hồ Chí Minh",
+    "departure_time": "2026-12-08 20:15",
+    "arrival_time": "2026-12-08 22:25",
+    "price": 48.59,
+    "airline": "Vietravel Airlines"
+   },
+   {
+    "flight_id": 12,
+    "origin": "Hà Nội",
+    "destination": "TP Hồ Chí Minh",
+    "departure_time": "2026-12-08 22:50",
+    "arrival_time": "2026-12-09 01:00",
+    "price": 54.38,
+    "airline": "Sun PhuQuoc Airways"
+   }
+  ],
+  "Hà Nội__TP Hồ Chí Minh__2026-12-09": [
+   {
+    "flight_id": 1,
+    "origin": "Hà Nội",
+    "destination": "TP Hồ Chí Minh",
+    "departure_time": "2026-12-09 10:40",
+    "arrival_time": "2026-12-09 12:50",
+    "price": 47.67,
+    "airline": "Vietjet"
+   },
+   {
+    "flight_id": 2,
+    "origin": "Hà Nội",
+    "destination": "TP Hồ Chí Minh",
+    "departure_time": "2026-12-09 14:15",
+    "arrival_time": "2026-12-09 16:25",
+    "price": 47.67,
+    "airline": "Vietjet"
+   },
+   {
+    "flight_id": 3,
+    "origin": "Hà Nội",
+    "destination": "TP Hồ Chí Minh",
+    "departure_time": "2026-12-09 14:40",
+    "arrival_time": "2026-12-09 16:50",
+    "price": 47.67,
+    "airline": "Vietjet"
+   },
+   {
+    "flight_id": 4,
+    "origin": "Hà Nội",
+    "destination": "TP Hồ Chí Minh",
+    "departure_time": "2026-12-09 17:00",
+    "arrival_time": "2026-12-09 19:10",
+    "price": 47.67,
+    "airline": "Vietjet"
+   },
+   {
+    "flight_id": 5,
+    "origin": "Hà Nội",
+    "destination": "TP Hồ Chí Minh",
+    "departure_time": "2026-12-09 05:00",
+    "arrival_time": "2026-12-09 07:10",
+    "price": 47.67,
+    "airline": "Vietjet"
+   },
+   {
+    "flight_id": 6,
+    "origin": "Hà Nội",
+    "destination": "TP Hồ Chí Minh",
+    "departure_time": "2026-12-09 18:00",
+    "arrival_time": "2026-12-09 20:10",
+    "price": 47.67,
+    "airline": "Vietjet"
+   },
+   {
+    "flight_id": 7,
+    "origin": "Hà Nội",
+    "destination": "TP Hồ Chí Minh",
+    "departure_time": "2026-12-09 19:00",
+    "arrival_time": "2026-12-09 21:10",
+    "price": 47.67,
+    "airline": "Vietjet"
+   },
+   {
+    "flight_id": 8,
+    "origin": "Hà Nội",
+    "destination": "TP Hồ Chí Minh",
+    "departure_time": "2026-12-09 19:35",
+    "arrival_time": "2026-12-09 21:45",
+    "price": 47.67,
+    "airline": "Vietjet"
+   },
+   {
+    "flight_id": 9,
+    "origin": "Hà Nội",
+    "destination": "TP Hồ Chí Minh",
+    "departure_time": "2026-12-09 21:55",
+    "arrival_time": "2026-12-10 00:05",
+    "price": 47.67,
+    "airline": "Vietjet"
+   },
+   {
+    "flight_id": 10,
+    "origin": "Hà Nội",
+    "destination": "TP Hồ Chí Minh",
+    "departure_time": "2026-12-09 20:30",
+    "arrival_time": "2026-12-09 22:40",
+    "price": 47.67,
+    "airline": "Vietjet"
+   },
+   {
+    "flight_id": 11,
+    "origin": "Hà Nội",
+    "destination": "TP Hồ Chí Minh",
+    "departure_time": "2026-12-09 20:50",
+    "arrival_time": "2026-12-09 23:00",
+    "price": 47.67,
+    "airline": "Vietjet"
+   },
+   {
+    "flight_id": 12,
+    "origin": "Hà Nội",
+    "destination": "TP Hồ Chí Minh",
+    "departure_time": "2026-12-09 21:45",
+    "arrival_time": "2026-12-09 23:55",
+    "price": 47.67,
+    "airline": "Vietjet"
+   }
+  ],
+  "Hà Nội__TP Hồ Chí Minh__2026-12-10": [
+   {
+    "flight_id": 1,
+    "origin": "Hà Nội",
+    "destination": "TP Hồ Chí Minh",
+    "departure_time": "2026-12-10 13:10",
+    "arrival_time": "2026-12-10 15:20",
+    "price": 47.67,
+    "airline": "Vietjet"
+   },
+   {
+    "flight_id": 2,
+    "origin": "Hà Nội",
+    "destination": "TP Hồ Chí Minh",
+    "departure_time": "2026-12-10 15:10",
+    "arrival_time": "2026-12-10 17:20",
+    "price": 47.67,
+    "airline": "Vietjet"
+   },
+   {
+    "flight_id": 3,
+    "origin": "Hà Nội",
+    "destination": "TP Hồ Chí Minh",
+    "departure_time": "2026-12-10 19:00",
+    "arrival_time": "2026-12-10 21:10",
+    "price": 47.67,
+    "airline": "Vietjet"
+   },
+   {
+    "flight_id": 4,
+    "origin": "Hà Nội",
+    "destination": "TP Hồ Chí Minh",
+    "departure_time": "2026-12-10 20:50",
+    "arrival_time": "2026-12-10 23:00",
+    "price": 47.67,
+    "airline": "Vietjet"
+   },
+   {
+    "flight_id": 5,
+    "origin": "Hà Nội",
+    "destination": "TP Hồ Chí Minh",
+    "departure_time": "2026-12-10 21:55",
+    "arrival_time": "2026-12-11 00:05",
+    "price": 47.67,
+    "airline": "Vietjet"
+   },
+   {
+    "flight_id": 6,
+    "origin": "Hà Nội",
+    "destination": "TP Hồ Chí Minh",
+    "departure_time": "2026-12-10 21:45",
+    "arrival_time": "2026-12-10 23:55",
+    "price": 47.67,
+    "airline": "Vietjet"
+   },
+   {
+    "flight_id": 7,
+    "origin": "Hà Nội",
+    "destination": "TP Hồ Chí Minh",
+    "departure_time": "2026-12-10 22:25",
+    "arrival_time": "2026-12-11 00:35",
+    "price": 47.67,
+    "airline": "Vietjet"
+   },
+   {
+    "flight_id": 8,
+    "origin": "Hà Nội",
+    "destination": "TP Hồ Chí Minh",
+    "departure_time": "2026-12-10 22:45",
+    "arrival_time": "2026-12-11 00:55",
+    "price": 47.67,
+    "airline": "Vietjet"
+   },
+   {
+    "flight_id": 9,
+    "origin": "Hà Nội",
+    "destination": "TP Hồ Chí Minh",
+    "departure_time": "2026-12-10 23:10",
+    "arrival_time": "2026-12-11 01:20",
+    "price": 47.67,
+    "airline": "Vietjet"
+   },
+   {
+    "flight_id": 10,
+    "origin": "Hà Nội",
+    "destination": "TP Hồ Chí Minh",
+    "departure_time": "2026-12-10 20:15",
+    "arrival_time": "2026-12-10 22:25",
+    "price": 48.59,
+    "airline": "Vietravel Airlines"
+   },
+   {
+    "flight_id": 11,
+    "origin": "Hà Nội",
+    "destination": "TP Hồ Chí Minh",
+    "departure_time": "2026-12-10 08:35",
+    "arrival_time": "2026-12-10 10:45",
+    "price": 48.59,
+    "airline": "Vietravel Airlines"
+   },
+   {
+    "flight_id": 12,
+    "origin": "Hà Nội",
+    "destination": "TP Hồ Chí Minh",
+    "departure_time": "2026-12-10 20:00",
+    "arrival_time": "2026-12-10 22:10",
+    "price": 48.59,
+    "airline": "Vietravel Airlines"
+   }
+  ],
+  "Hà Nội__TP Hồ Chí Minh__2026-12-11": [
+   {
+    "flight_id": 1,
+    "origin": "Hà Nội",
+    "destination": "TP Hồ Chí Minh",
+    "departure_time": "2026-12-11 22:25",
+    "arrival_time": "2026-12-12 00:35",
+    "price": 47.67,
+    "airline": "Vietjet"
+   },
+   {
+    "flight_id": 2,
+    "origin": "Hà Nội",
+    "destination": "TP Hồ Chí Minh",
+    "departure_time": "2026-12-11 22:45",
+    "arrival_time": "2026-12-12 00:55",
+    "price": 47.67,
+    "airline": "Vietjet"
+   },
+   {
+    "flight_id": 3,
+    "origin": "Hà Nội",
+    "destination": "TP Hồ Chí Minh",
+    "departure_time": "2026-12-11 21:55",
+    "arrival_time": "2026-12-12 00:05",
+    "price": 47.67,
+    "airline": "Vietjet"
+   },
+   {
+    "flight_id": 4,
+    "origin": "Hà Nội",
+    "destination": "TP Hồ Chí Minh",
+    "departure_time": "2026-12-11 08:35",
+    "arrival_time": "2026-12-11 10:45",
+    "price": 48.59,
+    "airline": "Vietravel Airlines"
+   },
+   {
+    "flight_id": 5,
+    "origin": "Hà Nội",
+    "destination": "TP Hồ Chí Minh",
+    "departure_time": "2026-12-11 20:00",
+    "arrival_time": "2026-12-11 22:10",
+    "price": 48.59,
+    "airline": "Vietravel Airlines"
+   },
+   {
+    "flight_id": 6,
+    "origin": "Hà Nội",
+    "destination": "TP Hồ Chí Minh",
+    "departure_time": "2026-12-11 20:15",
+    "arrival_time": "2026-12-11 22:25",
+    "price": 48.59,
+    "airline": "Vietravel Airlines"
+   },
+   {
+    "flight_id": 7,
+    "origin": "Hà Nội",
+    "destination": "TP Hồ Chí Minh",
+    "departure_time": "2026-12-11 21:30",
+    "arrival_time": "2026-12-11 23:40",
+    "price": 54.38,
+    "airline": "Sun PhuQuoc Airways"
+   },
+   {
+    "flight_id": 8,
+    "origin": "Hà Nội",
+    "destination": "TP Hồ Chí Minh",
+    "departure_time": "2026-12-11 22:50",
+    "arrival_time": "2026-12-12 01:00",
+    "price": 54.38,
+    "airline": "Sun PhuQuoc Airways"
+   },
+   {
+    "flight_id": 9,
+    "origin": "Hà Nội",
+    "destination": "TP Hồ Chí Minh",
+    "departure_time": "2026-12-11 23:40",
+    "arrival_time": "2026-12-12 01:50",
+    "price": 54.38,
+    "airline": "Sun PhuQuoc Airways"
+   },
+   {
+    "flight_id": 10,
+    "origin": "Hà Nội",
+    "destination": "TP Hồ Chí Minh",
+    "departure_time": "2026-12-11 14:40",
+    "arrival_time": "2026-12-11 16:50",
+    "price": 56.17,
+    "airline": "Vietjet"
+   },
+   {
+    "flight_id": 11,
+    "origin": "Hà Nội",
+    "destination": "TP Hồ Chí Minh",
+    "departure_time": "2026-12-11 11:00",
+    "arrival_time": "2026-12-11 13:10",
+    "price": 56.17,
+    "airline": "Vietjet"
+   },
+   {
+    "flight_id": 12,
+    "origin": "Hà Nội",
+    "destination": "TP Hồ Chí Minh",
+    "departure_time": "2026-12-11 11:20",
+    "arrival_time": "2026-12-11 13:30",
+    "price": 56.17,
+    "airline": "Vietjet"
+   }
+  ]
+ }
+}

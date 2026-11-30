@@ -1,0 +1,556 @@
+{
+  "fetched": "2026-07-17",
+  "currency_internal": "USD",
+  "routes": {
+    "TP Hồ Chí Minh__Đà Nẵng__2026-07-25": [
+      {
+        "flight_id": 1,
+        "origin": "TP Hồ Chí Minh",
+        "destination": "Đà Nẵng",
+        "departure_time": "2026-07-25 18:25",
+        "arrival_time": "2026-07-25 19:50",
+        "price": 41.79,
+        "airline": "Vietravel Airlines"
+      },
+      {
+        "flight_id": 2,
+        "origin": "TP Hồ Chí Minh",
+        "destination": "Đà Nẵng",
+        "departure_time": "2026-07-25 18:30",
+        "arrival_time": "2026-07-25 19:50",
+        "price": 43.73,
+        "airline": "Vietjet"
+      },
+      {
+        "flight_id": 3,
+        "origin": "TP Hồ Chí Minh",
+        "destination": "Đà Nẵng",
+        "departure_time": "2026-07-25 05:00",
+        "arrival_time": "2026-07-25 06:20",
+        "price": 43.73,
+        "airline": "Vietjet"
+      },
+      {
+        "flight_id": 4,
+        "origin": "TP Hồ Chí Minh",
+        "destination": "Đà Nẵng",
+        "departure_time": "2026-07-25 05:20",
+        "arrival_time": "2026-07-25 06:40",
+        "price": 43.73,
+        "airline": "Vietjet"
+      },
+      {
+        "flight_id": 5,
+        "origin": "TP Hồ Chí Minh",
+        "destination": "Đà Nẵng",
+        "departure_time": "2026-07-25 21:10",
+        "arrival_time": "2026-07-25 22:30",
+        "price": 43.73,
+        "airline": "Vietjet"
+      },
+      {
+        "flight_id": 6,
+        "origin": "TP Hồ Chí Minh",
+        "destination": "Đà Nẵng",
+        "departure_time": "2026-07-25 20:40",
+        "arrival_time": "2026-07-25 22:00",
+        "price": 43.73,
+        "airline": "Vietjet"
+      },
+      {
+        "flight_id": 7,
+        "origin": "TP Hồ Chí Minh",
+        "destination": "Đà Nẵng",
+        "departure_time": "2026-07-25 21:50",
+        "arrival_time": "2026-07-25 23:10",
+        "price": 43.73,
+        "airline": "Vietjet"
+      },
+      {
+        "flight_id": 8,
+        "origin": "TP Hồ Chí Minh",
+        "destination": "Đà Nẵng",
+        "departure_time": "2026-07-25 04:45",
+        "arrival_time": "2026-07-25 06:10",
+        "price": 46.89,
+        "airline": "Vietravel Airlines"
+      },
+      {
+        "flight_id": 9,
+        "origin": "TP Hồ Chí Minh",
+        "destination": "Đà Nẵng",
+        "departure_time": "2026-07-25 20:20",
+        "arrival_time": "2026-07-25 21:40",
+        "price": 48.24,
+        "airline": "Vietnam Airlines"
+      },
+      {
+        "flight_id": 10,
+        "origin": "TP Hồ Chí Minh",
+        "destination": "Đà Nẵng",
+        "departure_time": "2026-07-25 20:55",
+        "arrival_time": "2026-07-25 22:15",
+        "price": 48.24,
+        "airline": "Vietnam Airlines"
+      },
+      {
+        "flight_id": 11,
+        "origin": "TP Hồ Chí Minh",
+        "destination": "Đà Nẵng",
+        "departure_time": "2026-07-25 07:05",
+        "arrival_time": "2026-07-25 08:25",
+        "price": 48.83,
+        "airline": "Vietjet"
+      },
+      {
+        "flight_id": 12,
+        "origin": "TP Hồ Chí Minh",
+        "destination": "Đà Nẵng",
+        "departure_time": "2026-07-25 15:40",
+        "arrival_time": "2026-07-25 17:00",
+        "price": 48.83,
+        "airline": "Vietjet"
+      }
+    ],
+    "Đà Nẵng__TP Hồ Chí Minh__2026-07-27": [
+      {
+        "flight_id": 1,
+        "origin": "Đà Nẵng",
+        "destination": "TP Hồ Chí Minh",
+        "departure_time": "2026-07-27 22:15",
+        "arrival_time": "2026-07-27 23:50",
+        "price": 48.24,
+        "airline": "Vietnam Airlines"
+      },
+      {
+        "flight_id": 2,
+        "origin": "Đà Nẵng",
+        "destination": "TP Hồ Chí Minh",
+        "departure_time": "2026-07-27 23:00",
+        "arrival_time": "2026-07-28 00:20",
+        "price": 48.83,
+        "airline": "Vietjet"
+      },
+      {
+        "flight_id": 3,
+        "origin": "Đà Nẵng",
+        "destination": "TP Hồ Chí Minh",
+        "departure_time": "2026-07-27 05:35",
+        "arrival_time": "2026-07-27 07:00",
+        "price": 48.83,
+        "airline": "Vietjet"
+      },
+      {
+        "flight_id": 4,
+        "origin": "Đà Nẵng",
+        "destination": "TP Hồ Chí Minh",
+        "departure_time": "2026-07-27 06:50",
+        "arrival_time": "2026-07-27 08:10",
+        "price": 48.83,
+        "airline": "Vietjet"
+      },
+      {
+        "flight_id": 5,
+        "origin": "Đà Nẵng",
+        "destination": "TP Hồ Chí Minh",
+        "departure_time": "2026-07-27 23:40",
+        "arrival_time": "2026-07-28 01:00",
+        "price": 48.83,
+        "airline": "Vietjet"
+      },
+      {
+        "flight_id": 6,
+        "origin": "Đà Nẵng",
+        "destination": "TP Hồ Chí Minh",
+        "departure_time": "2026-07-27 06:45",
+        "arrival_time": "2026-07-27 08:20",
+        "price": 50.72,
+        "airline": "Vietravel Airlines"
+      },
+      {
+        "flight_id": 7,
+        "origin": "Đà Nẵng",
+        "destination": "TP Hồ Chí Minh",
+        "departure_time": "2026-07-27 05:45",
+        "arrival_time": "2026-07-27 07:20",
+        "price": 54.18,
+        "airline": "Vietnam Airlines"
+      },
+      {
+        "flight_id": 8,
+        "origin": "Đà Nẵng",
+        "destination": "TP Hồ Chí Minh",
+        "departure_time": "2026-07-27 22:30",
+        "arrival_time": "2026-07-28 00:05",
+        "price": 54.18,
+        "airline": "Vietnam Airlines"
+      },
+      {
+        "flight_id": 9,
+        "origin": "Đà Nẵng",
+        "destination": "TP Hồ Chí Minh",
+        "departure_time": "2026-07-27 11:00",
+        "arrival_time": "2026-07-27 12:35",
+        "price": 56.24,
+        "airline": "Vietravel Airlines"
+      },
+      {
+        "flight_id": 10,
+        "origin": "Đà Nẵng",
+        "destination": "TP Hồ Chí Minh",
+        "departure_time": "2026-07-27 20:25",
+        "arrival_time": "2026-07-27 22:00",
+        "price": 56.24,
+        "airline": "Vietravel Airlines"
+      },
+      {
+        "flight_id": 11,
+        "origin": "Đà Nẵng",
+        "destination": "TP Hồ Chí Minh",
+        "departure_time": "2026-07-27 07:10",
+        "arrival_time": "2026-07-27 08:30",
+        "price": 60.74,
+        "airline": "Vietjet"
+      },
+      {
+        "flight_id": 12,
+        "origin": "Đà Nẵng",
+        "destination": "TP Hồ Chí Minh",
+        "departure_time": "2026-07-27 08:55",
+        "arrival_time": "2026-07-27 10:15",
+        "price": 60.74,
+        "airline": "Vietjet"
+      }
+    ],
+    "Đà Nẵng__TP Hồ Chí Minh__2026-07-28": [
+      {
+        "flight_id": 1,
+        "origin": "Đà Nẵng",
+        "destination": "TP Hồ Chí Minh",
+        "departure_time": "2026-07-28 22:30",
+        "arrival_time": "2026-07-28 23:55",
+        "price": 34.29,
+        "airline": "Vietjet"
+      },
+      {
+        "flight_id": 2,
+        "origin": "Đà Nẵng",
+        "destination": "TP Hồ Chí Minh",
+        "departure_time": "2026-07-28 23:00",
+        "arrival_time": "2026-07-29 00:20",
+        "price": 34.29,
+        "airline": "Vietjet"
+      },
+      {
+        "flight_id": 3,
+        "origin": "Đà Nẵng",
+        "destination": "TP Hồ Chí Minh",
+        "departure_time": "2026-07-28 23:40",
+        "arrival_time": "2026-07-29 01:00",
+        "price": 34.29,
+        "airline": "Vietjet"
+      },
+      {
+        "flight_id": 4,
+        "origin": "Đà Nẵng",
+        "destination": "TP Hồ Chí Minh",
+        "departure_time": "2026-07-28 05:35",
+        "arrival_time": "2026-07-28 07:00",
+        "price": 34.29,
+        "airline": "Vietjet"
+      },
+      {
+        "flight_id": 5,
+        "origin": "Đà Nẵng",
+        "destination": "TP Hồ Chí Minh",
+        "departure_time": "2026-07-28 07:10",
+        "arrival_time": "2026-07-28 08:30",
+        "price": 34.29,
+        "airline": "Vietjet"
+      },
+      {
+        "flight_id": 6,
+        "origin": "Đà Nẵng",
+        "destination": "TP Hồ Chí Minh",
+        "departure_time": "2026-07-28 06:50",
+        "arrival_time": "2026-07-28 08:10",
+        "price": 34.29,
+        "airline": "Vietjet"
+      },
+      {
+        "flight_id": 7,
+        "origin": "Đà Nẵng",
+        "destination": "TP Hồ Chí Minh",
+        "departure_time": "2026-07-28 23:40",
+        "arrival_time": "2026-07-29 01:15",
+        "price": 37.96,
+        "airline": "Vietravel Airlines"
+      },
+      {
+        "flight_id": 8,
+        "origin": "Đà Nẵng",
+        "destination": "TP Hồ Chí Minh",
+        "departure_time": "2026-07-28 08:55",
+        "arrival_time": "2026-07-28 10:15",
+        "price": 43.73,
+        "airline": "Vietjet"
+      },
+      {
+        "flight_id": 9,
+        "origin": "Đà Nẵng",
+        "destination": "TP Hồ Chí Minh",
+        "departure_time": "2026-07-28 21:10",
+        "arrival_time": "2026-07-28 22:30",
+        "price": 43.73,
+        "airline": "Vietjet"
+      },
+      {
+        "flight_id": 10,
+        "origin": "Đà Nẵng",
+        "destination": "TP Hồ Chí Minh",
+        "departure_time": "2026-07-28 20:35",
+        "arrival_time": "2026-07-28 22:00",
+        "price": 43.73,
+        "airline": "Vietjet"
+      },
+      {
+        "flight_id": 11,
+        "origin": "Đà Nẵng",
+        "destination": "TP Hồ Chí Minh",
+        "departure_time": "2026-07-28 21:50",
+        "arrival_time": "2026-07-28 23:15",
+        "price": 43.73,
+        "airline": "Vietjet"
+      },
+      {
+        "flight_id": 12,
+        "origin": "Đà Nẵng",
+        "destination": "TP Hồ Chí Minh",
+        "departure_time": "2026-07-28 22:15",
+        "arrival_time": "2026-07-28 23:50",
+        "price": 48.24,
+        "airline": "Vietnam Airlines"
+      }
+    ],
+    "Đà Nẵng__TP Hồ Chí Minh__2026-07-29": [
+      {
+        "flight_id": 1,
+        "origin": "Đà Nẵng",
+        "destination": "TP Hồ Chí Minh",
+        "departure_time": "2026-07-29 22:30",
+        "arrival_time": "2026-07-29 23:55",
+        "price": 34.29,
+        "airline": "Vietjet"
+      },
+      {
+        "flight_id": 2,
+        "origin": "Đà Nẵng",
+        "destination": "TP Hồ Chí Minh",
+        "departure_time": "2026-07-29 23:00",
+        "arrival_time": "2026-07-30 00:20",
+        "price": 34.29,
+        "airline": "Vietjet"
+      },
+      {
+        "flight_id": 3,
+        "origin": "Đà Nẵng",
+        "destination": "TP Hồ Chí Minh",
+        "departure_time": "2026-07-29 23:40",
+        "arrival_time": "2026-07-30 01:00",
+        "price": 34.29,
+        "airline": "Vietjet"
+      },
+      {
+        "flight_id": 4,
+        "origin": "Đà Nẵng",
+        "destination": "TP Hồ Chí Minh",
+        "departure_time": "2026-07-29 06:50",
+        "arrival_time": "2026-07-29 08:10",
+        "price": 34.29,
+        "airline": "Vietjet"
+      },
+      {
+        "flight_id": 5,
+        "origin": "Đà Nẵng",
+        "destination": "TP Hồ Chí Minh",
+        "departure_time": "2026-07-29 07:10",
+        "arrival_time": "2026-07-29 08:30",
+        "price": 34.29,
+        "airline": "Vietjet"
+      },
+      {
+        "flight_id": 6,
+        "origin": "Đà Nẵng",
+        "destination": "TP Hồ Chí Minh",
+        "departure_time": "2026-07-29 23:40",
+        "arrival_time": "2026-07-30 01:15",
+        "price": 37.96,
+        "airline": "Vietravel Airlines"
+      },
+      {
+        "flight_id": 7,
+        "origin": "Đà Nẵng",
+        "destination": "TP Hồ Chí Minh",
+        "departure_time": "2026-07-29 08:55",
+        "arrival_time": "2026-07-29 10:15",
+        "price": 43.73,
+        "airline": "Vietjet"
+      },
+      {
+        "flight_id": 8,
+        "origin": "Đà Nẵng",
+        "destination": "TP Hồ Chí Minh",
+        "departure_time": "2026-07-29 17:30",
+        "arrival_time": "2026-07-29 18:55",
+        "price": 43.73,
+        "airline": "Vietjet"
+      },
+      {
+        "flight_id": 9,
+        "origin": "Đà Nẵng",
+        "destination": "TP Hồ Chí Minh",
+        "departure_time": "2026-07-29 21:10",
+        "arrival_time": "2026-07-29 22:30",
+        "price": 43.73,
+        "airline": "Vietjet"
+      },
+      {
+        "flight_id": 10,
+        "origin": "Đà Nẵng",
+        "destination": "TP Hồ Chí Minh",
+        "departure_time": "2026-07-29 20:35",
+        "arrival_time": "2026-07-29 22:00",
+        "price": 43.73,
+        "airline": "Vietjet"
+      },
+      {
+        "flight_id": 11,
+        "origin": "Đà Nẵng",
+        "destination": "TP Hồ Chí Minh",
+        "departure_time": "2026-07-29 21:50",
+        "arrival_time": "2026-07-29 23:15",
+        "price": 43.73,
+        "airline": "Vietjet"
+      },
+      {
+        "flight_id": 12,
+        "origin": "Đà Nẵng",
+        "destination": "TP Hồ Chí Minh",
+        "departure_time": "2026-07-29 05:45",
+        "arrival_time": "2026-07-29 07:20",
+        "price": 48.24,
+        "airline": "Vietnam Airlines"
+      }
+    ],
+    "Đà Nẵng__TP Hồ Chí Minh__2026-07-30": [
+      {
+        "flight_id": 1,
+        "origin": "Đà Nẵng",
+        "destination": "TP Hồ Chí Minh",
+        "departure_time": "2026-07-30 23:40",
+        "arrival_time": "2026-07-31 01:15",
+        "price": 34.13,
+        "airline": "Vietravel Airlines"
+      },
+      {
+        "flight_id": 2,
+        "origin": "Đà Nẵng",
+        "destination": "TP Hồ Chí Minh",
+        "departure_time": "2026-07-30 22:30",
+        "arrival_time": "2026-07-30 23:55",
+        "price": 34.29,
+        "airline": "Vietjet"
+      },
+      {
+        "flight_id": 3,
+        "origin": "Đà Nẵng",
+        "destination": "TP Hồ Chí Minh",
+        "departure_time": "2026-07-30 05:35",
+        "arrival_time": "2026-07-30 07:00",
+        "price": 34.29,
+        "airline": "Vietjet"
+      },
+      {
+        "flight_id": 4,
+        "origin": "Đà Nẵng",
+        "destination": "TP Hồ Chí Minh",
+        "departure_time": "2026-07-30 06:50",
+        "arrival_time": "2026-07-30 08:10",
+        "price": 34.29,
+        "airline": "Vietjet"
+      },
+      {
+        "flight_id": 5,
+        "origin": "Đà Nẵng",
+        "destination": "TP Hồ Chí Minh",
+        "departure_time": "2026-07-30 23:00",
+        "arrival_time": "2026-07-31 00:20",
+        "price": 34.29,
+        "airline": "Vietjet"
+      },
+      {
+        "flight_id": 6,
+        "origin": "Đà Nẵng",
+        "destination": "TP Hồ Chí Minh",
+        "departure_time": "2026-07-30 07:10",
+        "arrival_time": "2026-07-30 08:30",
+        "price": 34.29,
+        "airline": "Vietjet"
+      },
+      {
+        "flight_id": 7,
+        "origin": "Đà Nẵng",
+        "destination": "TP Hồ Chí Minh",
+        "departure_time": "2026-07-30 23:40",
+        "arrival_time": "2026-07-31 01:00",
+        "price": 34.29,
+        "airline": "Vietjet"
+      },
+      {
+        "flight_id": 8,
+        "origin": "Đà Nẵng",
+        "destination": "TP Hồ Chí Minh",
+        "departure_time": "2026-07-30 20:35",
+        "arrival_time": "2026-07-30 22:00",
+        "price": 43.73,
+        "airline": "Vietjet"
+      },
+      {
+        "flight_id": 9,
+        "origin": "Đà Nẵng",
+        "destination": "TP Hồ Chí Minh",
+        "departure_time": "2026-07-30 21:50",
+        "arrival_time": "2026-07-30 23:15",
+        "price": 43.73,
+        "airline": "Vietjet"
+      },
+      {
+        "flight_id": 10,
+        "origin": "Đà Nẵng",
+        "destination": "TP Hồ Chí Minh",
+        "departure_time": "2026-07-30 21:10",
+        "arrival_time": "2026-07-30 22:30",
+        "price": 43.73,
+        "airline": "Vietjet"
+      },
+      {
+        "flight_id": 11,
+        "origin": "Đà Nẵng",
+        "destination": "TP Hồ Chí Minh",
+        "departure_time": "2026-07-30 06:45",
+        "arrival_time": "2026-07-30 08:20",
+        "price": 46.89,
+        "airline": "Vietravel Airlines"
+      },
+      {
+        "flight_id": 12,
+        "origin": "Đà Nẵng",
+        "destination": "TP Hồ Chí Minh",
+        "departure_time": "2026-07-30 05:45",
+        "arrival_time": "2026-07-30 07:20",
+        "price": 48.24,
+        "airline": "Vietnam Airlines"
+      }
+    ]
+  }
+}

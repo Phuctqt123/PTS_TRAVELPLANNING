@@ -123,9 +123,12 @@ class Translator:
         if from_to:
             origin = _canonical_city(from_to.group(1).strip()) or origin
             destination = _canonical_city(from_to.group(2).strip()) or destination
-        prefs = _find_tags(lowered, normalized)
-        cuisine = next((value for key, value in KNOWN_CUISINES.items() if key in lowered or _strip_accents(key) in normalized), None)
         room_type = next((room for room in ROOM_TYPES if room in lowered), None)
+        # Bỏ cụm loại phòng trước khi dò tag để "phòng gia đình" không bị hiểu thành sở thích "gia đình".
+        tag_text = lowered.replace(room_type, " ") if room_type else lowered
+        prefs = _find_tags(tag_text, _strip_accents(tag_text))
+        cuisine = _find_cuisine(lowered, normalized)
+        occupancy_match = re.search(r"(\d+)\s*(?:người|nguoi|khách|khach|people|persons?|guests?)", lowered)
         return TravelQuery(
             origin=origin,
             destination=destination,
@@ -134,6 +137,7 @@ class Translator:
             preferences=prefs,
             cuisine=cuisine,
             room_type=room_type,
+            occupancy=min(8, max(1, int(occupancy_match.group(1)))) if occupancy_match else 1,
             depart_date=depart_date,
         )
 
@@ -163,6 +167,18 @@ def _find_cities(normalized_text: str) -> list[str]:
         if city not in found:
             found.append(city)
     return found
+
+
+def _find_cuisine(lowered: str, normalized: str) -> str | None:
+    """Dò ẩm thực theo RANH GIỚI TỪ. Khoá ngắn (vd "ý") chỉ khớp bản có dấu, vì bản bỏ dấu ("y")
+    xuất hiện trong hầu hết mọi câu (vd "ngay") và từng khiến mọi yêu cầu bị hiểu thành ẩm thực Ý."""
+    for key, value in KNOWN_CUISINES.items():
+        if re.search(rf"(?<!\w){re.escape(key)}(?!\w)", lowered):
+            return value
+        plain = _strip_accents(key)
+        if len(plain) >= 4 and re.search(rf"(?<!\w){re.escape(plain)}(?!\w)", normalized):
+            return value
+    return None
 
 
 def _find_tags(lowered: str, normalized: str) -> list[str]:

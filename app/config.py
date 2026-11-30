@@ -145,6 +145,8 @@ class Settings(BaseModel):
     min_daily_attractions: int = 1
     # ----- Tham số solver có thể tinh chỉnh (trước đây là hằng số rải rác) -----
     max_hours_per_day: float = 9.0          # trần giờ hoạt động/ngày (tham quan + đi lại)
+    # Giới hạn giây mỗi lần giải CP-SAT (trước đây ghi cứng 5s trong solver).
+    cpsat_time_limit_s: float = Field(default_factory=lambda: float(os.getenv("CPSAT_TIME_LIMIT_S", "5")))
     hotel_budget_ratio: float = 0.45        # chặn giá khách sạn ≤ tỉ lệ này × ngân sách/ngày
     cost_weight_saving: int = 20            # trọng số phạt giá khi chiến lược "tiết kiệm"
     cost_weight_default: int = 5            # trọng số phạt giá mặc định

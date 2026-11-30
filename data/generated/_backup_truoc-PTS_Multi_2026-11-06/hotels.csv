@@ -1,0 +1,51 @@
+hotel_id,city,name,room_type,occupancy,price_per_night,rating,tags,lat,lon
+1,Đà Nẵng,InterContinental Danang Sun Peninsula Resort,suite,2,550.0,4.8,yên tĩnh|hồ bơi,16.1197,108.302
+2,Đà Nẵng,Pullman Danang Beach Resort,phòng deluxe,3,160.0,4.5,hồ bơi|bữa sáng,16.0417,108.2472
+3,Đà Nẵng,Furama Resort Danang,phòng deluxe,2,180.0,4.5,hồ bơi|bữa sáng,16.0475,108.2478
+4,Đà Nẵng,Sheraton Grand Danang Resort,suite,3,210.0,4.6,hồ bơi|gia đình,16.0119,108.2635
+5,Đà Nẵng,Premier Village Danang Resort,phòng gia đình,6,230.0,4.6,gia đình|hồ bơi,16.0421,108.2508
+6,Đà Nẵng,Fusion Maia Da Nang,suite,2,280.0,4.5,yên tĩnh|hồ bơi,16.03,108.251
+7,Đà Nẵng,Naman Retreat Da Nang,suite,2,240.0,4.7,yên tĩnh|hồ bơi,16.0011,108.2685
+8,Đà Nẵng,Radisson Hotel Danang,phòng deluxe,2,95.0,4.4,hồ bơi|trung tâm,16.0755,108.2447
+9,Đà Nẵng,Da Nang Golden Bay,phòng deluxe,3,70.0,4.3,hồ bơi|gia đình,16.101,108.2268
+10,Đà Nẵng,Vinpearl Condotel Riverfront Da Nang,phòng gia đình,4,85.0,4.4,trung tâm|gia đình,16.0685,108.2287
+11,Đà Nẵng,Novotel Danang Premier Han River,phòng deluxe,2,110.0,4.5,trung tâm|hồ bơi,16.0745,108.2244
+12,Đà Nẵng,Mường Thanh Luxury Đà Nẵng,phòng deluxe,2,55.0,4.2,trung tâm|hồ bơi,16.05346,108.24763
+13,Đà Nẵng,A La Carte Da Nang Beach,phòng deluxe,2,65.0,4.3,hồ bơi|trung tâm,16.0678,108.2437
+14,Đà Nẵng,Grand Tourane Hotel Da Nang,phòng deluxe,2,60.0,4.4,hồ bơi|bữa sáng,16.0576,108.2465
+15,Đà Nẵng,Brilliant Hotel Danang,phòng deluxe,2,50.0,4.3,trung tâm|bữa sáng,16.07,108.2242
+16,Đà Nẵng,Sala Danang Beach Hotel,phòng deluxe,2,48.0,4.3,hồ bơi|trung tâm,16.06211,108.24517
+17,Đà Nẵng,Mandila Beach Hotel Danang,phòng deluxe,2,45.0,4.4,hồ bơi|bữa sáng,16.06747,108.2449
+18,Đà Nẵng,Rom Casa Hostel Da Nang,phòng ghép,1,12.0,4.5,hồ bơi|yên tĩnh,16.0533,108.2458
+19,Đà Nẵng,Light House Hostel Da Nang,phòng ghép,1,9.0,4.4,yên tĩnh|trung tâm,16.04906,108.24732
+20,Đà Nẵng,Cherry Homestay Da Nang,phòng riêng,2,15.0,4.2,yên tĩnh|gia đình,16.07521,108.24059
+21,Đà Nẵng,Hilton Da Nang,phòng deluxe,2,120.0,4.6,trung tâm|hồ bơi,16.0689,108.2245
+22,Đà Nẵng,Hyatt Regency Danang Resort and Spa,suite,3,155.0,4.7,hồ bơi|gia đình,16.01259,108.26377
+23,Đà Nẵng,TMS Hotel Da Nang Beach,phòng deluxe,2,60.0,4.4,hồ bơi|bữa sáng,16.0472,108.2483
+24,Đà Nẵng,Grand Mercure Danang,phòng deluxe,2,85.0,4.5,hồ bơi|yên tĩnh,16.0483,108.22695
+25,Đà Nẵng,Four Points by Sheraton Danang,phòng deluxe,2,92.0,4.5,trung tâm|hồ bơi,16.07787,108.24517
+26,Đà Nẵng,Chicland Hotel Da Nang,phòng deluxe,2,70.0,4.5,hồ bơi|bữa sáng,16.06803,108.24489
+27,Đà Nẵng,Belle Maison Parosand Danang,phòng deluxe,2,46.0,4.3,trung tâm|hồ bơi,16.06747,108.24485
+28,Đà Nẵng,Wink Hotel Danang Riverside,phòng riêng,2,55.0,4.4,trung tâm,16.06771,108.22935
+29,Đà Nẵng,Haian Beach Hotel & Spa,phòng deluxe,2,50.0,4.4,hồ bơi|bữa sáng,16.0491,108.2481
+30,Đà Nẵng,Sanouva Danang Hotel,phòng riêng,2,41.0,4.3,trung tâm|bữa sáng,16.0684,108.2202
+31,Đà Nẵng,Cicilia Hotel & Spa Danang,phòng deluxe,2,42.0,4.3,hồ bơi,16.0456,108.2442
+32,Đà Nẵng,Diamond Sea Hotel Danang,phòng deluxe,2,38.0,4.2,hồ bơi|trung tâm,16.06651,108.24488
+33,Đà Nẵng,Balcona Hotel Da Nang,phòng riêng,2,35.0,4.2,hồ bơi,16.05155,108.24797
+34,Đà Nẵng,Kon-Tiki Danang Hostel,phòng ghép,6,10.0,4.5,trung tâm|yên tĩnh,16.06425,108.23082
+35,Đà Nẵng,Sofiana My Khe Hotel & Spa,phòng deluxe,2,35.0,4.3,hồ bơi|bữa sáng,16.0489,108.2466
+36,Đà Nẵng,Sea Phoenix Hotel Danang,phòng riêng,2,30.0,4.1,trung tâm,16.0602,108.2469
+37,Đà Nẵng,Melia Vinpearl Danang Riverfront,phòng gia đình,4,80.0,4.5,hồ bơi|gia đình,16.0536,108.2305
+38,Đà Nẵng,Alan Sea Hotel Danang,phòng riêng,2,35.0,4.2,trung tâm|bữa sáng,16.0671,108.2441
+39,Đà Nẵng,Hana Homestay Danang,phòng riêng,2,25.0,4.4,yên tĩnh,16.0452,108.2431
+40,Đà Nẵng,Minh Boutique Hotel Danang,phòng riêng,2,30.0,4.3,trung tâm|bữa sáng,16.0666,108.2439
+41,Đà Nẵng,Vanda Hotel Da Nang,phòng deluxe,2,55.0,4.4,trung tâm|hồ bơi,16.0608,108.2235
+42,Đà Nẵng,Adina Hotel Da Nang,phòng deluxe,2,28.0,4.2,bữa sáng|hồ bơi,16.0748,108.241
+43,Đà Nẵng,New Orient Hotel Da Nang,suite,3,50.0,4.3,trung tâm|hồ bơi,16.0858,108.2225
+44,Đà Nẵng,Aria Grand Hotel & Spa Da Nang,phòng deluxe,2,45.0,4.4,hồ bơi|bữa sáng,16.05207,108.24446
+45,Đà Nẵng,Monarque Hotel Da Nang,phòng deluxe,2,68.0,4.3,hồ bơi|bữa sáng,16.0661,108.24489
+46,Đà Nẵng,Muong Thanh Grand Da Nang,phòng gia đình,4,32.0,4.1,gia đình|trung tâm,16.0686,108.2318
+47,Đà Nẵng,Golden Lotus Hotel Da Nang,phòng deluxe,2,35.0,4.3,hồ bơi|yên tĩnh,16.05097,108.24712
+48,Đà Nẵng,Fivitel Boutique Da Nang,phòng deluxe,2,42.0,4.2,hồ bơi|yên tĩnh,16.06437,108.22063
+49,Đà Nẵng,Sea Castle 2 Hotel Da Nang,phòng riêng,2,22.0,4.0,trung tâm|bữa sáng,16.06745,108.24444
+50,Đà Nẵng,In The Moment Homestay Da Nang,phòng riêng,2,18.0,4.6,yên tĩnh|gia đình,16.0468,108.2438
