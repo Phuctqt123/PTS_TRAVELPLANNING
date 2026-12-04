@@ -510,3 +510,8 @@ travel_ai/
 ## Ghi chú
 
 Hệ thống gốc trong paper dùng Google Local/RealTravel và SCIP. Bản hiện thực này dùng dữ liệu sinh giả lập và OR-Tools CP-SAT để có thể chạy từ đầu trong workspace, đồng thời vẫn giữ ranh giới module và cơ chế tối ưu theo sở thích của PTS.
+# DISC–Fusion integration
+
+The optional `disc_fusion` execution mode, onboarding endpoint, supported mappings, and current limitations are documented in [docs/DISC_FUSION_INTEGRATION.md](docs/DISC_FUSION_INTEGRATION.md). Legacy execution remains the default.
+Trip session, tournament, repair, and M3 handoff contracts are documented in [docs/TRIP_SESSION_STATE.md](docs/TRIP_SESSION_STATE.md), [docs/PREFERENCE_PROPAGATION_CONTRACT.md](docs/PREFERENCE_PROPAGATION_CONTRACT.md), and [docs/M3_INTEGRATION_READINESS.md](docs/M3_INTEGRATION_READINESS.md).
+

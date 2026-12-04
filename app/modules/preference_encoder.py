@@ -39,7 +39,7 @@ class PreferenceEncoder:
             "Trả về JSON đúng dạng {\"likes\": [], \"dislikes\": [], \"summary\": \"\"}.\n" + text
         )
         if llm_profile:
-            self.last_source = "claude_cli_json"
+            self.last_source = self.client.last_json_source
             return PreferenceProfile(user_id=user_id, **llm_profile)
         self.last_source = self.client.last_json_source
         return self._fallback(user_id, text)
@@ -52,8 +52,8 @@ class PreferenceEncoder:
             users = self.repo.load("users")
             row = users[users.user_id == user_id]
             if not row.empty:
-                likes.update(str(row.iloc[0].preferences).split("|"))
-                dislikes.update(str(row.iloc[0].dislikes).split("|"))
+                likes.update(tag for tag in str(row.iloc[0].preferences).split("|") if tag.strip() and tag.strip().lower() != "nan")
+                dislikes.update(tag for tag in str(row.iloc[0].dislikes).split("|") if tag.strip() and tag.strip().lower() != "nan")
         like_list = [term for term, _ in likes.most_common(8)]
         dislike_list = [term for term, _ in dislikes.most_common(6)]
         return PreferenceProfile(

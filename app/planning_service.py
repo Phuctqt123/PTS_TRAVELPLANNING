@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+import json
 
 import pandas as pd
 
@@ -106,7 +107,12 @@ class _Prepared:
     weights: dict[str, float]
 
 
-def _prepare(query_text: str, user_id: int, top_k: int) -> _Prepared:
+def _prepare(query_text: str, user_id: int, top_k: int,
+             query_override: TravelQuery | None = None,
+             profile_override: PreferenceProfile | None = None,
+             weights_override: dict[str, float] | None = None,
+             query_source_override: str | None = None,
+             profile_source_override: str | None = None) -> _Prepared:
     """Chạy phần pipeline dùng chung: dữ liệu -> parse -> sở thích -> tìm -> rerank."""
     process_steps: list[dict[str, object]] = []
     ensure_data()
@@ -119,7 +125,7 @@ def _prepare(query_text: str, user_id: int, top_k: int) -> _Prepared:
     )
 
     translator = Translator()
-    query = translator.parse(query_text)
+    query = query_override or translator.parse(query_text)
     parse_error = f" Lỗi: {translator.client.last_error}" if translator.client.last_error else ""
     process_steps.append(
         {
@@ -130,14 +136,14 @@ def _prepare(query_text: str, user_id: int, top_k: int) -> _Prepared:
                 f"{query.days} ngày, ngân sách {format_vnd(query.budget)}, "
                 f"sở thích: {', '.join(query.preferences) or 'không nêu rõ'}, "
                 f"ẩm thực: {query.cuisine or 'không nêu rõ'}. "
-                f"Nguồn parse: {translator.last_source}.{parse_error}"
+                f"Nguồn parse: {query_source_override or translator.last_source}.{parse_error}"
             ),
             "data": query.model_dump(),
         }
     )
 
     preference_encoder = PreferenceEncoder()
-    profile = preference_encoder.encode(user_id)
+    profile = profile_override or preference_encoder.encode(user_id)
     profile_error = f" Lỗi: {preference_encoder.client.last_error}" if preference_encoder.client.last_error else ""
     process_steps.append(
         {
@@ -146,7 +152,7 @@ def _prepare(query_text: str, user_id: int, top_k: int) -> _Prepared:
             "detail": (
                 f"User {user_id}: thích {', '.join(profile.likes) or 'chưa rõ'}; "
                 f"tránh {', '.join(profile.dislikes) or 'chưa rõ'}. "
-                f"Nguồn profile: {preference_encoder.last_source}.{profile_error}"
+                f"Nguồn profile: {profile_source_override or preference_encoder.last_source}.{profile_error}"
             ),
             "data": profile.model_dump(),
         }
@@ -177,7 +183,7 @@ def _prepare(query_text: str, user_id: int, top_k: int) -> _Prepared:
     from app.modules.onboarding_survey import load_survey
 
     survey = load_survey(user_id)
-    weights = survey["weights"] if survey else {}
+    weights = weights_override if weights_override is not None else (survey["weights"] if survey else {})
     reranker = Reranker()
     candidates["attractions"] = reranker.rank_attractions(candidates["attractions"], profile, top_k=top_k, weights=weights)
     rerank_error = f" Lỗi: {reranker.vector_store.client.last_error}" if reranker.vector_store.client.last_error else ""
@@ -194,9 +200,10 @@ def _prepare(query_text: str, user_id: int, top_k: int) -> _Prepared:
     return _Prepared(query, profile, candidates, candidate_counts, process_steps, weights)
 
 
-def plan_trip(query_text: str, user_id: int = 1, top_k: int | None = None) -> PlanningResult:
+def plan_trip(query_text: str, user_id: int = 1, top_k: int | None = None,
+              _prepared: _Prepared | None = None) -> PlanningResult:
     top_k = top_k or settings.default_top_k
-    prep = _prepare(query_text, user_id, top_k)
+    prep = _prepared or _prepare(query_text, user_id, top_k)
     process_steps = prep.process_steps
 
     # Nếu user (mới) đã làm khảo sát và chọn ưu tiên (Q2) -> dùng đúng chiến lược đó.
@@ -204,6 +211,13 @@ def plan_trip(query_text: str, user_id: int = 1, top_k: int | None = None) -> Pl
 
     strategy = preferred_strategy(user_id) or "preference"
     itinerary = PlannerSolver().solve(prep.query, prep.profile, prep.candidates, strategy=strategy, weights=prep.weights)
+    if settings.sandbox_mode and not itinerary.constraints_passed["budget"] and strategy != "cost_efficient":
+        cheaper = PlannerSolver().solve(prep.query, prep.profile, prep.candidates,
+                                        strategy="cost_efficient", weights=prep.weights)
+        if cheaper.total_cost < itinerary.total_cost:
+            itinerary = cheaper
+            process_steps.append({"name": "Điều chỉnh ngân sách", "status": "done",
+                                  "detail": "Đã chọn phương án tiết kiệm hơn trong sandbox để kiểm tra ngân sách."})
     passed = sum(1 for value in itinerary.constraints_passed.values() if value)
     total = len(itinerary.constraints_passed)
     process_steps.append(
@@ -242,6 +256,61 @@ def plan_trip(query_text: str, user_id: int = 1, top_k: int | None = None) -> Pl
         candidate_counts=prep.candidate_counts,
         process_steps=process_steps,
     )
+
+
+def plan_trip_disc_fusion(query_text: str, user_id: int = 1, top_k: int | None = None,
+                          *, requirements: list[dict] | None = None,
+                          excluded_categories: list[str] | None = None,
+                          budget_scope: str | None = None) -> dict[str, object]:
+    """Explicit DISC-Fusion mode through the actual PTS retrieval and solver path."""
+    from app.disc_fusion.integration import load_disc_profile, prepare_fusion, effective_pts_profile, merge_pts_memory
+    from app.disc_fusion.session import create_session
+
+    translator = Translator()
+    query = translator.parse(query_text)
+    preference_encoder = PreferenceEncoder()
+    legacy_profile = merge_pts_memory(user_id, preference_encoder.encode(user_id))
+    fusion = prepare_fusion(query, user_id, legacy_profile,
+                            requirements=requirements,
+                            excluded_categories=excluded_categories,
+                            budget_scope=budget_scope,
+                            disc_profile=load_disc_profile(user_id))
+    if fusion["status"] in {"invalid_ir", "requires_clarification", "unsupported_legacy_execution"}:
+        return {"mode": "disc_fusion", **fusion, "downstream_execution": "blocked"}
+    # Pending soft references remain visible in the IR. The compatibility gate
+    # has already blocked every mandatory candidate it cannot enforce.
+    ir = fusion["ir"]
+    effective_profile, weights = effective_pts_profile(ir, legacy_profile)
+    prep = _prepare(query_text, user_id, top_k or settings.default_top_k,
+                    query_override=query, profile_override=effective_profile,
+                    weights_override=weights,
+                    query_source_override=translator.last_source,
+                    profile_source_override=preference_encoder.last_source)
+    if not any(prep.candidate_counts[name] for name in ("hotels", "restaurants", "attractions")):
+        return {"mode": "disc_fusion", **fusion, "downstream_execution": "blocked_missing_candidates",
+                "error": f"No local hotels, restaurants, or attractions for {query.destination}.",
+                "candidate_counts": prep.candidate_counts, "process_steps": prep.process_steps}
+    result = plan_trip(query_text, user_id, top_k, _prepared=prep)
+    execution = ("completed" if all(result.itinerary.constraints_passed.values())
+                 else "constraint_violation")
+    session = create_session(user_id=user_id, request_id=ir["request_id"], query_text=query_text,
+        query=query.model_dump(mode="json"), persistent_profile_snapshot=legacy_profile.model_dump(mode="json"),
+        persistent_profile_reference=f"disc_profiles/{user_id}.json" if load_disc_profile(user_id) else None,
+        structured_request=fusion["request"], fused_ir=ir,
+        handoff_status=fusion["handoff"]["readiness_status"],
+        legacy_execution_status=fusion["compatibility"]["readiness"],
+        explicit_requirements=requirements or [], excluded_categories=excluded_categories or [],
+        budget_scope=budget_scope or (query.budget_evidence or {}).get("scope"),
+        top_k=top_k or settings.default_top_k,
+        current_plan=result.itinerary.model_dump(mode="json"),
+        status="planned" if execution == "completed" else "constraint_violation")
+    return {"mode": "disc_fusion", **fusion, "downstream_execution": execution,
+            "session": session.model_dump(mode="json"),
+            "plan": {"query": result.query.model_dump(mode="json"),
+                     "profile": result.profile.model_dump(mode="json"),
+                     "itinerary": result.itinerary.model_dump(mode="json"),
+                     "metrics": result.metrics, "candidate_counts": result.candidate_counts,
+                     "rendered": result.rendered, "process_steps": result.process_steps}}
 
 
 def _build_two_options(prep: _Prepared) -> tuple[Itinerary, Itinerary]:
@@ -448,10 +517,11 @@ def _parse_exclude(raw: dict | None) -> dict[str, set[int]]:
     return result
 
 
-def generate_tournament_options(query_text: str, user_id: int = 1, top_k: int | None = None) -> dict[str, object]:
+def generate_tournament_options(query_text: str, user_id: int = 1, top_k: int | None = None,
+                                _prepared: _Prepared | None = None) -> dict[str, object]:
     """Vòng tournament: tạo 4 phương án (mỗi chiến lược một plan) + metrics + ưu/nhược điểm."""
     top_k = top_k or settings.default_top_k
-    prep = _prepare(query_text, user_id, top_k)
+    prep = _prepared or _prepare(query_text, user_id, top_k)
 
     plans = []
     summaries = []
@@ -510,14 +580,15 @@ def _set_progress(job_id: str | None, stage: str, pct: int) -> None:
         _PROGRESS[job_id] = {"stage": stage, "pct": pct}
 
 
-def smart_tournament(query_text: str, user_id: int = 1, top_k: int | None = None, job_id: str | None = None) -> dict[str, object]:
+def smart_tournament(query_text: str, user_id: int = 1, top_k: int | None = None, job_id: str | None = None,
+                     _prepared: _Prepared | None = None, selector_context: dict | None = None) -> dict[str, object]:
     """Tournament Selection: tạo 4 phương án -> trọng tài LLM đấu vòng tròn chọn winner ->
     nếu winner mơ hồ/yếu thì SINH THÊM ứng viên (Pass@k theo nhu cầu) -> TINH CHỈNH winner 1 lần."""
     from app.modules.plan_selector import PlanSelector
 
     top_k = top_k or settings.default_top_k
     _set_progress(job_id, "Chuẩn bị dữ liệu & tìm ứng viên...", 10)
-    prep = _prepare(query_text, user_id, top_k)
+    prep = _prepared or _prepare(query_text, user_id, top_k)
     _set_progress(job_id, "Tạo 4 phương án...", 30)
 
     # ----- (Bước tạo) 4 phương án cơ sở, khử trùng -----
@@ -546,6 +617,7 @@ def smart_tournament(query_text: str, user_id: int = 1, top_k: int | None = None
     # ----- (Bước chọn) Trọng tài LLM đấu vòng tròn -----
     _set_progress(job_id, "Trọng tài AI đấu loại từng cặp...", 50)
     selector = PlanSelector()
+    selector.context = selector_context
     result = selector.round_robin(prep.query, [e["payload"] for e in entries])
     _set_progress(job_id, "Xét bổ sung & tinh chỉnh phương án thắng...", 80)
     winner = next(e for e in entries if e["label"] == result["winner"])
@@ -661,6 +733,9 @@ def submit_partial_approval(
     rejected: list[str],
     exclude: dict | None = None,
     top_k: int | None = None,
+    _prepared: _Prepared | None = None,
+    current_override: Itinerary | None = None,
+    specific_rejections: dict[str, list[int]] | None = None,
 ) -> dict[str, object]:
     """Người dùng duyệt/không duyệt từng category. Học sở thích, lưu lịch sử,
     và nếu có category bị từ chối thì sửa plan (Iterative Plan Repair)."""
@@ -669,10 +744,14 @@ def submit_partial_approval(
     top_k = top_k or settings.default_top_k
     approved = [c for c in approved if c in CATEGORIES]
     rejected = [c for c in rejected if c in CATEGORIES]
+    if any(key not in _CATEGORY_EXCLUDE_KEY.values() for key in (specific_rejections or {})):
+        raise ValueError("Unsupported specific rejection category")
+    specific_rejections = {key: [int(value) for value in ids]
+                           for key, ids in (specific_rejections or {}).items()}
 
-    prep = _prepare(query_text, user_id, top_k)
+    prep = _prepared or _prepare(query_text, user_id, top_k)
     exclude_map = _parse_exclude(exclude)
-    current = _solve_strategy(prep, final_strategy, exclude_map)
+    current = current_override or _solve_strategy(prep, final_strategy, exclude_map)
 
     learner = PreferenceLearner()
     learned = learner.learn_from_partial_approval(current, approved, rejected, prep.profile)
@@ -688,16 +767,19 @@ def submit_partial_approval(
             "rejected": "|".join(rejected),
             "learned_likes": "|".join(learned.get("new_likes", [])),
             "learned_dislikes": "|".join(learned.get("new_dislikes", [])),
+            "specific_rejections": json.dumps(specific_rejections or {}, ensure_ascii=False),
         },
     )
 
     # Iterative Plan Repair: loại các phần tử của category bị từ chối rồi giải lại.
     new_exclude = {k: set(v) for k, v in exclude_map.items()}
     repaired_payload = None
-    if rejected:
+    if rejected or specific_rejections:
         for cat in rejected:
             key = _CATEGORY_EXCLUDE_KEY[cat]
             new_exclude.setdefault(key, set()).update(_category_item_ids(current, cat))
+        for key, ids in specific_rejections.items():
+            new_exclude.setdefault(key, set()).update(int(value) for value in ids)
         repaired = _solve_strategy(prep, final_strategy, new_exclude)
         repaired_payload = _plan_payload(final_strategy[:1].upper(), final_strategy, repaired, prep.profile)
 
@@ -718,14 +800,16 @@ def accept_final_plan(
     learned_dislikes: list[str],
     exclude: dict | None = None,
     top_k: int | None = None,
+    _prepared: _Prepared | None = None,
+    final_override: Itinerary | None = None,
 ) -> dict[str, object]:
     """Chốt plan: ghi sở thích vào users.csv và lưu final plan vào final_plans.csv."""
     if final_strategy not in STRATEGIES:
         raise ValueError(f"final_strategy không hợp lệ: {final_strategy}")
     top_k = top_k or settings.default_top_k
 
-    prep = _prepare(query_text, user_id, top_k)
-    final = _solve_strategy(prep, final_strategy, _parse_exclude(exclude))
+    prep = _prepared or _prepare(query_text, user_id, top_k)
+    final = final_override or _solve_strategy(prep, final_strategy, _parse_exclude(exclude))
 
     repo = TravelRepository()
     updated = repo.update_user_preferences(user_id, add_likes=learned_likes, add_dislikes=learned_dislikes)

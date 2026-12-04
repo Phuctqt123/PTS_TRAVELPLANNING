@@ -132,13 +132,17 @@ async function loadKeyStatus() {
     if (data.has_google_api_key) {
       keyBadgeEl.textContent = "Đã nhập";
       keyBadgeEl.className = "key-badge ok";
-      keyDetailEl.textContent = `Server sẽ dùng Gemini (${data.llm_model}) và embedding (${data.embedding_model}) khi pipeline cần.`;
-      dataStatusEl.textContent = "Gemini API key đã có";
+      keyDetailEl.textContent = data.llm_provider === "gemini_api"
+        ? `LLM: Gemini API (${data.llm_model}); embedding: ${data.embedding_model}.`
+        : `LLM: Claude CLI (${data.cli_available ? "sẵn sàng" : "không khả dụng"}); Gemini key chỉ dùng cho embedding (${data.embedding_model}).`;
+      dataStatusEl.textContent = data.llm_provider === "gemini_api" ? "Gemini API demo đã chọn" : "Claude CLI đã chọn";
     } else {
       keyBadgeEl.textContent = "Chưa có";
       keyBadgeEl.className = "key-badge missing";
-      keyDetailEl.textContent = "Server đang chạy fallback local: regex parse, TF-IDF rerank, không gọi Gemini.";
-      dataStatusEl.textContent = "Đang dùng fallback local";
+      keyDetailEl.textContent = data.llm_provider === "gemini_api"
+        ? "Thiếu GOOGLE_API_KEY: LLM và embedding sẽ dùng fallback local."
+        : `LLM: Claude CLI (${data.cli_available ? "sẵn sàng" : "không khả dụng"}); embedding dùng fallback local.`;
+      dataStatusEl.textContent = data.llm_available ? "LLM đã sẵn sàng" : "Đang dùng fallback local";
     }
   } catch (error) {
     keyBadgeEl.textContent = "Lỗi";

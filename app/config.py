@@ -68,7 +68,7 @@ def _detect_claude_cli() -> str:
 class Settings(BaseModel):
     project_root: Path = Field(default_factory=lambda: Path(__file__).resolve().parents[1])
     data_dir: Path = Field(default_factory=lambda: Path(__file__).resolve().parents[1] / "data")
-    generated_dir: Path = Field(default_factory=lambda: Path(__file__).resolve().parents[1] / "data" / "generated")
+    generated_dir: Path = Field(default_factory=lambda: Path(os.getenv("PTS_DATA_DIR") or Path(__file__).resolve().parents[1] / "data" / "generated").resolve())
     vectorstore_dir: Path = Field(default_factory=lambda: Path(__file__).resolve().parents[1] / "data" / "vectorstore")
     cache_dir: Path = Field(default_factory=lambda: Path(__file__).resolve().parents[1] / "data" / "cache")
 
@@ -91,7 +91,9 @@ class Settings(BaseModel):
     )
     ai_cli_timeout: int = Field(default_factory=lambda: int(os.getenv("AI_CLI_TIMEOUT", "90")))
     ai_cli_web_timeout: int = Field(default_factory=lambda: int(os.getenv("AI_CLI_WEB_TIMEOUT", "180")))
-    llm_provider: str = "claude_cli"
+    llm_provider: str = Field(default_factory=lambda: os.getenv("LLM_PROVIDER", "claude_cli"))
+    gemini_llm_model: str = Field(default_factory=lambda: os.getenv("GEMINI_LLM_MODEL", "gemini-2.5-flash"))
+    sandbox_mode: bool = Field(default_factory=lambda: os.getenv("PTS_SANDBOX_MODE", "0").strip().lower() in ("1", "true", "yes"))
     # Giữ lại để hiển thị/tương thích ngược; không còn dùng để gọi API trực tiếp.
     llm_model: str = "claude (CLI)"
 

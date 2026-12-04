@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gemini · DISC Fusion local demo</title>
+  <style>
+    :root { font: 16px system-ui, sans-serif; color: #14263d; background: #f4f7fb; }
+    body { max-width: 960px; margin: 32px auto; padding: 0 18px; }
+    h1 { margin-bottom: 4px; } h2 { margin-top: 0; }
+    .muted { color: #5d6c7e; } .card { background: white; border: 1px solid #dce4ee; border-radius: 14px; padding: 22px; margin: 18px 0; }
+    .row { display: flex; gap: 12px; align-items: end; flex-wrap: wrap; }
+    .field { flex: 1; min-width: 180px; } label { display: block; margin: 12px 0 5px; font-weight: 600; }
+    input, select, textarea { box-sizing: border-box; width: 100%; border: 1px solid #b9c8d9; border-radius: 8px; padding: 10px; font: inherit; }
+    textarea { min-height: 110px; resize: vertical; }
+    button { background: #175caa; color: white; border: 0; border-radius: 8px; padding: 11px 16px; font: inherit; cursor: pointer; margin-top: 14px; }
+    button:disabled { opacity: .55; cursor: wait; } .question { border-top: 1px solid #e4eaf1; padding: 14px 0; }
+    .question label { font-weight: 400; margin: 8px 0; } .question input { width: auto; margin-right: 8px; }
+    pre { white-space: pre-wrap; overflow-wrap: anywhere; background: #f5f8fc; padding: 14px; border-radius: 8px; }
+    .error { color: #ad2630; } .ok { color: #14744c; } [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+  <h1>Gemini · DISC Fusion</h1>
+  <p class="muted">Demo local: nhập prompt → trả lời 7 câu DISC → xem profile, Fusion IR và kế hoạch.</p>
+  <section class="card">
+    <h2>1. Kết nối Gemini</h2>
+    <p id="providerStatus" class="muted">Đang kiểm tra provider…</p>
+    <div class="row"><div class="field"><label for="apiKey">Gemini API key</label><input id="apiKey" type="password" autocomplete="off" placeholder="Nhập key nếu chưa đặt GOOGLE_API_KEY"></div><button id="saveKey" type="button">Nạp key</button></div>
+    <button id="checkLlm" type="button">Kiểm tra LLM</button><span id="llmResult" class="muted"></span>
+  </section>
+  <section class="card">
+    <h2>2. Yêu cầu chuyến đi</h2>
+    <label for="query">Prompt</label>
+    <textarea id="query">Plan a 3 day trip from Ha Noi to Da Nang under 2000 USD for the entire group. I enjoy history and local food.</textarea>
+    <div class="row"><div class="field"><label for="budgetScope">Phạm vi ngân sách</label><select id="budgetScope"><option value="">Tự nhận từ prompt</option><option value="per_group">Cả nhóm</option><option value="per_person">Mỗi người</option></select></div><div class="field"><label for="topK">Top điểm tham quan</label><input id="topK" type="number" min="1" max="200" value="15"></div></div>
+    <button id="start" type="button">Tiếp tục đến DISC Onboarding</button>
+  </section>
+  <section class="card" id="onboarding" hidden><h2>3. DISC Onboarding</h2><form id="discForm"></form></section>
+  <section class="card" id="outputs" hidden><h2>4. Kết quả</h2><p id="runStatus" class="muted"></p><h3>DISC Layer</h3><pre id="discOutput"></pre><h3>Fusion Layer</h3><pre id="fusionOutput"></pre><details><summary>Xem Fusion IR đầy đủ</summary><pre id="fusionRaw"></pre></details><h3>Kế hoạch</h3><pre id="planOutput"></pre><h3>Chi tiết pipeline</h3><pre id="stepsOutput"></pre></section>
+  <script src="/gemini_demo.js"></script>
+</body>
+</html>

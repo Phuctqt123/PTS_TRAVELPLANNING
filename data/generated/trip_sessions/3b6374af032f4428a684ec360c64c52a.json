@@ -1,0 +1,1032 @@
+{
+  "schema_version": "1.0",
+  "session_id": "3b6374af032f4428a684ec360c64c52a",
+  "user_id": 19,
+  "request_id": "4db5a8ca00ab4f59afcc8f7c7212fcb0",
+  "query_text": "Plan a 3 day trip from Ho Chi Minh City to Da Nang under 2000 USD for the entire group of 2 people. I enjoy history and local food.",
+  "query": {
+    "origin": "TP Hồ Chí Minh",
+    "destination": "Đà Nẵng",
+    "days": 3,
+    "budget": 2000.0,
+    "preferences": [
+      "lịch sử",
+      "ẩm thực địa phương"
+    ],
+    "dislikes": [],
+    "cuisine": "Ý",
+    "room_type": null,
+    "occupancy": 1,
+    "depart_date": null,
+    "original_text": "Plan a 3 day trip from Ho Chi Minh City to Da Nang under 2000 USD for the entire group of 2 people. I enjoy history and local food.",
+    "fusion_requirements": [],
+    "budget_evidence": {
+      "amount": "2000",
+      "currency": "USD",
+      "scope": "per_group",
+      "period": "per_trip",
+      "evidence_span": "2000 USD",
+      "source": "explicit_text_unit",
+      "ambiguous_multiple_amounts": false
+    }
+  },
+  "persistent_profile_snapshot": {
+    "user_id": 19,
+    "likes": [
+      "nan"
+    ],
+    "dislikes": [
+      "repetitive_activities"
+    ],
+    "summary": "Người dùng thích nan và muốn tránh repetitive_activities."
+  },
+  "persistent_profile_reference": "disc_profiles/19.json",
+  "structured_request": {
+    "request_id": "4db5a8ca00ab4f59afcc8f7c7212fcb0",
+    "user_id": "19",
+    "trip_context": {
+      "destination": "Đà Nẵng",
+      "duration_days": 3,
+      "duration_nights": null,
+      "party_size": 1,
+      "budget": {
+        "amount": "2000",
+        "currency": "USD",
+        "scope": "per_group",
+        "period": "per_trip"
+      },
+      "travel_region": null,
+      "flight_based": null,
+      "excluded_categories": [],
+      "start_date": null,
+      "end_date": null
+    },
+    "requirements": [
+      {
+        "id": "PTS_LIKE_0",
+        "category": "attractions",
+        "target": "visit_type",
+        "operator": null,
+        "value": "lịch sử",
+        "unit": null,
+        "direction": null,
+        "modality": "unspecified",
+        "source": "pts_translator",
+        "scope": "current_trip",
+        "evidence_references": [
+          "TravelQuery.preferences"
+        ],
+        "entity_reference": null,
+        "aggregation_scope": null,
+        "temporal_scope": null,
+        "measurement_scope": null,
+        "period": null,
+        "rating_scale": null
+      },
+      {
+        "id": "PTS_LIKE_1",
+        "category": "attractions",
+        "target": "visit_type",
+        "operator": null,
+        "value": "ẩm thực địa phương",
+        "unit": null,
+        "direction": null,
+        "modality": "unspecified",
+        "source": "pts_translator",
+        "scope": "current_trip",
+        "evidence_references": [
+          "TravelQuery.preferences"
+        ],
+        "entity_reference": null,
+        "aggregation_scope": null,
+        "temporal_scope": null,
+        "measurement_scope": null,
+        "period": null,
+        "rating_scale": null
+      }
+    ],
+    "pts_extension": {
+      "budget_internal_usd": 2000.0,
+      "budget_scope_evidence": "per_group",
+      "budget_original": {
+        "amount": "2000",
+        "currency": "USD",
+        "scope": "per_group",
+        "period": "per_trip",
+        "evidence_span": "2000 USD",
+        "source": "explicit_text_unit",
+        "ambiguous_multiple_amounts": false
+      },
+      "original_query": {
+        "origin": "TP Hồ Chí Minh",
+        "destination": "Đà Nẵng",
+        "days": 3,
+        "budget": 2000.0,
+        "preferences": [
+          "lịch sử",
+          "ẩm thực địa phương"
+        ],
+        "dislikes": [],
+        "cuisine": "Ý",
+        "room_type": null,
+        "occupancy": 1,
+        "depart_date": null,
+        "original_text": "Plan a 3 day trip from Ho Chi Minh City to Da Nang under 2000 USD for the entire group of 2 people. I enjoy history and local food.",
+        "fusion_requirements": [],
+        "budget_evidence": {
+          "amount": "2000",
+          "currency": "USD",
+          "scope": "per_group",
+          "period": "per_trip",
+          "evidence_span": "2000 USD",
+          "source": "explicit_text_unit",
+          "ambiguous_multiple_amounts": false
+        }
+      }
+    }
+  },
+  "fused_ir": {
+    "schema_version": "1.1",
+    "representation_type": "fused_preference_constraint_ir",
+    "user_id": "19",
+    "request_id": "4db5a8ca00ab4f59afcc8f7c7212fcb0",
+    "trip_context": {
+      "destination": "Đà Nẵng",
+      "duration_days": 3,
+      "duration_nights": null,
+      "party_size": 1,
+      "budget": {
+        "amount": "2000",
+        "currency": "USD",
+        "scope": "per_group",
+        "period": "per_trip"
+      },
+      "travel_region": null,
+      "flight_based": null,
+      "excluded_categories": [],
+      "start_date": null,
+      "end_date": null,
+      "budget_normalization": {
+        "original_value": "2000",
+        "original_unit": "USD",
+        "normalized_value": "50800000.0",
+        "normalized_unit": "VND",
+        "original_measurement_scope": "per_group",
+        "normalized_measurement_scope": "per_group",
+        "period": "per_trip",
+        "aggregation_scope": null,
+        "temporal_scope": null,
+        "entity_reference": null,
+        "rating_scale": null,
+        "normalization_status": "converted",
+        "normalization_evidence": [
+          {
+            "source": "pts_settings.usd_to_vnd",
+            "factor": "25400.0"
+          }
+        ]
+      },
+      "pts_extension": {
+        "budget_internal_usd": 2000.0,
+        "budget_scope_evidence": "per_group",
+        "budget_original": {
+          "amount": "2000",
+          "currency": "USD",
+          "scope": "per_group",
+          "period": "per_trip",
+          "evidence_span": "2000 USD",
+          "source": "explicit_text_unit",
+          "ambiguous_multiple_amounts": false
+        },
+        "original_query": {
+          "origin": "TP Hồ Chí Minh",
+          "destination": "Đà Nẵng",
+          "days": 3,
+          "budget": 2000.0,
+          "preferences": [
+            "lịch sử",
+            "ẩm thực địa phương"
+          ],
+          "dislikes": [],
+          "cuisine": "Ý",
+          "room_type": null,
+          "occupancy": 1,
+          "depart_date": null,
+          "original_text": "Plan a 3 day trip from Ho Chi Minh City to Da Nang under 2000 USD for the entire group of 2 people. I enjoy history and local food.",
+          "fusion_requirements": [],
+          "budget_evidence": {
+            "amount": "2000",
+            "currency": "USD",
+            "scope": "per_group",
+            "period": "per_trip",
+            "evidence_span": "2000 USD",
+            "source": "explicit_text_unit",
+            "ambiguous_multiple_amounts": false
+          }
+        }
+      }
+    },
+    "initial_category_weights": {
+      "accommodation": 0.23529411764705882,
+      "restaurants": 0.19607843137254902,
+      "flights": 0.0392156862745098,
+      "attractions": 0.27450980392156865,
+      "local_mobility": 0.2549019607843137
+    },
+    "effective_category_weights": {
+      "accommodation": 0.23529411764705882,
+      "restaurants": 0.19607843137254902,
+      "flights": 0.0392156862745098,
+      "attractions": 0.27450980392156865,
+      "local_mobility": 0.2549019607843137
+    },
+    "initial_criterion_weights": {
+      "attractions": {
+        "attribute_match": 0.0625,
+        "rating": 0.25,
+        "budget": 0.25,
+        "diversity": 0.25,
+        "compactness": 0.1875
+      }
+    },
+    "effective_criterion_weights": {
+      "attractions": {
+        "attribute_match": 0.0625,
+        "rating": 0.25,
+        "budget": 0.25,
+        "diversity": 0.25,
+        "compactness": 0.1875
+      }
+    },
+    "global_criterion_weights": {
+      "attribute_match": 0.0625,
+      "rating": 0.25,
+      "budget": 0.25,
+      "diversity": 0.25,
+      "compactness": 0.1875
+    },
+    "criterion_resolution": {
+      "attractions": "inherited_global",
+      "accommodation": "unavailable",
+      "restaurants": "unavailable",
+      "flights": "unavailable",
+      "local_mobility": "unavailable"
+    },
+    "category_applicability": {
+      "accommodation": "active",
+      "restaurants": "active",
+      "flights": "active",
+      "attractions": "active",
+      "local_mobility": "active"
+    },
+    "effective_preferences": [
+      {
+        "id": "P001",
+        "category": "attractions",
+        "target": "visit_type",
+        "original_value": "nan",
+        "effective_value": "nan",
+        "polarity": "positive",
+        "direction": null,
+        "source": [
+          "onboarding_survey"
+        ],
+        "scope": "long_term",
+        "status": "active",
+        "decision": "preserved",
+        "evidence_references": [
+          "initial_state.liked_attributes:nan"
+        ],
+        "explanation": "Preference evidence preserved."
+      },
+      {
+        "id": "P002",
+        "category": "attractions",
+        "target": "visit_type",
+        "original_value": "repetitive_activities",
+        "effective_value": "repetitive_activities",
+        "polarity": "negative",
+        "direction": null,
+        "source": [
+          "onboarding_survey"
+        ],
+        "scope": "long_term",
+        "status": "active",
+        "decision": "preserved",
+        "evidence_references": [
+          "initial_state.disliked_attributes:repetitive_activities"
+        ],
+        "explanation": "Preference evidence preserved."
+      },
+      {
+        "id": "P003",
+        "category": "attractions",
+        "target": "preference_scope",
+        "original_value": "general",
+        "effective_value": "general",
+        "polarity": "positive",
+        "direction": null,
+        "source": [
+          "onboarding_survey"
+        ],
+        "scope": "long_term",
+        "status": "active",
+        "decision": "preserved",
+        "evidence_references": [
+          "initial_state.activity_preferences.preference_scope"
+        ],
+        "explanation": "Preference evidence preserved."
+      },
+      {
+        "id": "P004",
+        "category": "attractions",
+        "target": "activity_density",
+        "original_value": "moderate",
+        "effective_value": "moderate",
+        "polarity": "positive",
+        "direction": null,
+        "source": [
+          "onboarding_survey"
+        ],
+        "scope": "long_term",
+        "status": "active",
+        "decision": "preserved",
+        "evidence_references": [
+          "initial_state.activity_preferences.activity_density"
+        ],
+        "explanation": "Preference evidence preserved."
+      },
+      {
+        "id": "P005",
+        "category": "attractions",
+        "target": "visit_type",
+        "original_value": "lịch sử",
+        "effective_value": "lịch sử",
+        "polarity": "positive",
+        "direction": null,
+        "source": [
+          "pts_translator"
+        ],
+        "scope": "current_trip",
+        "status": "active",
+        "decision": "preserved",
+        "evidence_references": [
+          "requirement:PTS_LIKE_0"
+        ],
+        "explanation": "Preference evidence preserved."
+      },
+      {
+        "id": "P006",
+        "category": "attractions",
+        "target": "visit_type",
+        "original_value": "ẩm thực địa phương",
+        "effective_value": "ẩm thực địa phương",
+        "polarity": "positive",
+        "direction": null,
+        "source": [
+          "pts_translator"
+        ],
+        "scope": "current_trip",
+        "status": "active",
+        "decision": "preserved",
+        "evidence_references": [
+          "requirement:PTS_LIKE_1"
+        ],
+        "explanation": "Preference evidence preserved."
+      }
+    ],
+    "constraint_candidates": [
+      {
+        "constraint_id": "PTS_LIKE_0",
+        "category": "attractions",
+        "target": "visit_type",
+        "operator": null,
+        "value": "lịch sử",
+        "unit": null,
+        "direction": null,
+        "original_value": "lịch sử",
+        "original_unit": null,
+        "normalized_value": "lịch sử",
+        "normalized_unit": null,
+        "original_measurement_scope": null,
+        "normalized_measurement_scope": null,
+        "period": null,
+        "aggregation_scope": null,
+        "temporal_scope": null,
+        "entity_reference": null,
+        "rating_scale": null,
+        "normalization_status": "identity",
+        "normalization_evidence": [],
+        "modality_evidence": "unspecified",
+        "source": [
+          "pts_translator"
+        ],
+        "scope": "current_trip",
+        "evidence_references": [
+          "TravelQuery.preferences",
+          "requirement:PTS_LIKE_0"
+        ],
+        "status": "preserved",
+        "binding_status": "pending"
+      },
+      {
+        "constraint_id": "PTS_LIKE_1",
+        "category": "attractions",
+        "target": "visit_type",
+        "operator": null,
+        "value": "ẩm thực địa phương",
+        "unit": null,
+        "direction": null,
+        "original_value": "ẩm thực địa phương",
+        "original_unit": null,
+        "normalized_value": "ẩm thực địa phương",
+        "normalized_unit": null,
+        "original_measurement_scope": null,
+        "normalized_measurement_scope": null,
+        "period": null,
+        "aggregation_scope": null,
+        "temporal_scope": null,
+        "entity_reference": null,
+        "rating_scale": null,
+        "normalization_status": "identity",
+        "normalization_evidence": [],
+        "modality_evidence": "unspecified",
+        "source": [
+          "pts_translator"
+        ],
+        "scope": "current_trip",
+        "evidence_references": [
+          "TravelQuery.preferences",
+          "requirement:PTS_LIKE_1"
+        ],
+        "status": "preserved",
+        "binding_status": "pending"
+      },
+      {
+        "constraint_id": "CTX_BUDGET",
+        "category": null,
+        "target": "total_cost",
+        "operator": "lte",
+        "value": "2000",
+        "unit": "USD",
+        "direction": null,
+        "original_value": "2000",
+        "original_unit": "USD",
+        "normalized_value": "50800000.0",
+        "normalized_unit": "VND",
+        "original_measurement_scope": "per_group",
+        "normalized_measurement_scope": "per_group",
+        "period": "per_trip",
+        "aggregation_scope": null,
+        "temporal_scope": null,
+        "entity_reference": null,
+        "rating_scale": null,
+        "normalization_status": "converted",
+        "normalization_evidence": [
+          {
+            "source": "pts_settings.usd_to_vnd",
+            "factor": "25400.0"
+          }
+        ],
+        "modality_evidence": "must",
+        "source": [
+          "explicit_request"
+        ],
+        "scope": "current_trip",
+        "evidence_references": [
+          "trip_context.budget",
+          "requirement:CTX_BUDGET"
+        ],
+        "status": "preserved",
+        "binding_status": "pending"
+      }
+    ],
+    "conflict_report": {
+      "resolved": [],
+      "unresolved": [],
+      "potential_tradeoffs": [],
+      "requires_clarification": false,
+      "effective_numeric_intervals": [
+        {
+          "identity": [
+            "total_cost",
+            null,
+            null,
+            null,
+            null,
+            "VND",
+            "per_group",
+            "per_trip",
+            null
+          ],
+          "requirements": [
+            "CTX_BUDGET"
+          ],
+          "effective_interval": {
+            "lower": null,
+            "lower_inclusive": true,
+            "upper": "50800000.0",
+            "upper_inclusive": true,
+            "excluded_values": []
+          }
+        }
+      ],
+      "pending_data_validation": []
+    },
+    "priority_evidence": [
+      {
+        "requirement_id": "PTS_LIKE_0",
+        "modality": "unspecified",
+        "source": "pts_translator"
+      },
+      {
+        "requirement_id": "PTS_LIKE_1",
+        "modality": "unspecified",
+        "source": "pts_translator"
+      },
+      {
+        "requirement_id": "CTX_BUDGET",
+        "modality": "must",
+        "source": "explicit_request"
+      }
+    ],
+    "decision_trace": [
+      {
+        "decision": "preserved",
+        "field": "global_criterion_weights",
+        "reason": "Existing global vector retained; projection is defined for attractions only"
+      },
+      {
+        "decision": "preserved",
+        "field": "criterion_weights.attractions",
+        "reason": "Documented identity projection of global attraction criteria"
+      },
+      {
+        "decision": "adjusted",
+        "requirement": "CTX_BUDGET",
+        "reason": "converted",
+        "original": "2000",
+        "normalized": "50800000.0",
+        "evidence": [
+          {
+            "source": "pts_settings.usd_to_vnd",
+            "factor": "25400.0"
+          }
+        ]
+      }
+    ],
+    "profile_evidence": {
+      "disc_profile": {
+        "D": 0.6666666666666666,
+        "I": 0.0,
+        "S": 0.3333333333333333,
+        "C": 0.0
+      },
+      "provenance": {
+        "profile": "disc_onboarding",
+        "pts_memory": "returning_user_memory"
+      },
+      "unknown_fields": {
+        "registration_submission_id": "0a9bc347-ef04-4771-9e92-7eabcd5c8fd0",
+        "registration_preferences": {}
+      },
+      "criterion_availability": "available"
+    },
+    "profile_mutation": false,
+    "formalization_status": "pending_astor"
+  },
+  "handoff_status": "ready_with_pending_data_binding",
+  "legacy_execution_status": "ready",
+  "explicit_requirements": [],
+  "excluded_categories": [],
+  "budget_scope": "per_group",
+  "top_k": 15,
+  "current_plan": {
+    "query": {
+      "origin": "TP Hồ Chí Minh",
+      "destination": "Đà Nẵng",
+      "days": 3,
+      "budget": 2000.0,
+      "preferences": [
+        "lịch sử",
+        "ẩm thực địa phương"
+      ],
+      "dislikes": [],
+      "cuisine": "Ý",
+      "room_type": null,
+      "occupancy": 1,
+      "depart_date": null,
+      "original_text": "Plan a 3 day trip from Ho Chi Minh City to Da Nang under 2000 USD for the entire group of 2 people. I enjoy history and local food.",
+      "fusion_requirements": [],
+      "budget_evidence": {
+        "amount": "2000",
+        "currency": "USD",
+        "scope": "per_group",
+        "period": "per_trip",
+        "evidence_span": "2000 USD",
+        "source": "explicit_text_unit",
+        "ambiguous_multiple_amounts": false
+      }
+    },
+    "flight": null,
+    "return_flight": null,
+    "days": [
+      {
+        "day": 1,
+        "breakfast": {
+          "restaurant_id": 11,
+          "city": "Đà Nẵng",
+          "name": "Cucina Luca",
+          "cuisine": "Ý",
+          "price_level": 3,
+          "rating": 4.6,
+          "tags": [
+            "lãng mạn"
+          ],
+          "lat": 16.0492,
+          "lon": 108.2441
+        },
+        "lunch": {
+          "restaurant_id": 62,
+          "city": "Đà Nẵng",
+          "name": "My Casa - Italian & Spanish Restaurant",
+          "cuisine": "Ý",
+          "price_level": 3,
+          "rating": 4.6,
+          "tags": [
+            "lãng mạn"
+          ],
+          "lat": 16.0562,
+          "lon": 108.2463
+        },
+        "dinner": {
+          "restaurant_id": 154,
+          "city": "Đà Nẵng",
+          "name": "Cheers Restaurant",
+          "cuisine": "Ý",
+          "price_level": 3,
+          "rating": 4.6,
+          "tags": [
+            "gia đình"
+          ],
+          "lat": 16.045,
+          "lon": 108.245
+        },
+        "attractions": [
+          {
+            "attraction_id": 42,
+            "city": "Đà Nẵng",
+            "name": "Cầu Nguyễn Văn Trỗi",
+            "description": "Cây cầu sắt cổ hơn nửa thế kỷ tuổi bắc qua sông Hàn, nay là cầu đi bộ ngắm cảnh về đêm.",
+            "tags": [
+              "kiến trúc",
+              "lịch sử"
+            ],
+            "price": 0.0,
+            "duration": 0.5,
+            "opening_hours": "00:00-23:59",
+            "rating": 4.4,
+            "lat": 16.0666,
+            "lon": 108.2278
+          },
+          {
+            "attraction_id": 5,
+            "city": "Đà Nẵng",
+            "name": "Chùa Linh Ứng Bãi Bụt (Lady Buddha)",
+            "description": "Ngôi chùa lớn trên bán đảo Sơn Trà với tượng Phật Bà cao nhất Việt Nam.",
+            "tags": [
+              "lịch sử",
+              "yên tĩnh"
+            ],
+            "price": 0.0,
+            "duration": 1.5,
+            "opening_hours": "06:00-21:00",
+            "rating": 4.7,
+            "lat": 16.1002,
+            "lon": 108.2778
+          },
+          {
+            "attraction_id": 20,
+            "city": "Đà Nẵng",
+            "name": "Chùa Tam Thai",
+            "description": "Ngôi chùa cổ trên đỉnh Thủy Sơn thuộc quần thể Ngũ Hành Sơn, xây từ thế kỷ 17.",
+            "tags": [
+              "lịch sử",
+              "kiến trúc",
+              "yên tĩnh"
+            ],
+            "price": 1.6,
+            "duration": 1.0,
+            "opening_hours": "07:00-17:30",
+            "rating": 4.6,
+            "lat": 16.0033,
+            "lon": 108.2621
+          }
+        ],
+        "hotel": {
+          "hotel_id": 19,
+          "city": "Đà Nẵng",
+          "name": "Light House Hostel Da Nang",
+          "room_type": "phòng ghép",
+          "occupancy": 1,
+          "price_per_night": 9.0,
+          "rating": 4.4,
+          "tags": [
+            "yên tĩnh",
+            "trung tâm"
+          ],
+          "lat": 16.04906,
+          "lon": 108.24732
+        },
+        "daily_cost": 60.68,
+        "travel_distance_km": 34.57,
+        "travel_time_min": 69.1,
+        "transport_mode": "GrabBike",
+        "transport_cost": 8.08,
+        "transport_options": [
+          {
+            "mode": "GrabBike",
+            "cost": 8.08
+          },
+          {
+            "mode": "GrabCar (4 chỗ)",
+            "cost": 17.18
+          }
+        ]
+      },
+      {
+        "day": 2,
+        "breakfast": {
+          "restaurant_id": 76,
+          "city": "Đà Nẵng",
+          "name": "Si Dining",
+          "cuisine": "Ý",
+          "price_level": 4,
+          "rating": 4.6,
+          "tags": [
+            "lãng mạn"
+          ],
+          "lat": 16.0731,
+          "lon": 108.2283
+        },
+        "lunch": {
+          "restaurant_id": 175,
+          "city": "Đà Nẵng",
+          "name": "Bistecca Steakhouse & Italian",
+          "cuisine": "Ý",
+          "price_level": 4,
+          "rating": 4.6,
+          "tags": [
+            "lãng mạn"
+          ],
+          "lat": 16.0838,
+          "lon": 108.2204
+        },
+        "dinner": {
+          "restaurant_id": 33,
+          "city": "Đà Nẵng",
+          "name": "L'Italiano Da Nang",
+          "cuisine": "Ý",
+          "price_level": 2,
+          "rating": 4.5,
+          "tags": [],
+          "lat": 16.05113,
+          "lon": 108.24569
+        },
+        "attractions": [
+          {
+            "attraction_id": 15,
+            "city": "Đà Nẵng",
+            "name": "Chùa Quán Thế Âm",
+            "description": "Ngôi chùa cổ nằm dưới chân Ngũ Hành Sơn, nổi tiếng với động Quan Âm.",
+            "tags": [
+              "lịch sử",
+              "yên tĩnh"
+            ],
+            "price": 0.0,
+            "duration": 1.0,
+            "opening_hours": "06:00-18:00",
+            "rating": 4.4,
+            "lat": 16.0,
+            "lon": 108.2611
+          },
+          {
+            "attraction_id": 23,
+            "city": "Đà Nẵng",
+            "name": "Bảo tàng Văn hóa Phật giáo",
+            "description": "Bảo tàng Phật giáo đầu tiên của Việt Nam nằm trong khuôn viên chùa Quán Thế Âm.",
+            "tags": [
+              "bảo tàng",
+              "lịch sử",
+              "yên tĩnh"
+            ],
+            "price": 0.8,
+            "duration": 1.0,
+            "opening_hours": "08:00-17:00",
+            "rating": 4.5,
+            "lat": 15.997,
+            "lon": 108.2645
+          },
+          {
+            "attraction_id": 21,
+            "city": "Đà Nẵng",
+            "name": "Động Âm Phủ",
+            "description": "Hang động kỳ bí trong Ngũ Hành Sơn tái hiện cảnh thiên đường và địa ngục theo tín ngưỡng dân gian.",
+            "tags": [
+              "phiêu lưu",
+              "lịch sử",
+              "kiến trúc"
+            ],
+            "price": 0.8,
+            "duration": 0.8,
+            "opening_hours": "07:00-17:30",
+            "rating": 4.4,
+            "lat": 15.9975,
+            "lon": 108.265
+          }
+        ],
+        "hotel": {
+          "hotel_id": 19,
+          "city": "Đà Nẵng",
+          "name": "Light House Hostel Da Nang",
+          "room_type": "phòng ghép",
+          "occupancy": 1,
+          "price_per_night": 9.0,
+          "rating": 4.4,
+          "tags": [
+            "yên tĩnh",
+            "trung tâm"
+          ],
+          "lat": 16.04906,
+          "lon": 108.24732
+        },
+        "daily_cost": 61.51,
+        "travel_distance_km": 16.55,
+        "travel_time_min": 33.1,
+        "transport_mode": "GrabBike",
+        "transport_cost": 4.91,
+        "transport_options": [
+          {
+            "mode": "GrabBike",
+            "cost": 4.91
+          },
+          {
+            "mode": "GrabCar (4 chỗ)",
+            "cost": 10.62
+          }
+        ]
+      },
+      {
+        "day": 3,
+        "breakfast": {
+          "restaurant_id": 194,
+          "city": "Đà Nẵng",
+          "name": "Aroma Italian Oven",
+          "cuisine": "Ý",
+          "price_level": 2,
+          "rating": 4.5,
+          "tags": [
+            "gia đình"
+          ],
+          "lat": 16.0435,
+          "lon": 108.2465
+        },
+        "lunch": {
+          "restaurant_id": 118,
+          "city": "Đà Nẵng",
+          "name": "The Pasta House",
+          "cuisine": "Ý",
+          "price_level": 2,
+          "rating": 4.5,
+          "tags": [
+            "lãng mạn"
+          ],
+          "lat": 16.0468,
+          "lon": 108.2452
+        },
+        "dinner": {
+          "restaurant_id": 10,
+          "city": "Đà Nẵng",
+          "name": "Pizza 4P's Đà Nẵng",
+          "cuisine": "Ý",
+          "price_level": 3,
+          "rating": 4.5,
+          "tags": [
+            "gia đình"
+          ],
+          "lat": 16.0678,
+          "lon": 108.2246
+        },
+        "attractions": [
+          {
+            "attraction_id": 28,
+            "city": "Đà Nẵng",
+            "name": "Làng chài Nam Ô",
+            "description": "Làng chài cổ nổi tiếng với nghề làm nước mắm truyền thống và ghềnh đá ven biển hoang sơ.",
+            "tags": [
+              "biển",
+              "ẩm thực địa phương",
+              "lịch sử"
+            ],
+            "price": 0.0,
+            "duration": 2.0,
+            "opening_hours": "00:00-23:59",
+            "rating": 4.4,
+            "lat": 16.1175,
+            "lon": 108.16
+          },
+          {
+            "attraction_id": 29,
+            "city": "Đà Nẵng",
+            "name": "Hải Vân Quan",
+            "description": "Di tích cửa ải cổ trên đỉnh đèo Hải Vân, mệnh danh thiên hạ đệ nhất hùng quan.",
+            "tags": [
+              "lịch sử",
+              "kiến trúc",
+              "thiên nhiên"
+            ],
+            "price": 1.6,
+            "duration": 1.5,
+            "opening_hours": "07:00-17:00",
+            "rating": 4.7,
+            "lat": 16.1988,
+            "lon": 108.1313
+          },
+          {
+            "attraction_id": 25,
+            "city": "Đà Nẵng",
+            "name": "Làng cổ Túy Loan",
+            "description": "Ngôi làng hơn 500 năm tuổi nổi tiếng với đình làng cổ và nghề làm bánh tráng, mì Quảng truyền thống.",
+            "tags": [
+              "lịch sử",
+              "gia đình",
+              "ẩm thực địa phương"
+            ],
+            "price": 0.0,
+            "duration": 2.0,
+            "opening_hours": "07:00-18:00",
+            "rating": 4.3,
+            "lat": 15.999,
+            "lon": 108.043
+          }
+        ],
+        "hotel": {
+          "hotel_id": 19,
+          "city": "Đà Nẵng",
+          "name": "Light House Hostel Da Nang",
+          "room_type": "phòng ghép",
+          "occupancy": 1,
+          "price_per_night": 9.0,
+          "rating": 4.4,
+          "tags": [
+            "yên tĩnh",
+            "trung tâm"
+          ],
+          "lat": 16.04906,
+          "lon": 108.24732
+        },
+        "daily_cost": 82.74,
+        "travel_distance_km": 92.15,
+        "travel_time_min": 184.3,
+        "transport_mode": "GrabCar (4 chỗ)",
+        "transport_cost": 38.14,
+        "transport_options": [
+          {
+            "mode": "GrabCar (4 chỗ)",
+            "cost": 38.14
+          },
+          {
+            "mode": "GrabBike",
+            "cost": 18.22
+          }
+        ]
+      }
+    ],
+    "total_cost": 204.93,
+    "preference_score": 150.4,
+    "constraints_passed": {
+      "budget": true,
+      "flight": true,
+      "room_type": true,
+      "cuisine": true,
+      "time": true,
+      "daily_attraction_count": true,
+      "meal_scheduling": true,
+      "no_duplicate_poi": true,
+      "opening_hours": true
+    },
+    "notes": [],
+    "strategy": "preference",
+    "total_travel_distance_km": 143.27,
+    "total_travel_time_min": 286.5,
+    "total_transport_cost": 51.13,
+    "transport_note": "Giá cước Grab ước tính theo mặt bằng Việt Nam (chưa tra web).",
+    "routing_source": "fallback"
+  },
+  "options": [],
+  "tournament_result": null,
+  "approved_component_locks": {},
+  "feedback_history": [],
+  "revision": 0,
+  "status": "planned"
+}

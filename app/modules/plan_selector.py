@@ -15,6 +15,7 @@ from typing import Any
 
 from app.schemas.travel import PreferenceProfile, TravelQuery
 from app.services.cli_llm import ClaudeCLIClient
+from app.services.llm import AIClient
 from app.utils.money import format_vnd
 
 logger = logging.getLogger(__name__)
@@ -22,8 +23,9 @@ logger = logging.getLogger(__name__)
 
 class PlanSelector:
     def __init__(self, cli: ClaudeCLIClient | None = None) -> None:
-        self.cli = cli or ClaudeCLIClient()
+        self.cli = cli or AIClient()
         self.last_source = "not_called"
+        self.context: dict[str, Any] | None = None
 
     # ------------------------------------------------------------------
     def round_robin(self, query: TravelQuery, plans: list[dict[str, Any]]) -> dict[str, Any]:
@@ -37,7 +39,7 @@ class PlanSelector:
             return {"a": a["label"], "b": b["label"], "winner": winner, "reason": reason, "_llm": via_llm}
 
         # Chạy SONG SONG các trận (mỗi trận là 1 subprocess CLI độc lập) để giảm thời gian.
-        if self.cli.available and len(pairs) > 1:
+        if self.cli.available and len(pairs) > 1 and not (isinstance(self.cli, AIClient) and self.cli.config.llm_provider == "gemini_api"):
             with ThreadPoolExecutor(max_workers=min(6, len(pairs))) as pool:
                 matchups = list(pool.map(_judge, pairs))
         else:
@@ -67,7 +69,7 @@ class PlanSelector:
         """So 1 cặp -> (label thắng, lý do, có dùng LLM không)."""
         data = None
         if self.cli.available:
-            data = self.cli.invoke_json(_judge_prompt(query, a, b))
+            data = self.cli.invoke_json(_judge_prompt(query, a, b, self.context))
         if isinstance(data, dict):
             choice = str(data.get("winner", "")).strip().upper()
             reason = str(data.get("reason", "")).strip()
@@ -102,7 +104,8 @@ def _plan_brief(plan: dict[str, Any]) -> str:
     )
 
 
-def _judge_prompt(query: TravelQuery, a: dict[str, Any], b: dict[str, Any]) -> str:
+def _judge_prompt(query: TravelQuery, a: dict[str, Any], b: dict[str, Any],
+                  context: dict[str, Any] | None = None) -> str:
     req = (
         f"{query.origin} -> {query.destination}, {query.days} ngày, ngân sách {format_vnd(query.budget)}, "
         f"sở thích: {', '.join(query.preferences) or 'không nêu'}, ẩm thực: {query.cuisine or 'không nêu'}, "
@@ -113,6 +116,7 @@ def _judge_prompt(query: TravelQuery, a: dict[str, Any], b: dict[str, Any]) -> s
         "nhu cầu người dùng (cân nhắc: hợp sở thích, trong ngân sách, đi lại ít, đa dạng, đạt ràng buộc). "
         'Chỉ trả về JSON đúng dạng {"winner": "' + a["label"] + '" hoặc "' + b["label"] + '", "reason": "ngắn gọn"}.\n'
         f"YÊU CẦU NGƯỜI DÙNG: {req}\n"
+        f"TRIP SESSION: {context or {}}\n"
         f"PHƯƠNG ÁN {a['label']} — {_plan_brief(a)}\n"
         f"PHƯƠNG ÁN {b['label']} — {_plan_brief(b)}"
     )
