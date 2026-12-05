@@ -1,0 +1,203 @@
+restaurant_id,city,name,cuisine,price_level,rating,tags,lat,lon
+1,Đà Nẵng,Bé Mặn - Hải Sản,Hải sản,2,4.3,ẩm thực địa phương|gia đình,16.0742,108.2468
+2,Đà Nẵng,Hải Sản Bé Anh,Hải sản,2,4.2,ẩm thực địa phương,16.0706,108.2471
+3,Đà Nẵng,Bé Xị Hải Sản,Hải sản,2,4.1,gia đình,16.0873,108.2479
+4,Đà Nẵng,Nén Restaurant,Việt Nam,5,4.7,lãng mạn|ẩm thực địa phương,16.0454,108.2436
+5,Đà Nẵng,Madame Lân,Việt Nam,3,4.3,gia đình|ẩm thực địa phương,16.0793,108.2243
+6,Đà Nẵng,Mì Quảng Bà Mua,Việt Nam,1,4.2,ẩm thực địa phương|phục vụ nhanh,16.0576,108.2161
+7,Đà Nẵng,Bún Chả Cá Bà Phiến,Việt Nam,1,4.3,ẩm thực địa phương|phục vụ nhanh,16.0562,108.2208
+8,Đà Nẵng,Bánh Xèo Bà Dưỡng,Đường phố,1,4.1,ẩm thực địa phương,16.0596,108.2186
+9,Đà Nẵng,Bún Mắm Nêm Bà Thuyên,Đường phố,1,4.0,ẩm thực địa phương|phục vụ nhanh,16.0686,108.2095
+10,Đà Nẵng,Pizza 4P's Đà Nẵng,Ý,3,4.5,gia đình,16.0678,108.2246
+11,Đà Nẵng,Cucina Luca,Ý,3,4.6,lãng mạn,16.0492,108.2441
+12,Đà Nẵng,Fatfish Restaurant & Lounge Bar,Ý,3,4.4,lãng mạn,16.0621,108.2287
+13,Đà Nẵng,La Maison 1888,Pháp,5,4.6,lãng mạn|yên tĩnh,16.1206,108.2999
+14,Đà Nẵng,Tokyo Deli Đà Nẵng,Nhật,2,4.2,gia đình,16.0607,108.2231
+15,Đà Nẵng,Kohaku Sushi,Nhật,3,4.4,yên tĩnh,16.06635,108.20391
+16,Đà Nẵng,Hanuri Korean Restaurant,Hàn Quốc,2,4.3,gia đình,16.07863,108.21675
+17,Đà Nẵng,Mama Korean BBQ,Hàn Quốc,3,4.2,gia đình,16.03452,108.22908
+18,Đà Nẵng,Loving Vegan,Chay,2,4.6,yên tĩnh,16.04997,108.23998
+19,Đà Nẵng,ANs Vegetarian Cuisine,Chay,2,4.4,yên tĩnh|gia đình,16.05499,108.22032
+20,Đà Nẵng,Roots Plant-based Cafe,Chay,2,4.5,yên tĩnh,16.04866,108.24788
+21,Đà Nẵng,Muối Biển Seafood Restaurant,Hải sản,3,4.1,gia đình|ẩm thực địa phương,16.0479,108.247
+22,Đà Nẵng,Ngọc Hương Seafood Restaurant,Hải sản,3,4.0,gia đình,16.07348,108.24468
+23,Đà Nẵng,Nhà hàng Hải sản Mỹ Hạnh,Hải sản,3,3.9,ẩm thực địa phương,16.0692,108.2443
+24,Đà Nẵng,Nhà hàng Hải sản Lão Đại,Hải sản,2,4.2,gia đình|ẩm thực địa phương,16.0609,108.2381
+25,Đà Nẵng,Biển Rạng Sơn Trà,Hải sản,3,4.3,ẩm thực địa phương,16.09055,108.25009
+26,Đà Nẵng,Ramen Yushoken,Nhật,2,4.6,phục vụ nhanh,16.0617,108.2206
+27,Đà Nẵng,Kanpai Izakaya Sushi,Nhật,3,4.5,,16.0744,108.2221
+28,Đà Nẵng,Ari Sushi,Nhật,3,4.3,gia đình,16.0559,108.2461
+29,Đà Nẵng,Korea BBQ House,Hàn Quốc,3,4.5,gia đình,16.05346,108.24638
+30,Đà Nẵng,Golden Meat House,Hàn Quốc,3,4.4,,16.05491,108.2459
+31,Đà Nẵng,SODAM Korea BBQ,Hàn Quốc,2,4.4,phục vụ nhanh,16.03483,108.22928
+32,Đà Nẵng,Limoncello Pizza & Restaurant,Ý,3,4.4,gia đình,16.06397,108.2233
+33,Đà Nẵng,L'Italiano Da Nang,Ý,2,4.5,,16.05113,108.24569
+34,Đà Nẵng,Don Cipriani's - Furama Resort,Ý,4,4.5,lãng mạn,16.03946,108.24981
+35,Đà Nẵng,Le Comptoir Danang,Pháp,4,4.7,lãng mạn|yên tĩnh,16.0456,108.2427
+36,Đà Nẵng,Sangha Vegetarian Restaurant,Chay,1,4.6,yên tĩnh,16.0611,108.2211
+37,Đà Nẵng,Isec Vegetarian Restaurant,Chay,2,4.5,yên tĩnh|gia đình,16.0728,108.2224
+38,Đà Nẵng,Phở Hoàn Kiếm,Việt Nam,1,4.2,ẩm thực địa phương|phục vụ nhanh,16.0742,108.2216
+39,Đà Nẵng,Bún bò Quán Hà,Việt Nam,1,4.3,ẩm thực địa phương,16.0788,108.2172
+40,Đà Nẵng,Chợ đêm An Thượng,Đường phố,1,4.0,ẩm thực địa phương,16.0455,108.244
+41,Đà Nẵng,Mộc Quán - Hải Sản Tươi Sống,Hải sản,3,4.2,ẩm thực địa phương|gia đình,16.0585,108.2432
+42,Đà Nẵng,Izakaya - Nhà Hàng Nhật Bản,Nhật,3,4.4,,16.0692,108.2205
+43,Đà Nẵng,GOYUHAN Korean BBQ,Hàn Quốc,2,4.3,gia đình,16.0355,108.2225
+44,Đà Nẵng,Bottega5,Ý,3,4.5,lãng mạn,16.0549,108.24591
+45,Đà Nẵng,Le Bambino,Pháp,4,4.6,lãng mạn,16.07458,108.2167
+46,Đà Nẵng,Tỉnh Quán - Ẩm Thực Chay,Chay,1,4.4,yên tĩnh|ẩm thực địa phương,16.10067,108.25408
+47,Đà Nẵng,Cơm Gà Hồng Ngọc,Việt Nam,1,4.2,phục vụ nhanh|ẩm thực địa phương,16.0672,108.2192
+48,Đà Nẵng,Mì Quảng 1A,Đường phố,1,4.1,ẩm thực địa phương|phục vụ nhanh,16.07239,108.21912
+49,Đà Nẵng,Bánh Canh Ruộng,Đường phố,1,4.3,ẩm thực địa phương,16.05868,108.23184
+50,Đà Nẵng,Le Petit Bistro Da Nang,Pháp,4,4.7,lãng mạn|yên tĩnh,16.048,108.244
+51,Đà Nẵng,Ơ Kìa Restaurant - Hải sản,Hải sản,3,4.3,ẩm thực địa phương|gia đình,16.0857,108.2242
+52,Đà Nẵng,Hải Sản Năm Đảnh,Hải sản,2,4.2,ẩm thực địa phương|gia đình,16.0921,108.2385
+53,Đà Nẵng,Hải sản Bà Thôi,Hải sản,2,4.1,ẩm thực địa phương,16.0585,108.2235
+54,Đà Nẵng,Izakaya Yen (居酒屋 縁),Nhật,3,4.5,lãng mạn,16.0693,108.2205
+55,Đà Nẵng,Umi Izakaya,Nhật,3,4.4,gia đình,16.0601,108.2162
+56,Đà Nẵng,Sushi Bê,Nhật,4,4.6,lãng mạn,16.0718,108.2218
+57,Đà Nẵng,PhiPhi Sushi & BBQ,Nhật,2,4.3,gia đình|phục vụ nhanh,16.0603,108.2192
+58,Đà Nẵng,BBQ House Da Nang,Hàn Quốc,3,4.3,gia đình,16.0544,108.2432
+59,Đà Nẵng,New Han Woo Ri Korean BBQ,Hàn Quốc,3,4.2,gia đình,16.0762,108.2298
+60,Đà Nẵng,Nhà Hàng Chay 21 Grams - Vegetarian,Chay,2,4.6,yên tĩnh|ẩm thực địa phương,16.0621,108.2425
+61,Đà Nẵng,Tathata Vegan Restaurant,Chay,2,4.5,yên tĩnh,16.0605,108.2148
+62,Đà Nẵng,My Casa - Italian & Spanish Restaurant,Ý,3,4.6,lãng mạn,16.0562,108.2463
+63,Đà Nẵng,Mì Quảng Sứa Hồng Vân,Việt Nam,1,4.2,ẩm thực địa phương|phục vụ nhanh,16.0662,108.2168
+64,Đà Nẵng,Bún Bò Quán Hạnh,Việt Nam,1,4.3,ẩm thực địa phương|phục vụ nhanh,16.0611,108.2198
+65,Đà Nẵng,Bún Bò O Tâm,Việt Nam,1,4.1,ẩm thực địa phương,16.0452,108.2235
+66,Đà Nẵng,Cơm Gà A.Hải,Việt Nam,1,4.2,ẩm thực địa phương|phục vụ nhanh,16.0705,108.2185
+67,Đà Nẵng,Mít Trộn Bà Già,Đường phố,1,4.0,ẩm thực địa phương|phục vụ nhanh,16.0668,108.2162
+68,Đà Nẵng,Bánh Canh Cá Lóc 59 Lê Hồng Phong,Đường phố,1,4.1,ẩm thực địa phương,16.0614,108.2191
+69,Đà Nẵng,43 Town Street Food,Đường phố,2,4.0,gia đình,16.0512,108.2468
+70,Đà Nẵng,Le Comptoir không dùng - Bún Bò Mệ Mui,Việt Nam,1,4.2,ẩm thực địa phương,16.0628,108.2211
+71,Đà Nẵng,Bé Ni 2 - Hải Sản,Hải sản,2,4.1,gia đình|ẩm thực địa phương,16.0684,108.2466
+72,Đà Nẵng,Nam Danh Seafood Restaurant,Hải sản,2,4.3,ẩm thực địa phương,16.0848,108.2431
+73,Đà Nẵng,Hải Sản Phước Thái,Hải sản,2,4.2,gia đình,16.0623,108.2431
+74,Đà Nẵng,Dasushi Restaurant,Nhật,2,4.3,gia đình,16.0578,108.2436
+75,Đà Nẵng,Shin Sushi,Nhật,3,4.4,yên tĩnh,16.0451,108.2469
+76,Đà Nẵng,Si Dining,Ý,4,4.6,lãng mạn,16.0731,108.2283
+77,Đà Nẵng,Bistecca - New Orient,Ý,4,4.5,lãng mạn,16.0862,108.2231
+78,Đà Nẵng,Cabanon Palace,Pháp,5,4.5,lãng mạn,16.0719,108.2246
+79,Đà Nẵng,Nhà Hàng Chay Ngọc Chi,Chay,2,4.4,yên tĩnh|gia đình,16.0602,108.2158
+80,Đà Nẵng,Chay Liên Hoa,Chay,1,4.3,ẩm thực địa phương,16.0689,108.2226
+81,Đà Nẵng,Hongdae BBQ & Beer,Hàn Quốc,2,4.2,gia đình,16.0623,108.2412
+82,Đà Nẵng,Gogi House Đà Nẵng,Hàn Quốc,2,4.1,gia đình,16.0679,108.2401
+83,Đà Nẵng,Dae Jang Geum Korean BBQ,Hàn Quốc,2,4.2,gia đình,16.0621,108.2421
+84,Đà Nẵng,Mì Quảng Bà Vị,Việt Nam,1,4.3,ẩm thực địa phương|phục vụ nhanh,16.0561,108.2211
+85,Đà Nẵng,Bún Bò Bà Thương,Việt Nam,1,4.2,ẩm thực địa phương|phục vụ nhanh,16.0681,108.2216
+86,Đà Nẵng,Bánh Mì Que Bà Lan,Đường phố,1,4.4,ẩm thực địa phương|phục vụ nhanh,16.0556,108.2187
+87,Đà Nẵng,Bánh Mì Que Tứ Hải,Đường phố,1,4.2,phục vụ nhanh,16.0681,108.2143
+88,Đà Nẵng,Bánh Mì Trang's Food,Đường phố,1,4.3,phục vụ nhanh,16.0574,108.2172
+89,Đà Nẵng,Bún Chả Cá Mộc Liên,Đường phố,1,4.2,ẩm thực địa phương|phục vụ nhanh,16.0605,108.2134
+90,Đà Nẵng,Nhà hàng Biển Lớn,Hải sản,3,4.1,gia đình|ẩm thực địa phương,16.081,108.244
+91,Đà Nẵng,Hải Sản Bé Biển,Hải sản,2,4.0,ẩm thực địa phương,16.0575,108.2478
+92,Đà Nẵng,Cua Biển Quán,Hải sản,3,4.2,gia đình,16.064,108.2472
+93,Đà Nẵng,Nhà Hàng 4U Biển,Hải sản,3,4.0,gia đình,16.0685,108.247
+94,Đà Nẵng,Nhà hàng Trung Gia - Hải sản,Hải sản,2,4.1,ẩm thực địa phương,16.071,108.2465
+95,Đà Nẵng,Nhà hàng Tre Việt,Việt Nam,2,4.3,gia đình|ẩm thực địa phương,16.0675,108.2242
+96,Đà Nẵng,Ngon Thị Hoa,Việt Nam,2,4.4,ẩm thực địa phương,16.043,108.2435
+97,Đà Nẵng,Bánh Tráng Thịt Heo Trần - Lê Duẩn,Việt Nam,2,4.2,ẩm thực địa phương|gia đình,16.0685,108.2215
+98,Đà Nẵng,Yamazaki Japanese Restaurant,Nhật,4,4.3,lãng mạn,16.0615,108.2452
+99,Đà Nẵng,Sushi Hokkaido Sachi,Nhật,3,4.4,gia đình,16.0555,108.244
+100,Đà Nẵng,SEOMIN BBQ,Hàn Quốc,3,4.5,ẩm thực địa phương,16.045,108.244
+101,Đà Nẵng,One BBQ,Hàn Quốc,3,4.4,gia đình,16.0475,108.2462
+102,Đà Nẵng,Cardi Pizzeria,Ý,2,4.4,gia đình|phục vụ nhanh,16.0455,108.2235
+103,Đà Nẵng,Papi's Bistro,Ý,3,4.5,lãng mạn,16.046,108.2452
+104,Đà Nẵng,Nhà hàng Chay An Lạc Tâm,Chay,1,4.2,yên tĩnh,16.048,108.176
+105,Đà Nẵng,Monsieur Crepes & Cafe,Pháp,2,4.4,lãng mạn,16.0453,108.2452
+106,Đà Nẵng,Bún Chả Cá Ông Tạ,Đường phố,1,4.2,ẩm thực địa phương|phục vụ nhanh,16.0705,108.2225
+107,Đà Nẵng,Bánh Mì Chả Cá 78 Lê Duẩn,Đường phố,1,4.3,phục vụ nhanh|ẩm thực địa phương,16.0695,108.2155
+108,Đà Nẵng,Ẩm thực Chợ Cồn,Đường phố,1,4.1,ẩm thực địa phương|phục vụ nhanh,16.0668,108.2135
+109,Đà Nẵng,Nhà hàng Ngon Thị Hoa,Việt Nam,2,4.1,ẩm thực địa phương,16.0498,108.2465
+110,Đà Nẵng,Ẩm Thực Trần,Việt Nam,2,4.2,ẩm thực địa phương|gia đình,16.0708,108.2185
+111,Đà Nẵng,Làng Cá - Hải sản Võ Nguyên Giáp,Hải sản,3,4.2,ẩm thực địa phương|gia đình,16.0575,108.2472
+112,Đà Nẵng,Akataiyo Sushi (Red Sun),Nhật,3,4.3,,16.0785,108.2226
+113,Đà Nẵng,Sushi World Đà Nẵng,Nhật,3,4.2,gia đình,16.0742,108.2206
+114,Đà Nẵng,Sumo BBQ - Vincom Ngô Quyền,Nhật,3,4.2,gia đình,16.0648,108.2326
+115,Đà Nẵng,Shanti Vegan,Chay,2,4.6,yên tĩnh,16.0905,108.2455
+116,Đà Nẵng,Chickpea Eatery,Chay,2,4.7,yên tĩnh,16.0625,108.2168
+117,Đà Nẵng,Pizza House An Thượng,Ý,2,4.4,gia đình,16.0476,108.2455
+118,Đà Nẵng,The Pasta House,Ý,2,4.5,lãng mạn,16.0468,108.2452
+119,Đà Nẵng,Nhà hàng Ilmijeong,Hàn Quốc,2,4.1,gia đình,16.0596,108.2408
+120,Đà Nẵng,Cuk Cuk BBQ,Hàn Quốc,2,4.0,phục vụ nhanh,16.0182,108.2258
+121,Đà Nẵng,Dae Jang Geum,Hàn Quốc,2,4.0,,16.0726,108.2236
+122,Đà Nẵng,The Temptation French Restaurant,Pháp,4,4.5,lãng mạn,16.0716,108.2406
+123,Đà Nẵng,Bánh mì Bà Lan,Đường phố,1,4.3,ẩm thực địa phương|phục vụ nhanh,16.0586,108.2196
+124,Đà Nẵng,Bún riêu cua Bà Đào,Đường phố,1,4.2,ẩm thực địa phương,16.0662,108.2162
+125,Đà Nẵng,Bánh mì que Trang's Food,Đường phố,1,4.4,phục vụ nhanh|ẩm thực địa phương,16.0672,108.2182
+126,Đà Nẵng,Nhà Hàng Hải Sản Biển Việt,Hải sản,3,4.5,ẩm thực địa phương|gia đình,16.05539,108.24571
+127,Đà Nẵng,Xuyên Sushi - 329A Phan Châu Trinh,Nhật,2,4.4,gia đình,16.0525,108.2185
+128,Đà Nẵng,Dasushi - 150 Phan Châu Trinh,Nhật,3,4.3,gia đình,16.062,108.2185
+129,Đà Nẵng,Gainn Korean BBQ Restaurant,Hàn Quốc,3,4.5,gia đình,16.0475,108.2445
+130,Đà Nẵng,Gupgo Korea BBQ House,Hàn Quốc,2,4.2,gia đình,16.0625,108.2465
+131,Đà Nẵng,Le Four Steak & Pizza,Ý,3,4.4,lãng mạn,16.0465,108.247
+132,Đà Nẵng,Cardi Pizzeria - Bạch Đằng,Ý,2,4.4,gia đình,16.069,108.2245
+133,Đà Nẵng,Le Rendez Vous French Restaurant,Pháp,4,4.7,lãng mạn|yên tĩnh,16.0755,108.235
+134,Đà Nẵng,Kurumi Vegan Cafe,Chay,2,4.6,yên tĩnh,16.0445,108.2435
+135,Đà Nẵng,An Lạc Tâm - Chay 117 Phan Đăng Lưu,Chay,1,4.4,ẩm thực địa phương,16.0325,108.2225
+136,Đà Nẵng,Bún Bò Bà Đào - 17 Đống Đa,Việt Nam,1,4.2,ẩm thực địa phương|phục vụ nhanh,16.0805,108.2225
+137,Đà Nẵng,Bún Bò Mệ Mui - 118 Hà Huy Tập,Việt Nam,1,4.3,ẩm thực địa phương,16.0665,108.1985
+138,Đà Nẵng,Bún Bò Bé Mai - 63B Lê Hồng Phong,Việt Nam,1,4.1,phục vụ nhanh,16.0555,108.2165
+139,Đà Nẵng,Mì Quảng Ếch Bếp Trang - 177 Hồ Nghinh,Việt Nam,2,4.3,ẩm thực địa phương,16.0615,108.2425
+140,Đà Nẵng,Bánh Xèo Nem Lụi Bà Ngọc - 228 Đống Đa,Đường phố,1,4.2,ẩm thực địa phương,16.081,108.2185
+141,Đà Nẵng,Bánh Xèo Cô Mười - Châu Thị Vĩnh Tế,Đường phố,1,4.3,ẩm thực địa phương,16.0445,108.2455
+142,Đà Nẵng,Cơm Gà A.Hải - 96 Thái Phiên,Việt Nam,1,4.2,phục vụ nhanh|gia đình,16.0615,108.2175
+143,Đà Nẵng,Bún Chả Cá 109 Nguyễn Chí Thanh,Đường phố,1,4.4,ẩm thực địa phương|phục vụ nhanh,16.07,108.2215
+144,Đà Nẵng,Bánh Mì Bà Lan - 62 Trưng Nữ Vương,Đường phố,1,4.3,phục vụ nhanh|ẩm thực địa phương,16.0585,108.2185
+145,Đà Nẵng,Cua Biển - Hải sản,Hải sản,3,4.2,gia đình|ẩm thực địa phương,16.062,108.2478
+146,Đà Nẵng,Làng Cá Seafood,Hải sản,3,4.1,gia đình,16.0555,108.2489
+147,Đà Nẵng,4U Beach Restaurant,Hải sản,3,4.3,lãng mạn,16.0508,108.2494
+148,Đà Nẵng,Bushido Restaurant,Nhật,3,4.5,yên tĩnh,16.0398,108.2228
+149,Đà Nẵng,Fish Dance Restobar,Nhật,3,4.4,lãng mạn,16.0705,108.2215
+150,Đà Nẵng,Sushi World,Nhật,3,4.4,gia đình,16.0718,108.2214
+151,Đà Nẵng,Restaurant & Bar VAMOS,Nhật,3,4.5,yên tĩnh,16.0385,108.247
+152,Đà Nẵng,Liên Hoa - Quán chay,Chay,1,4.3,ẩm thực địa phương|gia đình,16.0625,108.2185
+153,Đà Nẵng,An Lạc Tâm,Chay,1,4.4,yên tĩnh,16.0555,108.1815
+154,Đà Nẵng,Cheers Restaurant,Ý,3,4.6,gia đình,16.045,108.245
+155,Đà Nẵng,Veteran BBQ,Hàn Quốc,2,4.4,gia đình,16.0648,108.2195
+156,Đà Nẵng,Gogubnam Korean BBQ,Hàn Quốc,2,4.3,gia đình,16.0745,108.2385
+157,Đà Nẵng,Bánh mì Ông Tý,Đường phố,1,4.4,phục vụ nhanh,16.0655,108.2195
+158,Đà Nẵng,Bún chả cá Hờn,Việt Nam,1,4.3,ẩm thực địa phương,16.0712,108.2205
+159,Đà Nẵng,Trần - Đặc sản Đà Nẵng,Việt Nam,2,4.2,gia đình|ẩm thực địa phương,16.0718,108.2205
+160,Đà Nẵng,Phước Thái Restaurant,Hải sản,2,4.3,ẩm thực địa phương|gia đình,16.0699,108.2437
+161,Đà Nẵng,Phước Mỹ Seafood,Hải sản,2,4.2,ẩm thực địa phương,16.0731,108.2451
+162,Đà Nẵng,Bún Chả Cá Bà Hoa,Việt Nam,1,4.4,ẩm thực địa phương,16.0621,108.2183
+163,Đà Nẵng,Mì Quảng Dũng,Việt Nam,1,4.3,ẩm thực địa phương,16.0745,108.241
+164,Đà Nẵng,Bún Bò Bà Rơi,Việt Nam,1,4.3,ẩm thực địa phương|gia đình,16.0665,108.2215
+165,Đà Nẵng,Cơm Gà Gia Vinh,Đường phố,1,4.2,phục vụ nhanh,16.0685,108.2148
+166,Đà Nẵng,Bánh Mì Cô Tiên,Đường phố,1,4.4,ẩm thực địa phương|phục vụ nhanh,16.0725,108.2205
+167,Đà Nẵng,Tingara Japanese Restaurant,Nhật,5,4.6,lãng mạn,16.1203,108.3037
+168,Đà Nẵng,Veteran Korean BBQ,Hàn Quốc,3,4.5,gia đình,16.0475,108.2455
+169,Đà Nẵng,Quán Chay An Lạc Tâm,Chay,1,4.4,yên tĩnh,16.0685,108.2205
+170,Đà Nẵng,Chay Corner,Chay,1,4.5,yên tĩnh,16.056,108.247
+171,Đà Nẵng,Al Fresco's,Ý,3,4.3,gia đình,16.071,108.224
+172,Đà Nẵng,Luna Pub Da Nang,Ý,3,4.4,lãng mạn,16.0755,108.2245
+173,Đà Nẵng,Cua Biển,Hải sản,3,4.1,gia đình|ẩm thực địa phương,16.0568,108.2476
+174,Đà Nẵng,Banjiro Izakaya,Nhật,3,4.5,yên tĩnh,16.0785,108.2226
+175,Đà Nẵng,Bistecca Steakhouse & Italian,Ý,4,4.6,lãng mạn,16.0838,108.2204
+176,Đà Nẵng,Ilmijeong Korean Restaurant,Hàn Quốc,3,4.2,gia đình,16.0672,108.2437
+177,Đà Nẵng,Twozzim,Hàn Quốc,3,4.2,gia đình,16.0658,108.2431
+178,Đà Nẵng,Korean BBQ Gogubnam,Hàn Quốc,3,4.1,gia đình,16.0724,108.2186
+179,Đà Nẵng,Thanh Hương Quán,Việt Nam,2,4.0,ẩm thực địa phương|phục vụ nhanh,16.0798,108.2228
+180,Đà Nẵng,Apsara Restaurant,Việt Nam,3,4.2,gia đình,16.0656,108.2236
+181,Đà Nẵng,Nhà hàng Trần,Việt Nam,2,4.3,ẩm thực địa phương|gia đình,16.0706,108.2136
+182,Đà Nẵng,Le Rendez-Vous,Pháp,3,4.5,lãng mạn|yên tĩnh,16.0414,108.2456
+183,Đà Nẵng,Bún bò Bé Mai,Đường phố,1,4.1,ẩm thực địa phương|phục vụ nhanh,16.057,108.2182
+184,Đà Nẵng,Bún mắm Ngọc,Đường phố,1,4.2,ẩm thực địa phương,16.0754,108.2166
+185,Đà Nẵng,Bánh mì Đồng Tiến,Đường phố,1,4.2,phục vụ nhanh,16.0456,108.2266
+186,Đà Nẵng,FAIFO Buffet & Grills,Hàn Quốc,3,4.0,gia đình,16.073,108.221
+187,Đà Nẵng,Izakaya Man,Nhật,2,4.4,yên tĩnh,16.0416,108.247
+188,Đà Nẵng,Osteria al Mare,Ý,3,4.2,lãng mạn,16.0472,108.2482
+189,Đà Nẵng,Nhà hàng chay Hương Sen,Chay,1,4.3,yên tĩnh|gia đình,16.0778,108.1855
+190,Đà Nẵng,Bếp Hên,Việt Nam,1,4.5,ẩm thực địa phương|gia đình,16.0608,108.2178
+191,Đà Nẵng,GỤ Wine Bistro,Pháp,3,4.6,lãng mạn|yên tĩnh,16.0885,108.232
+192,Đà Nẵng,Chợ đêm Sơn Trà,Đường phố,1,3.9,ẩm thực địa phương,16.062,108.2285
+193,Đà Nẵng,Bún bò Mệ Mui,Việt Nam,1,4.2,ẩm thực địa phương|phục vụ nhanh,16.0605,108.2172
+194,Đà Nẵng,Aroma Italian Oven,Ý,2,4.5,gia đình,16.0435,108.2465
+195,Đà Nẵng,Mr Lee Korean Food & Drink,Hàn Quốc,2,4.3,phục vụ nhanh,16.0398,108.2478
+196,Đà Nẵng,Nhà hàng chay Liên Hoa,Chay,1,4.2,ẩm thực địa phương,16.0658,108.2165
+197,Đà Nẵng,An Nam Quán - Cơm niêu,Việt Nam,2,4.1,gia đình,16.053,108.2465
+198,Đà Nẵng,Bánh Tráng Cuốn Thịt Heo Mậu,Đường phố,1,4.2,ẩm thực địa phương|phục vụ nhanh,16.0525,108.2395
+199,Đà Nẵng,Bé Biển - Hải Sản,Hải sản,2,4.0,gia đình|ẩm thực địa phương,16.0555,108.2477
+200,Đà Nẵng,Little Tokyo,Nhật,3,4.2,gia đình,16.0787,108.2213
+201,Đà Nẵng,Bistecca Steak & Italian,Ý,4,4.5,lãng mạn,16.0862,108.2205
+202,Đà Nẵng,Bánh Mì Bà Lan - Trưng Nữ Vương,Đường phố,1,4.3,ẩm thực địa phương|phục vụ nhanh,16.0588,108.2205

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import time
 from typing import Any
 
 import pandas as pd
@@ -18,6 +19,10 @@ def _transport_note(source: str) -> str:
         return "Giá cước Grab từ cache tra cứu gần đây."
     return "Giá cước Grab ước tính theo mặt bằng Việt Nam (chưa tra web)."
 
+# Khi là một list, mỗi lần ``solve()`` ghi thêm thông tin bước chọn điểm tham quan (đường đi, trạng thái
+# CP-SAT, thời gian) vào đây — benchmark khả năng mở rộng dùng để đo solver mà không đổi pipeline.
+SOLVE_TRACE: list[dict[str, Any]] | None = None
+
 # Các chiến lược tạo phương án dùng cho Tournament.
 STRATEGIES = ["preference", "discovery", "cost_efficient", "time_distance_efficient"]
 STRATEGY_TITLES = {
@@ -29,6 +34,11 @@ STRATEGY_TITLES = {
 
 
 class PlannerSolver:
+    def __init__(self) -> None:
+        # Thông tin lần chọn điểm tham quan gần nhất (đường đi: cpsat / geo / greedy_fallback / locked,
+        # trạng thái CP-SAT, thời gian giải) để benchmark đo được thay vì bị nuốt lỗi âm thầm.
+        self.last_solver_info: dict[str, Any] = {}
+
     def solve(
         self,
         query: TravelQuery,
@@ -38,8 +48,19 @@ class PlannerSolver:
         exclude_attraction_ids: set[int] | None = None,
         exclude: dict[str, set[int]] | None = None,
         weights: dict[str, float] | None = None,
+        locked: dict[str, list[int]] | None = None,
+        max_daily_attractions: int | None = None,
     ) -> Itinerary:
+        """Lập lịch trình.
+
+        ``locked``: khoá TƯỜNG MINH các thành phần đã được duyệt — ``flight`` / ``return_flight`` /
+        ``hotel`` (1 id), ``restaurants`` (danh sách id theo đúng thứ tự bữa), ``attractions`` (danh sách id).
+        Thành phần bị khoá được giữ nguyên dù đổi chiến lược / trọng số / exclude.
+        ``max_daily_attractions``: ghi đè trần số điểm tham quan mỗi ngày (mặc định lấy từ settings).
+        """
         weights = weights or {}
+        locked = {k: list(v) for k, v in (locked or {}).items() if v}
+        daily_cap = int(max_daily_attractions or settings.max_daily_attractions)
         exclude = {k: set(v) for k, v in (exclude or {}).items()}
         if exclude_attraction_ids:
             exclude.setdefault("attraction", set()).update(exclude_attraction_ids)
@@ -52,13 +73,25 @@ class PlannerSolver:
         ) * query.days
         transport_note = ""
 
-        flight = self._pick_flight(candidates.get("flights", pd.DataFrame()), exclude.get("flight"))
-        return_flight = self._pick_flight(candidates.get("return_flights", pd.DataFrame()), exclude.get("return_flight"))
-        hotel = self._pick_hotel(candidates.get("hotels", pd.DataFrame()), query, strategy, exclude.get("hotel"), weights)
-        restaurants = self._pick_restaurants(
-            candidates.get("restaurants", pd.DataFrame()), query.days, query.cuisine, strategy, exclude.get("restaurant"), weights
+        flight = self._locked_flight(candidates.get("flights", pd.DataFrame()), locked.get("flight")) or self._pick_flight(
+            candidates.get("flights", pd.DataFrame()), exclude.get("flight")
         )
-        attraction_rows = self._pick_attractions(
+        return_flight = self._locked_flight(
+            candidates.get("return_flights", pd.DataFrame()), locked.get("return_flight")
+        ) or self._pick_flight(candidates.get("return_flights", pd.DataFrame()), exclude.get("return_flight"))
+        hotel = self._locked_hotel(candidates.get("hotels", pd.DataFrame()), locked.get("hotel")) or self._pick_hotel(
+            candidates.get("hotels", pd.DataFrame()), query, strategy, exclude.get("hotel"), weights
+        )
+        restaurants = self._locked_restaurants(
+            candidates.get("restaurants", pd.DataFrame()), locked.get("restaurants")
+        ) or self._pick_restaurants(
+            candidates.get("restaurants", pd.DataFrame()), query.days, query.cuisine, strategy, exclude.get("restaurant"), weights,
+            profile=profile,
+        )
+        locked_attraction_rows = self._locked_attraction_rows(
+            candidates.get("attractions", pd.DataFrame()), locked.get("attractions")
+        )
+        attraction_rows = locked_attraction_rows or self._pick_attractions(
             candidates.get("attractions", pd.DataFrame()),
             query,
             profile,
@@ -70,10 +103,18 @@ class PlannerSolver:
             transport_reserve=transport_reserve,
             return_flight=return_flight,
             weights=weights,
+            daily_cap=daily_cap,
         )
+        if locked_attraction_rows:
+            self.last_solver_info = {
+                "path": "locked", "status": "LOCKED", "wall_time_s": 0.0, "n_vars": len(locked_attraction_rows),
+            }
+
+        if SOLVE_TRACE is not None:
+            SOLVE_TRACE.append({**self.last_solver_info, "strategy": strategy})
 
         attraction_objs = [self._attraction_from_row(row) for row in attraction_rows]
-        attractions_by_day = self._assign_days(attraction_objs, hotel, query.days)
+        attractions_by_day = self._assign_days(attraction_objs, hotel, query.days, daily_cap)
 
         days: list[ItineraryDay] = []
         for day_number in range(1, query.days + 1):
@@ -152,7 +193,9 @@ class PlannerSolver:
             return False
         return all(not (a.lat == 0.0 and a.lon == 0.0) for a in items) and bool(items)
 
-    def _assign_days(self, attractions: list[Attraction], hotel: Hotel | None, days: int) -> list[list[Attraction]]:
+    def _assign_days(
+        self, attractions: list[Attraction], hotel: Hotel | None, days: int, daily_cap: int | None = None
+    ) -> list[list[Attraction]]:
         """Chia điểm tham quan vào từng ngày.
 
         Nếu có toạ độ: sắp theo lộ trình láng giềng gần nhất từ khách sạn rồi cắt
@@ -163,7 +206,7 @@ class PlannerSolver:
         if not attractions:
             return buckets
 
-        cap = settings.max_daily_attractions
+        cap = int(daily_cap or settings.max_daily_attractions)
         if self._has_coords(attractions, hotel):
             points = [(a.lat, a.lon) for a in attractions]
             order = nearest_neighbor_order((hotel.lat, hotel.lon), points)
@@ -223,9 +266,12 @@ class PlannerSolver:
         transport_reserve: float = 0.0,
         return_flight: Flight | None = None,
         weights: dict[str, float] | None = None,
+        daily_cap: int | None = None,
     ) -> list[dict[str, Any]]:
+        self.last_solver_info = {"path": "empty", "status": "EMPTY", "wall_time_s": 0.0, "n_vars": 0}
         if attractions.empty:
             return []
+        daily_cap = int(daily_cap or settings.max_daily_attractions)
         weights = weights or {}
         exclude_ids = exclude_ids or set()
         pool = attractions
@@ -239,15 +285,20 @@ class PlannerSolver:
         base_cost += sum(item.estimated_price for item in restaurants)
         base_cost += max(0.0, transport_reserve)  # chừa ngân sách cho chi phí Grab/taxi
         budget_left = max(0.0, query.budget - base_cost)
-        limit = min(len(pool), query.days * settings.max_daily_attractions)
+        limit = min(len(pool), query.days * daily_cap)
         # Số điểm tối thiểu để KHÔNG có ngày nào trống (mỗi ngày >= min_daily_attractions),
         # miễn là còn đủ ứng viên trong pool.
         min_needed = min(len(pool), query.days * settings.min_daily_attractions)
 
         # Chiến lược "đi lại tối ưu": chọn cụm điểm gần nhau quanh khách sạn.
         if strategy == "time_distance_efficient" and hotel is not None and not (hotel.lat == 0.0 and hotel.lon == 0.0):
+            started = time.perf_counter()
             geo = self._pick_attractions_geo(pool, hotel, budget_left, limit)
             if geo:
+                self.last_solver_info = {
+                    "path": "geo", "status": "HEURISTIC", "n_vars": len(pool),
+                    "wall_time_s": round(time.perf_counter() - started, 5),
+                }
                 return self._fill_days(geo, pool, min_needed)
 
         try:
@@ -270,14 +321,27 @@ class PlannerSolver:
                 objective_terms.append((score - cost_penalty) * xs[i])
             model.Maximize(sum(objective_terms))
             solver = cp_model.CpSolver()
-            solver.parameters.max_time_in_seconds = 5
+            time_limit = float(settings.cpsat_time_limit_s)
+            solver.parameters.max_time_in_seconds = time_limit
+            started = time.perf_counter()
             status = solver.Solve(model)
+            wall = time.perf_counter() - started
+            self.last_solver_info = {
+                "path": "cpsat", "status": solver.StatusName(status), "n_vars": len(rows),
+                "wall_time_s": round(wall, 5), "time_limit_s": time_limit,
+                # Hết giờ: không chứng minh được tối ưu trong giới hạn thời gian.
+                "timeout": bool(status != cp_model.OPTIMAL and wall >= 0.98 * time_limit),
+            }
             if status in (cp_model.OPTIMAL, cp_model.FEASIBLE):
                 selected = [rows.loc[i].to_dict() for i, x in enumerate(xs) if solver.Value(x) == 1]
                 selected = sorted(selected, key=lambda row: row.get("rank_score", row.get("rating", 0)), reverse=True)
                 return self._fill_days(selected, pool, min_needed)
-        except Exception:
-            pass
+            self.last_solver_info["path"] = "greedy_fallback"  # CP-SAT không ra nghiệm (INFEASIBLE/UNKNOWN)
+        except Exception as exc:  # thiếu OR-Tools hoặc lỗi mô hình -> ghi lại thay vì nuốt lỗi âm thầm
+            self.last_solver_info = {
+                "path": "greedy_fallback", "status": "ERROR", "n_vars": len(pool),
+                "wall_time_s": 0.0, "error": f"{type(exc).__name__}: {exc}",
+            }
         rows = pool.copy()
         rows["solver_score"] = rows.apply(lambda row: self._attraction_value(row, profile, strategy) - float(row.price) / 100.0, axis=1)
         selected: list[dict[str, Any]] = []
@@ -357,6 +421,48 @@ class PlannerSolver:
             return rating
         return float(row.get("rank_score", rating)) + self._tag_score(str(row.tags), profile)
 
+    # ----- Khoá tường minh thành phần đã duyệt -----
+
+    @staticmethod
+    def _locked_flight(flights: pd.DataFrame, ids: list[int] | None) -> Flight | None:
+        if not ids or flights.empty:
+            return None
+        rows = flights[flights["flight_id"] == ids[0]]
+        if rows.empty:
+            return None
+        flight = Flight.model_validate(rows.iloc[0].to_dict())
+        if not flight.booking_url:
+            flight = flight.model_copy(
+                update={"booking_url": flight_price_url(flight.origin, flight.destination, flight.departure_time)}
+            )
+        return flight
+
+    @staticmethod
+    def _locked_hotel(hotels: pd.DataFrame, ids: list[int] | None) -> Hotel | None:
+        if not ids or hotels.empty:
+            return None
+        rows = hotels[hotels["hotel_id"] == ids[0]]
+        return Hotel.model_validate(rows.iloc[0].to_dict()) if not rows.empty else None
+
+    @staticmethod
+    def _locked_restaurants(restaurants: pd.DataFrame, ids: list[int] | None) -> list[Restaurant]:
+        """Giữ đúng danh sách bữa ăn đã duyệt (theo thứ tự, cho phép lặp). Thiếu id nào -> coi như không khoá."""
+        if not ids or restaurants.empty:
+            return []
+        by_id = {int(row["restaurant_id"]): row for row in restaurants.to_dict("records")}
+        if any(int(i) not in by_id for i in ids):
+            return []
+        return [Restaurant.model_validate(by_id[int(i)]) for i in ids]
+
+    @staticmethod
+    def _locked_attraction_rows(attractions: pd.DataFrame, ids: list[int] | None) -> list[dict[str, Any]]:
+        if not ids or attractions.empty or "attraction_id" not in attractions.columns:
+            return []
+        by_id = {int(row["attraction_id"]): row for row in attractions.to_dict("records")}
+        if any(int(i) not in by_id for i in ids):
+            return []
+        return [by_id[int(i)] for i in ids]
+
     # ----- Chọn flight / hotel / restaurant -----
 
     @staticmethod
@@ -420,10 +526,20 @@ class PlannerSolver:
         strategy: str = "preference",
         exclude_ids: set[int] | None = None,
         weights: dict[str, float] | None = None,
+        profile: PreferenceProfile | None = None,
     ) -> list[Restaurant]:
+        """Chọn 3 bữa/ngày.
+
+        Hai núm SỬA (mặc định tắt, chỉ bật bởi hành động sửa kế hoạch nên pipeline mặc định không đổi):
+        - ``weights["meal_preference"] ≥ 1``: ưu tiên nhà hàng có tag khớp sở thích của người dùng.
+        - ``weights["meal_variety"] ≥ 1``   : xen kẽ ẩm thực — mỗi ngày một bữa đúng món yêu cầu, các bữa còn lại
+          luân phiên giữa các nền ẩm thực khác (thay vì mọi bữa đều cùng một nền ẩm thực).
+        """
         if restaurants.empty:
             return []
         weights = weights or {}
+        meal_preference = float(weights.get("meal_preference", 0.0)) >= 1.0 and profile is not None and bool(profile.likes)
+        meal_variety = float(weights.get("meal_variety", 0.0)) >= 1.0
         rating_mode = float(weights.get("rating", 0.0)) >= 1.0
         cost_mode = strategy == "cost_efficient" or float(weights.get("cost", 0.0)) >= 1.0
         rows = restaurants.copy()
@@ -441,6 +557,16 @@ class PlannerSolver:
             rows = rows.sort_values(["price_level", "rating"], ascending=[True, False])
         else:
             rows = rows.sort_values(["rating", "price_level"], ascending=[False, True])
+        if meal_preference:
+            likes = [like.lower() for like in profile.likes]
+            rows["_pref_match"] = [
+                sum(1 for like in likes if like in tags.lower()) if isinstance(tags, str) else 0 for tags in rows["tags"]
+            ]
+            # Sắp xếp ổn định: giữ thứ tự hiện có (rating / giá) trong từng mức khớp sở thích.
+            keys = ["cuisine_match", "_pref_match"] if cuisine else ["_pref_match"]
+            rows = rows.sort_values(keys, ascending=[False] * len(keys), kind="stable")
+        if meal_variety:
+            rows = PlannerSolver._interleave_cuisines(rows, days, cuisine)
         rows = rows.head(days * 3)
         picked = [Restaurant.model_validate(row.to_dict()) for _, row in rows.iterrows()]
         if picked and len(picked) < days * 3:
@@ -449,6 +575,36 @@ class PlannerSolver:
                 picked.append(picked[index % len(rows)])
                 index += 1
         return picked
+
+    @staticmethod
+    def _interleave_cuisines(rows: pd.DataFrame, days: int, cuisine: str | None) -> pd.DataFrame:
+        """Xếp lại danh sách (đã theo thứ tự ưu tiên) để các bữa đa dạng ẩm thực.
+
+        Có yêu cầu món: mỗi ngày đúng một bữa (bữa trưa) thuộc nền ẩm thực yêu cầu; các bữa còn lại lấy luân phiên
+        từ các nền ẩm thực khác. Không yêu cầu món: luân phiên qua mọi nền ẩm thực.
+        """
+        need = days * 3
+        records = rows.to_dict("records")
+        if len(records) <= need:
+            return rows
+        target = cuisine.lower() if cuisine else None
+        queues: dict[str, list[dict[str, Any]]] = {}
+        for record in records:
+            queues.setdefault(str(record["cuisine"]).lower(), []).append(record)
+        anchors = queues.pop(target, [])[:days] if target else []
+        others: list[dict[str, Any]] = []
+        order = list(queues)
+        while len(others) < need - len(anchors) and any(queues[c] for c in order):
+            for name in order:
+                if queues[name] and len(others) < need - len(anchors):
+                    others.append(queues[name].pop(0))
+        if len(anchors) + len(others) < need:
+            return rows
+        arranged: list[dict[str, Any]] = []
+        for _day in range(days):
+            lunch = anchors.pop(0) if anchors else others.pop(0)
+            arranged.extend([others.pop(0), lunch, others.pop(0)])
+        return pd.DataFrame(arranged)
 
     @staticmethod
     def _attraction_from_row(row: dict[str, Any]) -> Attraction:
