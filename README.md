@@ -2,6 +2,8 @@
 
 Dự án này hiện thực một hệ thống lập kế hoạch du lịch AI lai, lấy cảm hứng từ paper **Personal Travel Solver: A Preference-Driven LLM-Solver System for Travel Planning**.
 
+Xem [README ASTOR](README_ASTOR.md) để nắm quy tắc hard, strong soft và weak soft, cách PTS xếp lịch theo Lexicographic và cách chạy thử từ preprocessing đến sinh lịch.
+
 Hệ thống xử lý bài toán bằng tiếng Việt và đi theo kiến trúc PTS:
 
 1. **Translator Module** chuyển truy vấn du lịch từ ngôn ngữ tự nhiên thành JSON/Pydantic.

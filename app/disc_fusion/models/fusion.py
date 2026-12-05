@@ -23,6 +23,16 @@ class FusionModel(BaseModel):
     model_config = ConfigDict(extra="allow")
 
 
+class HotelCenterBudgetException(BaseModel):
+    """A group trip may use a higher VND cap when its hotel is close enough."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    kind: Literal["hotel_center_budget_exception"] = "hotel_center_budget_exception"
+    max_cost_vnd: int = Field(ge=0, strict=True)
+    max_center_distance_km: Decimal = Field(ge=0, allow_inf_nan=False)
+
+
 class Budget(FusionModel):
     amount: int | str
     currency: str

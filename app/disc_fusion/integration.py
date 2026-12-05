@@ -209,10 +209,16 @@ def legacy_compatibility(ir: object, request: StructuredTravelRequest) -> dict:
     unsupported = []
     supported = []
     for candidate in ir.constraint_candidates:
+        if candidate.get("modality_uncertainty") is not None:
+            unsupported.append(candidate["constraint_id"])
+            continue
         if candidate["modality_evidence"] not in {"must", "must_not"}:
             continue
         key = (candidate.get("target"), candidate.get("operator"))
-        if candidate["constraint_id"] == "CTX_BUDGET" and key == ("total_cost", "lte") and candidate.get("unit") in {"USD", "VND"} and candidate.get("original_measurement_scope") == "per_group" and candidate.get("period") == "per_trip":
+        if (candidate["constraint_id"] == "CTX_BUDGET" and key == ("total_cost", "lte")
+                and candidate.get("unit") in {"USD", "VND"}
+                and candidate.get("original_measurement_scope") == "per_group"
+                and candidate.get("period") == "per_trip" and candidate.get("guard") is None):
             supported.append(candidate["constraint_id"])
         else:
             unsupported.append(candidate["constraint_id"])

@@ -93,6 +93,18 @@ class TravelPlanHandler(BaseHTTPRequestHandler):
         if parsed_path == "/api/plan":
             self._handle_plan()
             return
+        if parsed_path == "/api/astor-preview":
+            if not settings.sandbox_mode:
+                self._send_json({"error": "ASTOR preview requires PTS sandbox mode"}, status=HTTPStatus.FORBIDDEN)
+                return
+            try:
+                from app.disc_fusion.astor_preview import AstorPreviewRequest, preview_astor_trip
+
+                request = AstorPreviewRequest.model_validate(self._read_json())
+                self._send_json(preview_astor_trip(request))
+            except ValueError as exc:
+                self._send_json({"error": str(exc)}, status=HTTPStatus.BAD_REQUEST)
+            return
         if parsed_path == "/api/survey":
             self._handle_survey()
             return

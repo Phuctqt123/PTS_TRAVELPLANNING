@@ -296,8 +296,9 @@ class PreferenceConstraintFusion:
                               "requirement": r.id, "reason": normalized[r.id]["normalization_status"],
                               "original": r.value, "normalized": normalized[r.id]["normalized_value"],
                               "evidence": normalized[r.id]["normalization_evidence"]})
-        for i, left in enumerate(requirements):
-            for right in requirements[i + 1:]:
+        unconditional = [r for r in requirements if (r.model_extra or {}).get("guard") is None]
+        for i, left in enumerate(unconditional):
+            for right in unconditional[i + 1:]:
                 if left.modality not in {"must", "must_not"} or right.modality not in {"must", "must_not"}:
                     continue
                 if left.category == right.category and _canonical(left.target, left.value) == _canonical(right.target, right.value) and left.modality != right.modality:
@@ -307,7 +308,7 @@ class PreferenceConstraintFusion:
         for req in requirements:
             if req.category in excluded and req.modality == "must" and req.target != "category_use":
                 conflicts["unresolved"].append({"status": "requires_clarification", "requirement": req.id, "reason": "Mandatory requirement targets an excluded category"})
-        numeric_unresolved, effective_intervals, numeric_pending = numeric_conflicts(requirements, normalized)
+        numeric_unresolved, effective_intervals, numeric_pending = numeric_conflicts(unconditional, normalized)
         conflicts["unresolved"].extend(numeric_unresolved)
         conflicts["effective_numeric_intervals"] = effective_intervals
         conflicts["pending_data_validation"] = numeric_pending
@@ -324,13 +325,18 @@ class PreferenceConstraintFusion:
         candidates = []
         for req in requirements:
             category_status = applicability.get(req.category, "active")
-            candidates.append({"constraint_id": req.id, "category": req.category, "target": req.target,
+            candidate = {"constraint_id": req.id, "category": req.category, "target": req.target,
                 "operator": req.operator, "value": req.value, "unit": req.unit, "direction": req.direction,
                 **normalized[req.id],
                 "modality_evidence": req.modality, "source": [req.source], "scope": req.scope,
                 "evidence_references": list(dict.fromkeys(req.evidence_references + [f"requirement:{req.id}"])),
                 "status": "pending_data_validation" if normalized[req.id]["normalization_status"].startswith("unresolved") or category_status != "active" and req.modality not in {"must", "must_not"} else "preserved",
-                "binding_status": "pending"})
+                "binding_status": "pending"}
+            extra = req.model_extra or {}
+            for key in ("guard", "modality_uncertainty"):
+                if extra.get(key) is not None:
+                    candidate[key] = extra[key]
+            candidates.append(candidate)
         for category in sorted(excluded):
             if not any(r.category == category and r.modality == "must_not" for r in requirements):
                 candidates.append({"constraint_id": f"CTX_EXCLUDE_{category}", "category": category, "target": "category_use", "operator": "eq", "value": False, "unit": None, "direction": None,
