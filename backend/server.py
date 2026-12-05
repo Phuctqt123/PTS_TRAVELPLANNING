@@ -20,6 +20,7 @@ from app.planning_service import (
     generate_tournament_options,
     plan_options,
     plan_trip,
+    plan_trip_disc_fusion,
     smart_tournament,
     submit_partial_approval,
 )
@@ -50,10 +51,18 @@ class TravelPlanHandler(BaseHTTPRequestHandler):
         if parsed_path == "/api/cli-check":
             self._send_json(_cli_check())
             return
+        if parsed_path == "/api/llm-check":
+            self._send_json(_llm_check())
+            return
         if parsed_path == "/api/survey":
             from app.modules.onboarding_survey import questions_payload
 
             self._send_json({"questions": questions_payload()})
+            return
+        if parsed_path == "/api/disc-questionnaire":
+            from app.disc_fusion.core.questionnaire import public_questions
+
+            self._send_json({"questions": public_questions()})
             return
         if parsed_path == "/api/progress":
             from urllib.parse import parse_qs
@@ -62,6 +71,17 @@ class TravelPlanHandler(BaseHTTPRequestHandler):
 
             job = parse_qs(urlparse(self.path).query).get("job", [""])[0]
             self._send_json(get_progress(job))
+            return
+        if parsed_path == "/api/trip-session":
+            from urllib.parse import parse_qs
+            from app.disc_fusion.session import load_session
+
+            args = parse_qs(urlparse(self.path).query)
+            try:
+                state = load_session(args["session_id"][0], int(args["user_id"][0]))
+                self._send_json(state.model_dump(mode="json"))
+            except (KeyError, IndexError, ValueError, FileNotFoundError) as exc:
+                self._send_json({"error": str(exc)}, status=HTTPStatus.BAD_REQUEST)
             return
         self._serve_frontend(parsed_path)
 
@@ -75,6 +95,18 @@ class TravelPlanHandler(BaseHTTPRequestHandler):
             return
         if parsed_path == "/api/survey":
             self._handle_survey()
+            return
+        if parsed_path == "/api/disc-onboarding":
+            try:
+                from app.disc_fusion.integration import provision_disc_user
+
+                payload = self._read_json()
+                result = provision_disc_user(payload["answers"], payload["preferences"],
+                    submission_id=payload["submission_id"],
+                    user_id=int(payload["user_id"]) if payload.get("user_id") is not None else None)
+                self._send_json(result)
+            except (KeyError, ValueError) as exc:
+                self._send_json({"error": str(exc)}, status=HTTPStatus.BAD_REQUEST)
             return
         if parsed_path == "/api/plan-options":
             self._handle_plan_options()
@@ -93,6 +125,15 @@ class TravelPlanHandler(BaseHTTPRequestHandler):
             return
         if parsed_path == "/api/accept-plan":
             self._handle_accept_plan()
+            return
+        if parsed_path == "/api/trip-session/requirements":
+            try:
+                from app.disc_fusion.lifecycle import change_requirements
+                payload = self._read_json()
+                self._send_json(change_requirements(str(payload["session_id"]), int(payload["user_id"]),
+                    int(payload["revision"]), list(payload["requirements"])))
+            except (KeyError, ValueError, FileNotFoundError) as exc:
+                self._send_json({"error": str(exc)}, status=HTTPStatus.BAD_REQUEST)
             return
         self._send_json({"error": "Not found"}, status=HTTPStatus.NOT_FOUND)
 
@@ -144,8 +185,20 @@ class TravelPlanHandler(BaseHTTPRequestHandler):
                 return
             user_id = int(payload.get("user_id") or 1)
             top_k = int(payload.get("top_k") or settings.default_top_k)
-            result = plan_trip(query_text=query, user_id=user_id, top_k=top_k)
-            self._send_json(_result_to_dict(result))
+            mode = str(payload.get("mode") or "legacy")
+            if mode == "disc_fusion":
+                result = plan_trip_disc_fusion(
+                    query_text=query, user_id=user_id, top_k=top_k,
+                    requirements=payload.get("requirements"),
+                    excluded_categories=payload.get("excluded_categories"),
+                    budget_scope=payload.get("budget_scope"),
+                )
+                self._send_json(result)
+            elif mode == "legacy":
+                result = plan_trip(query_text=query, user_id=user_id, top_k=top_k)
+                self._send_json(_result_to_dict(result))
+            else:
+                self._send_json({"error": "Unsupported execution mode"}, status=HTTPStatus.BAD_REQUEST)
         except Exception as exc:
             traceback.print_exc()
             self._send_json({"error": str(exc)}, status=HTTPStatus.INTERNAL_SERVER_ERROR)
@@ -187,6 +240,11 @@ class TravelPlanHandler(BaseHTTPRequestHandler):
     def _handle_tournament(self) -> None:
         try:
             payload = self._read_json()
+            if payload.get("session_id"):
+                from app.disc_fusion.lifecycle import tournament
+                self._send_json(tournament(str(payload["session_id"]), int(payload["user_id"]),
+                    int(payload["revision"])))
+                return
             query = str(payload.get("query", "")).strip()
             if not query:
                 self._send_json({"error": "Vui lòng nhập yêu cầu lập kế hoạch."}, status=HTTPStatus.BAD_REQUEST)
@@ -194,6 +252,8 @@ class TravelPlanHandler(BaseHTTPRequestHandler):
             user_id = int(payload.get("user_id") or 1)
             top_k = int(payload.get("top_k") or settings.default_top_k)
             self._send_json(generate_tournament_options(query_text=query, user_id=user_id, top_k=top_k))
+        except (ValueError, FileNotFoundError) as exc:
+            self._send_json({"error": str(exc)}, status=HTTPStatus.CONFLICT)
         except Exception as exc:
             traceback.print_exc()
             self._send_json({"error": str(exc)}, status=HTTPStatus.INTERNAL_SERVER_ERROR)
@@ -216,6 +276,14 @@ class TravelPlanHandler(BaseHTTPRequestHandler):
     def _handle_partial_approval(self) -> None:
         try:
             payload = self._read_json()
+            if payload.get("session_id"):
+                from app.disc_fusion.lifecycle import partial_approval
+                self._send_json(partial_approval(str(payload["session_id"]), int(payload["user_id"]),
+                    int(payload["revision"]), selected_label=payload.get("selected_label"),
+                    approved=list(payload.get("approved") or []), rejected=list(payload.get("rejected") or []),
+                    rejected_candidates=payload.get("rejected_candidates"),
+                    strategy=str(payload.get("final_strategy") or "preference")))
+                return
             query = str(payload.get("query", "")).strip()
             strategy = str(payload.get("final_strategy", "")).strip()
             if not query or not strategy:
@@ -233,6 +301,8 @@ class TravelPlanHandler(BaseHTTPRequestHandler):
                 top_k=top_k,
             )
             self._send_json(result)
+        except (ValueError, FileNotFoundError) as exc:
+            self._send_json({"error": str(exc)}, status=HTTPStatus.CONFLICT)
         except Exception as exc:
             traceback.print_exc()
             self._send_json({"error": str(exc)}, status=HTTPStatus.INTERNAL_SERVER_ERROR)
@@ -240,6 +310,13 @@ class TravelPlanHandler(BaseHTTPRequestHandler):
     def _handle_accept_plan(self) -> None:
         try:
             payload = self._read_json()
+            if payload.get("session_id"):
+                from app.disc_fusion.lifecycle import finalize
+                self._send_json(finalize(str(payload["session_id"]), int(payload["user_id"]),
+                    int(payload["revision"]), strategy=str(payload.get("final_strategy") or "preference"),
+                    learned_likes=list(payload.get("learned_likes") or []),
+                    learned_dislikes=list(payload.get("learned_dislikes") or [])))
+                return
             query = str(payload.get("query", "")).strip()
             strategy = str(payload.get("final_strategy", "")).strip()
             if not query or not strategy:
@@ -257,6 +334,8 @@ class TravelPlanHandler(BaseHTTPRequestHandler):
                 top_k=top_k,
             )
             self._send_json(result)
+        except (ValueError, FileNotFoundError) as exc:
+            self._send_json({"error": str(exc)}, status=HTTPStatus.CONFLICT)
         except Exception as exc:
             traceback.print_exc()
             self._send_json({"error": str(exc)}, status=HTTPStatus.INTERNAL_SERVER_ERROR)
@@ -385,7 +464,9 @@ def _key_status() -> dict[str, Any]:
     return {
         "has_google_api_key": has_key,
         "llm_provider": settings.llm_provider,
-        "llm_model": settings.llm_model,
+        "llm_model": settings.gemini_llm_model if settings.llm_provider == "gemini_api" else settings.llm_model,
+        "llm_available": has_key if settings.llm_provider == "gemini_api" else settings.has_cli,
+        "sandbox_mode": settings.sandbox_mode,
         "cli_cmd": settings.ai_cli_cmd,
         "cli_available": settings.has_cli,
         "cli_path": settings.cli_path,
@@ -399,13 +480,27 @@ def _key_status() -> dict[str, Any]:
 
 
 def _cli_check() -> dict[str, Any]:
+    from app.services.cli_llm import ClaudeCLIClient
+
+    client = ClaudeCLIClient()
+    text = client.invoke_text("Trả lời đúng một từ: OK")
+    return {
+        "ok": bool(text),
+        "source": client.last_source,
+        "cli_cmd": settings.ai_cli_cmd,
+        "cli_path": settings.cli_path,
+        "response_preview": (text or "")[:200],
+        "error": client.last_error,
+    }
+
+
+def _llm_check() -> dict[str, Any]:
     client = GeminiClient()
     text = client.invoke_text("Trả lời đúng một từ: OK")
     return {
         "ok": bool(text),
+        "provider": settings.llm_provider,
         "source": client.last_text_source,
-        "cli_cmd": settings.ai_cli_cmd,
-        "cli_path": settings.cli_path,
         "response_preview": (text or "")[:200],
         "error": client.last_error,
     }

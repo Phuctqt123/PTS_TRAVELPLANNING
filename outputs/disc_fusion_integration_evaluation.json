@@ -1,0 +1,322 @@
+{
+  "evaluation_type": "offline_integration_smoke",
+  "dataset": "seed=7, users=12, attractions=80, restaurants=50, hotels=25, flights=120, reviews=120",
+  "request_text": "3 days from Ha Noi to Da Nang under $1100",
+  "user_id": 1,
+  "budget_scope_evidence": "evaluation input: per_group",
+  "legacy": {
+    "query": {
+      "origin": "Hà Nội",
+      "destination": "Đà Nẵng",
+      "days": 3,
+      "budget": 1100.0,
+      "preferences": [],
+      "dislikes": [],
+      "cuisine": "Ý",
+      "room_type": null,
+      "occupancy": 1,
+      "depart_date": null
+    },
+    "profile": {
+      "user_id": 1,
+      "likes": [
+        "bảo tàng",
+        "kiến trúc",
+        "yên tĩnh"
+      ],
+      "dislikes": [
+        "đông đúc",
+        "đắt đỏ",
+        "xếp hàng lâu"
+      ],
+      "summary": "Người dùng thích bảo tàng, kiến trúc, yên tĩnh và muốn tránh đông đúc, đắt đỏ, xếp hàng lâu."
+    },
+    "candidate_counts": {
+      "flights": 4,
+      "return_flights": 3,
+      "hotels": 3,
+      "restaurants": 7,
+      "attractions": 10
+    },
+    "constraints_passed": {
+      "budget": true,
+      "flight": true,
+      "room_type": true,
+      "cuisine": true,
+      "time": true,
+      "daily_attraction_count": true,
+      "meal_scheduling": true,
+      "no_duplicate_poi": true,
+      "opening_hours": true
+    },
+    "metrics": {
+      "ty_le_dat_rang_buoc": 1.0,
+      "do_chinh_xac_ngan_sach": 1.0,
+      "do_phu_hop_so_thich": 1.0,
+      "diem_da_dang": 0.31
+    }
+  },
+  "disc_fusion": {
+    "status": "ready_with_pending_data_binding",
+    "handoff_status": "ready_with_pending_data_binding",
+    "legacy_execution_readiness": {
+      "readiness": "ready",
+      "supported_requirements": [
+        "CTX_BUDGET"
+      ],
+      "unsupported_requirements": [],
+      "mapped_preferences": [
+        "P001",
+        "P002",
+        "P003",
+        "P004",
+        "P005",
+        "P006"
+      ],
+      "unsupported_preferences": [],
+      "note": "PTS objective and cost semantics are retained; no formal constraint compilation."
+    },
+    "initial_weights": {
+      "accommodation": 0.2,
+      "restaurants": 0.2,
+      "flights": 0.2,
+      "attractions": 0.2,
+      "local_mobility": 0.2
+    },
+    "effective_weights": {
+      "accommodation": 0.2,
+      "restaurants": 0.2,
+      "flights": 0.2,
+      "attractions": 0.2,
+      "local_mobility": 0.2
+    },
+    "preferences": [
+      {
+        "id": "P001",
+        "category": "attractions",
+        "target": "visit_type",
+        "original_value": "bảo tàng",
+        "effective_value": "bảo tàng",
+        "polarity": "positive",
+        "direction": null,
+        "source": [
+          "onboarding_survey"
+        ],
+        "scope": "long_term",
+        "status": "active",
+        "decision": "preserved",
+        "evidence_references": [
+          "initial_state.liked_attributes:bảo tàng"
+        ],
+        "explanation": "Preference evidence preserved."
+      },
+      {
+        "id": "P002",
+        "category": "attractions",
+        "target": "visit_type",
+        "original_value": "kiến trúc",
+        "effective_value": "kiến trúc",
+        "polarity": "positive",
+        "direction": null,
+        "source": [
+          "onboarding_survey"
+        ],
+        "scope": "long_term",
+        "status": "active",
+        "decision": "preserved",
+        "evidence_references": [
+          "initial_state.liked_attributes:kiến trúc"
+        ],
+        "explanation": "Preference evidence preserved."
+      },
+      {
+        "id": "P003",
+        "category": "attractions",
+        "target": "visit_type",
+        "original_value": "yên tĩnh",
+        "effective_value": "yên tĩnh",
+        "polarity": "positive",
+        "direction": null,
+        "source": [
+          "onboarding_survey"
+        ],
+        "scope": "long_term",
+        "status": "active",
+        "decision": "preserved",
+        "evidence_references": [
+          "initial_state.liked_attributes:yên tĩnh"
+        ],
+        "explanation": "Preference evidence preserved."
+      },
+      {
+        "id": "P004",
+        "category": "attractions",
+        "target": "visit_type",
+        "original_value": "đông đúc",
+        "effective_value": "đông đúc",
+        "polarity": "negative",
+        "direction": null,
+        "source": [
+          "onboarding_survey"
+        ],
+        "scope": "long_term",
+        "status": "active",
+        "decision": "preserved",
+        "evidence_references": [
+          "initial_state.disliked_attributes:đông đúc"
+        ],
+        "explanation": "Preference evidence preserved."
+      },
+      {
+        "id": "P005",
+        "category": "attractions",
+        "target": "visit_type",
+        "original_value": "đắt đỏ",
+        "effective_value": "đắt đỏ",
+        "polarity": "negative",
+        "direction": null,
+        "source": [
+          "onboarding_survey"
+        ],
+        "scope": "long_term",
+        "status": "active",
+        "decision": "preserved",
+        "evidence_references": [
+          "initial_state.disliked_attributes:đắt đỏ"
+        ],
+        "explanation": "Preference evidence preserved."
+      },
+      {
+        "id": "P006",
+        "category": "attractions",
+        "target": "visit_type",
+        "original_value": "xếp hàng lâu",
+        "effective_value": "xếp hàng lâu",
+        "polarity": "negative",
+        "direction": null,
+        "source": [
+          "onboarding_survey"
+        ],
+        "scope": "long_term",
+        "status": "active",
+        "decision": "preserved",
+        "evidence_references": [
+          "initial_state.disliked_attributes:xếp hàng lâu"
+        ],
+        "explanation": "Preference evidence preserved."
+      }
+    ],
+    "constraint_candidates": [
+      {
+        "constraint_id": "CTX_BUDGET",
+        "category": null,
+        "target": "total_cost",
+        "operator": "lte",
+        "value": "1100.0",
+        "unit": "USD",
+        "direction": null,
+        "original_value": "1100.0",
+        "original_unit": "USD",
+        "normalized_value": "27940000.00",
+        "normalized_unit": "VND",
+        "original_measurement_scope": "per_group",
+        "normalized_measurement_scope": "per_group",
+        "period": "per_trip",
+        "aggregation_scope": null,
+        "temporal_scope": null,
+        "entity_reference": null,
+        "rating_scale": null,
+        "normalization_status": "converted",
+        "normalization_evidence": [
+          {
+            "source": "pts_settings.usd_to_vnd",
+            "factor": "25400.0"
+          }
+        ],
+        "modality_evidence": "must",
+        "source": [
+          "explicit_request"
+        ],
+        "scope": "current_trip",
+        "evidence_references": [
+          "trip_context.budget",
+          "requirement:CTX_BUDGET"
+        ],
+        "status": "preserved",
+        "binding_status": "pending"
+      }
+    ],
+    "structured_request": {
+      "request_id": "41125ff540cb4194ac9c0c5a1ce629d3",
+      "user_id": "1",
+      "trip_context": {
+        "destination": "Đà Nẵng",
+        "duration_days": 3,
+        "duration_nights": null,
+        "party_size": 1,
+        "budget": {
+          "amount": "1100.0",
+          "currency": "USD",
+          "scope": "per_group",
+          "period": "per_trip"
+        },
+        "travel_region": null,
+        "flight_based": null,
+        "excluded_categories": [],
+        "start_date": null,
+        "end_date": null
+      },
+      "requirements": [],
+      "pts_extension": {
+        "budget_internal_usd": 1100.0,
+        "budget_scope_evidence": "per_group",
+        "original_query": {
+          "origin": "Hà Nội",
+          "destination": "Đà Nẵng",
+          "days": 3,
+          "budget": 1100.0,
+          "preferences": [],
+          "dislikes": [],
+          "cuisine": "Ý",
+          "room_type": null,
+          "occupancy": 1,
+          "depart_date": null
+        }
+      }
+    },
+    "profile_provenance": {
+      "profile": "legacy_pts_profile",
+      "category_weights": "documented_default"
+    },
+    "candidate_counts": {
+      "flights": 4,
+      "return_flights": 3,
+      "hotels": 3,
+      "restaurants": 7,
+      "attractions": 10
+    },
+    "constraints_passed": {
+      "budget": true,
+      "flight": true,
+      "room_type": true,
+      "cuisine": true,
+      "time": true,
+      "daily_attraction_count": true,
+      "meal_scheduling": true,
+      "no_duplicate_poi": true,
+      "opening_hours": true
+    },
+    "metrics": {
+      "ty_le_dat_rang_buoc": 1.0,
+      "do_chinh_xac_ngan_sach": 1.0,
+      "do_phu_hop_so_thich": 1.0,
+      "diem_da_dang": 0.31
+    },
+    "downstream_execution": "completed"
+  },
+  "limitations": [
+    "Smoke test uses synthetic data and local fallbacks.",
+    "Legacy cost accounting and tag matching are retained.",
+    "No human satisfaction or learning improvement is measured."
+  ]
+}

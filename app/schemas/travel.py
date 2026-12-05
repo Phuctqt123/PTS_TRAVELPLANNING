@@ -17,6 +17,9 @@ class TravelQuery(BaseModel):
     room_type: Optional[str] = None
     occupancy: int = Field(default=1, ge=1, le=8)
     depart_date: Optional[str] = None  # ngày khởi hành (ISO YYYY-MM-DD) parse từ câu hỏi
+    original_text: str | None = None
+    fusion_requirements: list[dict[str, Any]] = Field(default_factory=list)
+    budget_evidence: dict[str, Any] | None = None
 
     @field_validator("origin", "destination")
     @classmethod

@@ -4,6 +4,7 @@ import logging
 
 import pandas as pd
 
+from app.config import settings
 from app.database.repository import TravelRepository
 from app.modules.attraction_provider import AttractionProvider
 from app.modules.flight_provider import FlightProvider
@@ -49,7 +50,7 @@ class SearchEngine:
         ret_date = None
         try:
             out_date = datetime.date.fromisoformat(_resolve_date(query))
-            ret_date = (out_date + datetime.timedelta(days=max(query.days, 1))).isoformat()
+            ret_date = (out_date + datetime.timedelta(days=max(query.days - 1, 0))).isoformat()
         except ValueError:
             ret_date = None
         reverse = query.model_copy(
@@ -70,11 +71,16 @@ class SearchEngine:
             self._last_flight_src = self.flight_provider.last_source
             return live.sort_values(["price"]).head(25)
 
-        self._last_flight_src = f"csv ({self.flight_provider.last_source})"
+        self._last_flight_src = "sandbox_csv_synthetic" if settings.sandbox_mode else f"csv ({self.flight_provider.last_source})"
         df = self._safe_load("flights")
         if "origin" not in df.columns:
             return df  # không có flights.csv -> không có chuyến bay (solver để flight=None)
         out = df[(df.origin.str.lower() == query.origin.lower()) & (df.destination.str.lower() == query.destination.lower())]
+        if settings.sandbox_mode and not out.empty:
+            from app.modules.flight_provider import _resolve_date
+
+            flight_date = _resolve_date(query)
+            out = out[out.departure_time.astype(str).str.startswith(flight_date)]
         return out.sort_values(["price"]).head(25)
 
     def hotels(self, query: TravelQuery) -> pd.DataFrame:
@@ -88,7 +94,7 @@ class SearchEngine:
             self.last_hotel_source = self.hotel_provider.last_source
             df = live
         else:
-            self.last_hotel_source = f"csv ({self.hotel_provider.last_source})"
+            self.last_hotel_source = "sandbox_csv_snapshot" if settings.sandbox_mode else f"csv ({self.hotel_provider.last_source})"
             df = self._safe_load("hotels")
         if "city" not in df.columns:
             return df
@@ -98,8 +104,7 @@ class SearchEngine:
             if not filtered.empty:
                 out = filtered
         occ = out[out.occupancy >= query.occupancy]
-        if not occ.empty:
-            out = occ
+        out = occ
         return out.sort_values(["price_per_night", "rating"], ascending=[True, False]).head(60)
 
     def restaurants(self, query: TravelQuery) -> pd.DataFrame:
@@ -113,7 +118,7 @@ class SearchEngine:
             self.last_restaurant_source = self.restaurant_provider.last_source
             df = live
         else:
-            self.last_restaurant_source = f"csv ({self.restaurant_provider.last_source})"
+            self.last_restaurant_source = "sandbox_csv_snapshot" if settings.sandbox_mode else f"csv ({self.restaurant_provider.last_source})"
             df = self._safe_load("restaurants")
         if "city" not in df.columns:
             return df
@@ -143,7 +148,7 @@ class SearchEngine:
             self.last_attraction_source = self.attraction_provider.last_source
             out = live
         else:
-            self.last_attraction_source = f"csv ({self.attraction_provider.last_source})"
+            self.last_attraction_source = "sandbox_csv_snapshot" if settings.sandbox_mode else f"csv ({self.attraction_provider.last_source})"
             df = self._safe_load("attractions")
             if "city" not in df.columns:
                 return df  # attractions.csv thiếu/không có -> để pipeline xử lý rỗng

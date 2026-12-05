@@ -1,0 +1,151 @@
+{
+  "evaluation_type": "offline_lifecycle_integration",
+  "fixture": "seed=7; synthetic users=12, attractions=80, restaurants=128, hotels=25, flights=120, reviews=120; max_hours_per_day=24 for feasibility smoke",
+  "query": "3 days from Ha Noi to Da Nang under $2000",
+  "new_user": {
+    "id": 13,
+    "replayed": false,
+    "initial_category_weights": {
+      "accommodation": 0.5098039215686274,
+      "restaurants": 0.0392156862745098,
+      "flights": 0.0392156862745098,
+      "attractions": 0.1568627450980392,
+      "local_mobility": 0.2549019607843137
+    },
+    "profile_reloaded": true
+  },
+  "legacy": {
+    "candidate_counts": {
+      "flights": 1,
+      "return_flights": 1,
+      "hotels": 3,
+      "restaurants": 16,
+      "attractions": 10
+    },
+    "constraints_passed": {
+      "budget": true,
+      "flight": true,
+      "room_type": true,
+      "cuisine": true,
+      "time": true,
+      "daily_attraction_count": true,
+      "meal_scheduling": true,
+      "no_duplicate_poi": true,
+      "opening_hours": true
+    },
+    "metrics": {
+      "ty_le_dat_rang_buoc": 1.0,
+      "do_chinh_xac_ngan_sach": 1.0,
+      "do_phu_hop_so_thich": 1.0,
+      "diem_da_dang": 0.31
+    }
+  },
+  "initial_plan": {
+    "session_id": "7b5cec16176f488a978d30247ce3f680",
+    "revision": 0,
+    "ir_schema": "1.1",
+    "handoff": "ready_with_pending_data_binding",
+    "legacy_readiness": {
+      "readiness": "ready",
+      "supported_requirements": [
+        "CTX_BUDGET"
+      ],
+      "unsupported_requirements": [],
+      "mapped_preferences": [
+        "P001",
+        "P002"
+      ],
+      "unsupported_preferences": [
+        "P003",
+        "P004"
+      ],
+      "note": "PTS objective and cost semantics are retained; no formal constraint compilation."
+    },
+    "downstream": "completed",
+    "candidate_counts": {
+      "flights": 1,
+      "return_flights": 1,
+      "hotels": 3,
+      "restaurants": 16,
+      "attractions": 10
+    },
+    "constraints_passed": {
+      "budget": true,
+      "flight": true,
+      "room_type": true,
+      "cuisine": true,
+      "time": true,
+      "daily_attraction_count": true,
+      "meal_scheduling": true,
+      "no_duplicate_poi": true,
+      "opening_hours": true
+    }
+  },
+  "tournament": {
+    "revision": 1,
+    "source": "fallback",
+    "winner": "D",
+    "options": 4,
+    "active_preference_count": 4
+  },
+  "feedback_repair": {
+    "revision": 2,
+    "status": "repaired",
+    "rejected_candidates": {
+      "restaurant": [
+        42
+      ]
+    },
+    "lock_conflicts": [],
+    "fused_ir_preserved": true
+  },
+  "finalization": {
+    "revision": 3,
+    "status": "finalized",
+    "stored_profile": {
+      "preferences": [
+        "m23-evaluation-memory"
+      ],
+      "dislikes": [
+        "repetitive_activities"
+      ]
+    }
+  },
+  "returning_user": {
+    "memory_tag_loaded": true,
+    "disc_profile_reference": "disc_profiles/13.json"
+  },
+  "second_trip": {
+    "distinct_session": true,
+    "original_budget_usd": 2000.0,
+    "new_budget_usd": 900.0
+  },
+  "contradictory_update": {
+    "status": "requires_clarification",
+    "handoff": "requires_clarification",
+    "revision": 1,
+    "mandatory_candidates_preserved": [
+      "minimum",
+      "maximum",
+      "CTX_BUDGET"
+    ]
+  },
+  "integration_metrics": {
+    "profile_mutation_count": 0,
+    "session_revisions": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "mapped_active_preference_count": 2,
+    "unsupported_active_preference_count": 2,
+    "session_isolation_observed": true,
+    "repair_ir_preserved": true
+  },
+  "limitations": [
+    "Synthetic offline data and fallback selector only.",
+    "Legacy candidate retrieval is repeated for session operations.",
+    "No live provider accuracy or human satisfaction measured."
+  ]
+}

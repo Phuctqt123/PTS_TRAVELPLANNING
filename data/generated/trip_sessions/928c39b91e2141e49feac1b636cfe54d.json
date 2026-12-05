@@ -1,0 +1,848 @@
+{
+  "schema_version": "1.0",
+  "session_id": "928c39b91e2141e49feac1b636cfe54d",
+  "user_id": 26,
+  "request_id": "087e891955b046b59650804681b74887",
+  "query_text": "Plan a 3 day trip from Ho Chi Minh City to Da Nang under 800 USD for 4 people from \n10/12/2026 to 13/12/2026 . We enjoy going sightseeing, participating in local cultural \nactivities as well as trying specialties. Also, we want to have a trip to Ba Na Hill as a \nmain part in our plan",
+  "query": {
+    "origin": "TP Hồ Chí Minh",
+    "destination": "Đà Nẵng",
+    "days": 3,
+    "budget": 800.0,
+    "preferences": [],
+    "dislikes": [],
+    "cuisine": null,
+    "room_type": null,
+    "occupancy": 4,
+    "depart_date": "2026-12-10",
+    "original_text": "Plan a 3 day trip from Ho Chi Minh City to Da Nang under 800 USD for 4 people from \n10/12/2026 to 13/12/2026 . We enjoy going sightseeing, participating in local cultural \nactivities as well as trying specialties. Also, we want to have a trip to Ba Na Hill as a \nmain part in our plan",
+    "fusion_requirements": [],
+    "budget_evidence": {
+      "amount": "800",
+      "currency": "USD",
+      "scope": null,
+      "period": "per_trip",
+      "evidence_span": "800 USD",
+      "source": "explicit_text_unit",
+      "ambiguous_multiple_amounts": false
+    }
+  },
+  "persistent_profile_snapshot": {
+    "user_id": 26,
+    "likes": [],
+    "dislikes": [
+      "repetitive_activities"
+    ],
+    "summary": "Người dùng thích lịch trình cân bằng và muốn tránh repetitive_activities."
+  },
+  "persistent_profile_reference": "disc_profiles/26.json",
+  "structured_request": {
+    "request_id": "087e891955b046b59650804681b74887",
+    "user_id": "26",
+    "trip_context": {
+      "destination": "Đà Nẵng",
+      "duration_days": 3,
+      "duration_nights": null,
+      "party_size": 4,
+      "budget": {
+        "amount": "800",
+        "currency": "USD",
+        "scope": "per_group",
+        "period": "per_trip"
+      },
+      "travel_region": null,
+      "flight_based": null,
+      "excluded_categories": [],
+      "start_date": "2026-12-10",
+      "end_date": null
+    },
+    "requirements": [],
+    "pts_extension": {
+      "budget_internal_usd": 800.0,
+      "budget_scope_evidence": "per_group",
+      "budget_original": {
+        "amount": "800",
+        "currency": "USD",
+        "scope": null,
+        "period": "per_trip",
+        "evidence_span": "800 USD",
+        "source": "explicit_text_unit",
+        "ambiguous_multiple_amounts": false
+      },
+      "original_query": {
+        "origin": "TP Hồ Chí Minh",
+        "destination": "Đà Nẵng",
+        "days": 3,
+        "budget": 800.0,
+        "preferences": [],
+        "dislikes": [],
+        "cuisine": null,
+        "room_type": null,
+        "occupancy": 4,
+        "depart_date": "2026-12-10",
+        "original_text": "Plan a 3 day trip from Ho Chi Minh City to Da Nang under 800 USD for 4 people from \n10/12/2026 to 13/12/2026 . We enjoy going sightseeing, participating in local cultural \nactivities as well as trying specialties. Also, we want to have a trip to Ba Na Hill as a \nmain part in our plan",
+        "fusion_requirements": [],
+        "budget_evidence": {
+          "amount": "800",
+          "currency": "USD",
+          "scope": null,
+          "period": "per_trip",
+          "evidence_span": "800 USD",
+          "source": "explicit_text_unit",
+          "ambiguous_multiple_amounts": false
+        }
+      }
+    }
+  },
+  "fused_ir": {
+    "schema_version": "1.1",
+    "representation_type": "fused_preference_constraint_ir",
+    "user_id": "26",
+    "request_id": "087e891955b046b59650804681b74887",
+    "trip_context": {
+      "destination": "Đà Nẵng",
+      "duration_days": 3,
+      "duration_nights": null,
+      "party_size": 4,
+      "budget": {
+        "amount": "800",
+        "currency": "USD",
+        "scope": "per_group",
+        "period": "per_trip"
+      },
+      "travel_region": null,
+      "flight_based": null,
+      "excluded_categories": [],
+      "start_date": "2026-12-10",
+      "end_date": null,
+      "budget_normalization": {
+        "original_value": "800",
+        "original_unit": "USD",
+        "normalized_value": "20320000.0",
+        "normalized_unit": "VND",
+        "original_measurement_scope": "per_group",
+        "normalized_measurement_scope": "per_group",
+        "period": "per_trip",
+        "aggregation_scope": null,
+        "temporal_scope": null,
+        "entity_reference": null,
+        "rating_scale": null,
+        "normalization_status": "converted",
+        "normalization_evidence": [
+          {
+            "source": "pts_settings.usd_to_vnd",
+            "factor": "25400.0"
+          }
+        ]
+      },
+      "pts_extension": {
+        "budget_internal_usd": 800.0,
+        "budget_scope_evidence": "per_group",
+        "budget_original": {
+          "amount": "800",
+          "currency": "USD",
+          "scope": null,
+          "period": "per_trip",
+          "evidence_span": "800 USD",
+          "source": "explicit_text_unit",
+          "ambiguous_multiple_amounts": false
+        },
+        "original_query": {
+          "origin": "TP Hồ Chí Minh",
+          "destination": "Đà Nẵng",
+          "days": 3,
+          "budget": 800.0,
+          "preferences": [],
+          "dislikes": [],
+          "cuisine": null,
+          "room_type": null,
+          "occupancy": 4,
+          "depart_date": "2026-12-10",
+          "original_text": "Plan a 3 day trip from Ho Chi Minh City to Da Nang under 800 USD for 4 people from \n10/12/2026 to 13/12/2026 . We enjoy going sightseeing, participating in local cultural \nactivities as well as trying specialties. Also, we want to have a trip to Ba Na Hill as a \nmain part in our plan",
+          "fusion_requirements": [],
+          "budget_evidence": {
+            "amount": "800",
+            "currency": "USD",
+            "scope": null,
+            "period": "per_trip",
+            "evidence_span": "800 USD",
+            "source": "explicit_text_unit",
+            "ambiguous_multiple_amounts": false
+          }
+        }
+      }
+    },
+    "initial_category_weights": {
+      "accommodation": 0.11764705882352941,
+      "restaurants": 0.47058823529411764,
+      "flights": 0.0392156862745098,
+      "attractions": 0.29411764705882354,
+      "local_mobility": 0.0784313725490196
+    },
+    "effective_category_weights": {
+      "accommodation": 0.11764705882352941,
+      "restaurants": 0.47058823529411764,
+      "flights": 0.0392156862745098,
+      "attractions": 0.29411764705882354,
+      "local_mobility": 0.0784313725490196
+    },
+    "initial_criterion_weights": {
+      "attractions": {
+        "attribute_match": 0.0625,
+        "rating": 0.25,
+        "budget": 0.25,
+        "diversity": 0.25,
+        "compactness": 0.1875
+      }
+    },
+    "effective_criterion_weights": {
+      "attractions": {
+        "attribute_match": 0.0625,
+        "rating": 0.25,
+        "budget": 0.25,
+        "diversity": 0.25,
+        "compactness": 0.1875
+      }
+    },
+    "global_criterion_weights": {
+      "attribute_match": 0.0625,
+      "rating": 0.25,
+      "budget": 0.25,
+      "diversity": 0.25,
+      "compactness": 0.1875
+    },
+    "criterion_resolution": {
+      "attractions": "inherited_global",
+      "accommodation": "unavailable",
+      "restaurants": "unavailable",
+      "flights": "unavailable",
+      "local_mobility": "unavailable"
+    },
+    "category_applicability": {
+      "accommodation": "active",
+      "restaurants": "active",
+      "flights": "active",
+      "attractions": "active",
+      "local_mobility": "active"
+    },
+    "effective_preferences": [
+      {
+        "id": "P001",
+        "category": "attractions",
+        "target": "visit_type",
+        "original_value": "repetitive_activities",
+        "effective_value": "repetitive_activities",
+        "polarity": "negative",
+        "direction": null,
+        "source": [
+          "onboarding_survey"
+        ],
+        "scope": "long_term",
+        "status": "active",
+        "decision": "preserved",
+        "evidence_references": [
+          "initial_state.disliked_attributes:repetitive_activities"
+        ],
+        "explanation": "Preference evidence preserved."
+      },
+      {
+        "id": "P002",
+        "category": "attractions",
+        "target": "preference_scope",
+        "original_value": "general",
+        "effective_value": "general",
+        "polarity": "positive",
+        "direction": null,
+        "source": [
+          "onboarding_survey"
+        ],
+        "scope": "long_term",
+        "status": "active",
+        "decision": "preserved",
+        "evidence_references": [
+          "initial_state.activity_preferences.preference_scope"
+        ],
+        "explanation": "Preference evidence preserved."
+      },
+      {
+        "id": "P003",
+        "category": "attractions",
+        "target": "activity_density",
+        "original_value": "moderate",
+        "effective_value": "moderate",
+        "polarity": "positive",
+        "direction": null,
+        "source": [
+          "onboarding_survey"
+        ],
+        "scope": "long_term",
+        "status": "active",
+        "decision": "preserved",
+        "evidence_references": [
+          "initial_state.activity_preferences.activity_density"
+        ],
+        "explanation": "Preference evidence preserved."
+      }
+    ],
+    "constraint_candidates": [
+      {
+        "constraint_id": "CTX_BUDGET",
+        "category": null,
+        "target": "total_cost",
+        "operator": "lte",
+        "value": "800",
+        "unit": "USD",
+        "direction": null,
+        "original_value": "800",
+        "original_unit": "USD",
+        "normalized_value": "20320000.0",
+        "normalized_unit": "VND",
+        "original_measurement_scope": "per_group",
+        "normalized_measurement_scope": "per_group",
+        "period": "per_trip",
+        "aggregation_scope": null,
+        "temporal_scope": null,
+        "entity_reference": null,
+        "rating_scale": null,
+        "normalization_status": "converted",
+        "normalization_evidence": [
+          {
+            "source": "pts_settings.usd_to_vnd",
+            "factor": "25400.0"
+          }
+        ],
+        "modality_evidence": "must",
+        "source": [
+          "explicit_request"
+        ],
+        "scope": "current_trip",
+        "evidence_references": [
+          "trip_context.budget",
+          "requirement:CTX_BUDGET"
+        ],
+        "status": "preserved",
+        "binding_status": "pending"
+      }
+    ],
+    "conflict_report": {
+      "resolved": [],
+      "unresolved": [],
+      "potential_tradeoffs": [],
+      "requires_clarification": false,
+      "effective_numeric_intervals": [
+        {
+          "identity": [
+            "total_cost",
+            null,
+            null,
+            null,
+            null,
+            "VND",
+            "per_group",
+            "per_trip",
+            null
+          ],
+          "requirements": [
+            "CTX_BUDGET"
+          ],
+          "effective_interval": {
+            "lower": null,
+            "lower_inclusive": true,
+            "upper": "20320000.0",
+            "upper_inclusive": true,
+            "excluded_values": []
+          }
+        }
+      ],
+      "pending_data_validation": []
+    },
+    "priority_evidence": [
+      {
+        "requirement_id": "CTX_BUDGET",
+        "modality": "must",
+        "source": "explicit_request"
+      }
+    ],
+    "decision_trace": [
+      {
+        "decision": "preserved",
+        "field": "global_criterion_weights",
+        "reason": "Existing global vector retained; projection is defined for attractions only"
+      },
+      {
+        "decision": "preserved",
+        "field": "criterion_weights.attractions",
+        "reason": "Documented identity projection of global attraction criteria"
+      },
+      {
+        "decision": "adjusted",
+        "requirement": "CTX_BUDGET",
+        "reason": "converted",
+        "original": "800",
+        "normalized": "20320000.0",
+        "evidence": [
+          {
+            "source": "pts_settings.usd_to_vnd",
+            "factor": "25400.0"
+          }
+        ]
+      }
+    ],
+    "profile_evidence": {
+      "disc_profile": {
+        "D": 0.0,
+        "I": 0.3333333333333333,
+        "S": 0.6666666666666666,
+        "C": 0.0
+      },
+      "provenance": {
+        "profile": "disc_onboarding",
+        "pts_memory": "returning_user_memory"
+      },
+      "unknown_fields": {
+        "registration_submission_id": "30827a07-a182-4f96-8ef4-aef861d84d96",
+        "registration_preferences": {}
+      },
+      "criterion_availability": "available"
+    },
+    "profile_mutation": false,
+    "formalization_status": "pending_astor"
+  },
+  "handoff_status": "ready_with_pending_data_binding",
+  "legacy_execution_status": "ready",
+  "explicit_requirements": [],
+  "excluded_categories": [],
+  "budget_scope": "per_group",
+  "top_k": 15,
+  "current_plan": {
+    "query": {
+      "origin": "TP Hồ Chí Minh",
+      "destination": "Đà Nẵng",
+      "days": 3,
+      "budget": 800.0,
+      "preferences": [],
+      "dislikes": [],
+      "cuisine": null,
+      "room_type": null,
+      "occupancy": 4,
+      "depart_date": "2026-12-10",
+      "original_text": "Plan a 3 day trip from Ho Chi Minh City to Da Nang under 800 USD for 4 people from \n10/12/2026 to 13/12/2026 . We enjoy going sightseeing, participating in local cultural \nactivities as well as trying specialties. Also, we want to have a trip to Ba Na Hill as a \nmain part in our plan",
+      "fusion_requirements": [],
+      "budget_evidence": {
+        "amount": "800",
+        "currency": "USD",
+        "scope": null,
+        "period": "per_trip",
+        "evidence_span": "800 USD",
+        "source": "explicit_text_unit",
+        "ambiguous_multiple_amounts": false
+      }
+    },
+    "flight": null,
+    "return_flight": null,
+    "days": [
+      {
+        "day": 1,
+        "breakfast": {
+          "restaurant_id": 116,
+          "city": "Đà Nẵng",
+          "name": "Chickpea Eatery",
+          "cuisine": "Chay",
+          "price_level": 2,
+          "rating": 4.7,
+          "tags": [
+            "yên tĩnh"
+          ],
+          "lat": 16.0625,
+          "lon": 108.2168
+        },
+        "lunch": {
+          "restaurant_id": 35,
+          "city": "Đà Nẵng",
+          "name": "Le Comptoir Danang",
+          "cuisine": "Pháp",
+          "price_level": 4,
+          "rating": 4.7,
+          "tags": [
+            "lãng mạn",
+            "yên tĩnh"
+          ],
+          "lat": 16.0456,
+          "lon": 108.2427
+        },
+        "dinner": {
+          "restaurant_id": 50,
+          "city": "Đà Nẵng",
+          "name": "Le Petit Bistro Da Nang",
+          "cuisine": "Pháp",
+          "price_level": 4,
+          "rating": 4.7,
+          "tags": [
+            "lãng mạn",
+            "yên tĩnh"
+          ],
+          "lat": 16.048,
+          "lon": 108.244
+        },
+        "attractions": [
+          {
+            "attraction_id": 31,
+            "city": "Đà Nẵng",
+            "name": "Cầu Sông Hàn",
+            "description": "Cây cầu quay đầu tiên do người Việt thiết kế, nổi tiếng với màn xoay nhịp giữa đêm.",
+            "tags": [
+              "kiến trúc",
+              "đời sống đêm",
+              "gia đình"
+            ],
+            "price": 0.0,
+            "duration": 0.5,
+            "opening_hours": "00:00-23:59",
+            "rating": 4.6,
+            "lat": 16.0736,
+            "lon": 108.227
+          },
+          {
+            "attraction_id": 41,
+            "city": "Đà Nẵng",
+            "name": "Công viên 29 Tháng 3",
+            "description": "Công viên hồ nước rộng lớn giữa lòng thành phố, nơi người dân tập thể dục và thư giãn mỗi ngày.",
+            "tags": [
+              "gia đình",
+              "yên tĩnh"
+            ],
+            "price": 0.0,
+            "duration": 1.5,
+            "opening_hours": "05:00-22:00",
+            "rating": 4.2,
+            "lat": 16.06405,
+            "lon": 108.20985
+          },
+          {
+            "attraction_id": 19,
+            "city": "Đà Nẵng",
+            "name": "Bãi biển Bắc Mỹ An",
+            "description": "Bãi biển yên tĩnh gần khu resort cao cấp, thích hợp thư giãn buổi sáng.",
+            "tags": [
+              "biển",
+              "yên tĩnh"
+            ],
+            "price": 0.0,
+            "duration": 1.5,
+            "opening_hours": "00:00-23:59",
+            "rating": 4.4,
+            "lat": 16.035,
+            "lon": 108.2472
+          }
+        ],
+        "hotel": {
+          "hotel_id": 34,
+          "city": "Đà Nẵng",
+          "name": "Kon-Tiki Danang Hostel",
+          "room_type": "phòng ghép",
+          "occupancy": 6,
+          "price_per_night": 10.0,
+          "rating": 4.5,
+          "tags": [
+            "trung tâm",
+            "yên tĩnh"
+          ],
+          "lat": 16.06425,
+          "lon": 108.23082
+        },
+        "daily_cost": 204.53,
+        "travel_distance_km": 16.29,
+        "travel_time_min": 32.6,
+        "transport_mode": "GrabCar (4 chỗ)",
+        "transport_cost": 10.53,
+        "transport_options": [
+          {
+            "mode": "GrabCar (4 chỗ)",
+            "cost": 10.53
+          },
+          {
+            "mode": "GrabBike",
+            "cost": 4.87
+          }
+        ]
+      },
+      {
+        "day": 2,
+        "breakfast": {
+          "restaurant_id": 133,
+          "city": "Đà Nẵng",
+          "name": "Le Rendez Vous French Restaurant",
+          "cuisine": "Pháp",
+          "price_level": 4,
+          "rating": 4.7,
+          "tags": [
+            "lãng mạn",
+            "yên tĩnh"
+          ],
+          "lat": 16.0755,
+          "lon": 108.235
+        },
+        "lunch": {
+          "restaurant_id": 4,
+          "city": "Đà Nẵng",
+          "name": "Nén Restaurant",
+          "cuisine": "Việt Nam",
+          "price_level": 5,
+          "rating": 4.7,
+          "tags": [
+            "lãng mạn",
+            "ẩm thực địa phương"
+          ],
+          "lat": 16.0454,
+          "lon": 108.2436
+        },
+        "dinner": {
+          "restaurant_id": 36,
+          "city": "Đà Nẵng",
+          "name": "Sangha Vegetarian Restaurant",
+          "cuisine": "Chay",
+          "price_level": 1,
+          "rating": 4.6,
+          "tags": [
+            "yên tĩnh"
+          ],
+          "lat": 16.0611,
+          "lon": 108.2211
+        },
+        "attractions": [
+          {
+            "attraction_id": 5,
+            "city": "Đà Nẵng",
+            "name": "Chùa Linh Ứng Bãi Bụt (Lady Buddha)",
+            "description": "Ngôi chùa lớn trên bán đảo Sơn Trà với tượng Phật Bà cao nhất Việt Nam.",
+            "tags": [
+              "lịch sử",
+              "yên tĩnh"
+            ],
+            "price": 0.0,
+            "duration": 1.5,
+            "opening_hours": "06:00-21:00",
+            "rating": 4.7,
+            "lat": 16.1002,
+            "lon": 108.2778
+          },
+          {
+            "attraction_id": 33,
+            "city": "Đà Nẵng",
+            "name": "Bảo tàng Đồng Đình",
+            "description": "Bảo tàng tư nhân độc đáo giữa rừng Sơn Trà, trưng bày cổ vật và nghệ thuật đương đại.",
+            "tags": [
+              "bảo tàng",
+              "thiên nhiên",
+              "yên tĩnh"
+            ],
+            "price": 1.2,
+            "duration": 1.5,
+            "opening_hours": "08:00-17:00",
+            "rating": 4.5,
+            "lat": 16.12,
+            "lon": 108.28
+          },
+          {
+            "attraction_id": 7,
+            "city": "Đà Nẵng",
+            "name": "Bán đảo Sơn Trà",
+            "description": "Bán đảo rừng nguyên sinh với voọc chà vá chân nâu quý hiếm và nhiều điểm ngắm cảnh.",
+            "tags": [
+              "thiên nhiên",
+              "phiêu lưu"
+            ],
+            "price": 0.0,
+            "duration": 3.0,
+            "opening_hours": "06:00-18:00",
+            "rating": 4.5,
+            "lat": 16.1233,
+            "lon": 108.29
+          }
+        ],
+        "hotel": {
+          "hotel_id": 34,
+          "city": "Đà Nẵng",
+          "name": "Kon-Tiki Danang Hostel",
+          "room_type": "phòng ghép",
+          "occupancy": 6,
+          "price_per_night": 10.0,
+          "rating": 4.5,
+          "tags": [
+            "trung tâm",
+            "yên tĩnh"
+          ],
+          "lat": 16.06425,
+          "lon": 108.23082
+        },
+        "daily_cost": 212.68,
+        "travel_distance_km": 25.48,
+        "travel_time_min": 51.0,
+        "transport_mode": "GrabCar (4 chỗ)",
+        "transport_cost": 13.88,
+        "transport_options": [
+          {
+            "mode": "GrabCar (4 chỗ)",
+            "cost": 13.88
+          },
+          {
+            "mode": "GrabBike",
+            "cost": 6.48
+          }
+        ]
+      },
+      {
+        "day": 3,
+        "breakfast": {
+          "restaurant_id": 18,
+          "city": "Đà Nẵng",
+          "name": "Loving Vegan",
+          "cuisine": "Chay",
+          "price_level": 2,
+          "rating": 4.6,
+          "tags": [
+            "yên tĩnh"
+          ],
+          "lat": 16.04997,
+          "lon": 108.23998
+        },
+        "lunch": {
+          "restaurant_id": 115,
+          "city": "Đà Nẵng",
+          "name": "Shanti Vegan",
+          "cuisine": "Chay",
+          "price_level": 2,
+          "rating": 4.6,
+          "tags": [
+            "yên tĩnh"
+          ],
+          "lat": 16.0905,
+          "lon": 108.2455
+        },
+        "dinner": {
+          "restaurant_id": 134,
+          "city": "Đà Nẵng",
+          "name": "Kurumi Vegan Cafe",
+          "cuisine": "Chay",
+          "price_level": 2,
+          "rating": 4.6,
+          "tags": [
+            "yên tĩnh"
+          ],
+          "lat": 16.0445,
+          "lon": 108.2435
+        },
+        "attractions": [
+          {
+            "attraction_id": 34,
+            "city": "Đà Nẵng",
+            "name": "Bãi biển Xuân Thiều",
+            "description": "Bãi biển yên bình ít khách du lịch, thích hợp nghỉ ngơi và ngắm hoàng hôn.",
+            "tags": [
+              "biển",
+              "thiên nhiên",
+              "gia đình"
+            ],
+            "price": 0.0,
+            "duration": 2.0,
+            "opening_hours": "00:00-23:59",
+            "rating": 4.4,
+            "lat": 16.105,
+            "lon": 108.18
+          },
+          {
+            "attraction_id": 29,
+            "city": "Đà Nẵng",
+            "name": "Hải Vân Quan",
+            "description": "Di tích cửa ải cổ trên đỉnh đèo Hải Vân, mệnh danh thiên hạ đệ nhất hùng quan.",
+            "tags": [
+              "lịch sử",
+              "kiến trúc",
+              "thiên nhiên"
+            ],
+            "price": 1.6,
+            "duration": 1.5,
+            "opening_hours": "07:00-17:00",
+            "rating": 4.7,
+            "lat": 16.1988,
+            "lon": 108.1313
+          },
+          {
+            "attraction_id": 14,
+            "city": "Đà Nẵng",
+            "name": "Đèo Hải Vân",
+            "description": "Con đèo ven biển hùng vĩ nối Đà Nẵng và Huế với tầm nhìn toàn cảnh núi biển.",
+            "tags": [
+              "thiên nhiên",
+              "phiêu lưu"
+            ],
+            "price": 0.0,
+            "duration": 2.0,
+            "opening_hours": "00:00-23:59",
+            "rating": 4.6,
+            "lat": 16.1987,
+            "lon": 108.1295
+          }
+        ],
+        "hotel": {
+          "hotel_id": 34,
+          "city": "Đà Nẵng",
+          "name": "Kon-Tiki Danang Hostel",
+          "room_type": "phòng ghép",
+          "occupancy": 6,
+          "price_per_night": 10.0,
+          "rating": 4.5,
+          "tags": [
+            "trung tâm",
+            "yên tĩnh"
+          ],
+          "lat": 16.06425,
+          "lon": 108.23082
+        },
+        "daily_cost": 149.37,
+        "travel_distance_km": 50.46,
+        "travel_time_min": 100.9,
+        "transport_mode": "GrabCar (4 chỗ)",
+        "transport_cost": 22.97,
+        "transport_options": [
+          {
+            "mode": "GrabCar (4 chỗ)",
+            "cost": 22.97
+          },
+          {
+            "mode": "GrabBike",
+            "cost": 10.88
+          }
+        ]
+      }
+    ],
+    "total_cost": 566.58,
+    "preference_score": 40.6,
+    "constraints_passed": {
+      "budget": false,
+      "flight": false,
+      "room_type": true,
+      "cuisine": true,
+      "time": true,
+      "daily_attraction_count": true,
+      "meal_scheduling": true,
+      "no_duplicate_poi": true,
+      "opening_hours": true
+    },
+    "notes": [
+      "Một số ràng buộc chưa thể thỏa mãn hoàn toàn với tập ứng viên hiện có."
+    ],
+    "strategy": "preference",
+    "total_travel_distance_km": 92.23,
+    "total_travel_time_min": 184.5,
+    "total_transport_cost": 47.38,
+    "transport_note": "Giá cước Grab ước tính theo mặt bằng Việt Nam (chưa tra web).",
+    "routing_source": "fallback"
+  },
+  "options": [],
+  "tournament_result": null,
+  "approved_component_locks": {},
+  "feedback_history": [],
+  "revision": 0,
+  "status": "constraint_violation"
+}

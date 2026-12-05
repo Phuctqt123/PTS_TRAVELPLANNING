@@ -6,6 +6,7 @@ from typing import Any, Optional
 
 from app.config import Settings, settings
 from app.services.cli_llm import ClaudeCLIClient
+from app.services.gemini_api_llm import GeminiAPIClient
 from app.utils.ssl import configure_ssl_certificates
 
 logger = logging.getLogger(__name__)
@@ -27,6 +28,9 @@ class AIClient:
         configure_ssl_certificates()
         self.config = config
         self.cli = ClaudeCLIClient(config)
+        if config.llm_provider not in ("claude_cli", "gemini_api"):
+            raise ValueError(f"Unsupported LLM_PROVIDER: {config.llm_provider}")
+        self.text_client = GeminiAPIClient(config) if config.llm_provider == "gemini_api" else self.cli
         self._embedding: Optional[Any] = None
         self.last_text_source = "not_called"
         self.last_json_source = "not_called"
@@ -37,10 +41,14 @@ class AIClient:
     # ------------------------------------------------------------------
     # LLM qua CLI
     # ------------------------------------------------------------------
+    @property
+    def available(self) -> bool:
+        return self.text_client.available
+
     def invoke_text(self, prompt: str, *, web: bool = False) -> Optional[str]:
-        text = self.cli.invoke_text(prompt, web=web)
-        self.last_text_source = self.cli.last_source
-        self.last_error = self.cli.last_error
+        text = self.text_client.invoke_text(prompt, web=web)
+        self.last_text_source = self.text_client.last_source
+        self.last_error = self.text_client.last_error
         return text
 
     def invoke_json(self, prompt: str, *, web: bool = False) -> Optional[dict[str, Any]]:
@@ -52,7 +60,7 @@ class AIClient:
         if data is None:
             self.last_json_source = "fallback_no_json"
             return None
-        self.last_json_source = "claude_cli_json"
+        self.last_json_source = f"{self.last_text_source}_json"
         return data
 
     # ------------------------------------------------------------------

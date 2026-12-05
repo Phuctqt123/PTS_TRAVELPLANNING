@@ -125,10 +125,10 @@ class PlannerSolver:
                 query.destination, distance_km, time_min, len(day_attractions), query.occupancy
             )
             transport_note = _transport_note(trip.get("source", ""))
-            daily_cost = sum(item.price for item in day_attractions)
-            daily_cost += sum(item.estimated_price for item in day_restaurants)
+            daily_cost = sum(item.price for item in day_attractions) * query.occupancy
+            daily_cost += sum(item.estimated_price for item in day_restaurants) * query.occupancy
             daily_cost += float(trip.get("cost", 0.0))
-            if hotel:
+            if hotel and day_number < query.days:
                 daily_cost += hotel.price_per_night
             days.append(
                 ItineraryDay(
@@ -146,12 +146,12 @@ class PlannerSolver:
                     transport_options=list(trip.get("options", [])),
                 )
             )
-        total_cost = sum(day.daily_cost for day in days) + (flight.price if flight else 0.0) + (return_flight.price if return_flight else 0.0)
+        total_cost = sum(day.daily_cost for day in days) + query.occupancy * ((flight.price if flight else 0.0) + (return_flight.price if return_flight else 0.0))
         total_distance = sum(day.travel_distance_km for day in days)
         total_time = sum(day.travel_time_min for day in days)
         total_transport = sum(day.transport_cost for day in days)
         pref_score = sum(self._preference_score(attraction, profile) for day in days for attraction in day.attractions)
-        constraints = self._validate(query, flight, hotel, days, total_cost)
+        constraints = self._validate(query, flight, return_flight, hotel, days, total_cost)
         return Itinerary(
             query=query,
             flight=flight,
@@ -277,14 +277,12 @@ class PlannerSolver:
         pool = attractions
         if exclude_ids and "attraction_id" in attractions.columns:
             filtered = attractions[~attractions["attraction_id"].isin(exclude_ids)]
-            min_needed = settings.min_daily_attractions * query.days
-            if len(filtered) >= min_needed:
-                pool = filtered
-        base_cost = (flight.price if flight else 0.0) + (return_flight.price if return_flight else 0.0)
-        base_cost += hotel.price_per_night * query.days if hotel else 0.0
-        base_cost += sum(item.estimated_price for item in restaurants)
+            pool = filtered
+        base_cost = query.occupancy * ((flight.price if flight else 0.0) + (return_flight.price if return_flight else 0.0))
+        base_cost += hotel.price_per_night * max(query.days - 1, 0) if hotel else 0.0
+        base_cost += query.occupancy * sum(item.estimated_price for item in restaurants)
         base_cost += max(0.0, transport_reserve)  # chừa ngân sách cho chi phí Grab/taxi
-        budget_left = max(0.0, query.budget - base_cost)
+        budget_left = max(0.0, query.budget - base_cost) / query.occupancy
         limit = min(len(pool), query.days * daily_cap)
         # Số điểm tối thiểu để KHÔNG có ngày nào trống (mỗi ngày >= min_daily_attractions),
         # miễn là còn đủ ứng viên trong pool.
@@ -476,7 +474,7 @@ class PlannerSolver:
                 pool = filtered
         flight = Flight.model_validate(pool.sort_values("price").iloc[0].to_dict())
         # Luôn kèm link tra giá vé thật (giữ link do provider trả nếu đã có).
-        if not flight.booking_url:
+        if not flight.booking_url and not settings.sandbox_mode:
             flight = flight.model_copy(
                 update={"booking_url": flight_price_url(flight.origin, flight.destination, flight.departure_time)}
             )
@@ -541,12 +539,13 @@ class PlannerSolver:
         meal_preference = float(weights.get("meal_preference", 0.0)) >= 1.0 and profile is not None and bool(profile.likes)
         meal_variety = float(weights.get("meal_variety", 0.0)) >= 1.0
         rating_mode = float(weights.get("rating", 0.0)) >= 1.0
-        cost_mode = strategy == "cost_efficient" or float(weights.get("cost", 0.0)) >= 1.0
+        cost_mode = strategy == "cost_efficient" or float(weights.get("restaurant_cost", weights.get("cost", 0.0))) >= 1.0
         rows = restaurants.copy()
         if exclude_ids:
             filtered = rows[~rows["restaurant_id"].isin(exclude_ids)]
-            if len(filtered) >= days * 3:
-                rows = filtered
+            rows = filtered
+        if rows.empty:
+            return []
         if cuisine:
             rows["cuisine_match"] = rows.cuisine.str.lower() == cuisine.lower()
             if cost_mode and not rating_mode:
@@ -622,13 +621,21 @@ class PlannerSolver:
         return self._tag_score("|".join(attraction.tags), profile) + attraction.rating
 
     @staticmethod
-    def _validate(query: TravelQuery, flight: Flight | None, hotel: Hotel | None, days: list[ItineraryDay], total_cost: float) -> dict[str, bool]:
+    def _validate(query: TravelQuery, flight: Flight | None, return_flight: Flight | None,
+                  hotel: Hotel | None, days: list[ItineraryDay], total_cost: float) -> dict[str, bool]:
         attraction_ids = [a.attraction_id for day in days for a in day.attractions]
         meals = [meal for day in days for meal in (day.breakfast, day.lunch, day.dinner) if meal]
+        flights_complete = query.origin.lower() == query.destination.lower() or (
+            flight is not None and return_flight is not None
+            and flight.origin.lower() == query.origin.lower()
+            and flight.destination.lower() == query.destination.lower()
+            and return_flight.origin.lower() == query.destination.lower()
+            and return_flight.destination.lower() == query.origin.lower()
+        )
         return {
-            "budget": total_cost <= query.budget,
-            "flight": flight is None or (flight.origin.lower() == query.origin.lower() and flight.destination.lower() == query.destination.lower()),
-            "room_type": hotel is None or query.room_type is None or hotel.room_type.lower() == query.room_type.lower(),
+            "budget": bool(flights_complete and total_cost <= query.budget),
+            "flight": bool(flights_complete),
+            "room_type": hotel is not None and (query.room_type is None or hotel.room_type.lower() == query.room_type.lower()),
             "cuisine": query.cuisine is None or any(meal.cuisine.lower() == query.cuisine.lower() for meal in meals),
             # Thời gian trong ngày = giờ tham quan + giờ di chuyển, không vượt giới hạn.
             "time": all(sum(a.duration for a in day.attractions) + day.travel_time_min / 60.0 <= settings.max_hours_per_day for day in days),

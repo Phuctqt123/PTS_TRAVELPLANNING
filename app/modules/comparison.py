@@ -46,7 +46,7 @@ class PlanComparer:
 
         llm = self._compare_with_llm(option_a, option_b, only_a, only_b)
         if llm:
-            self.last_source = "claude_cli_json"
+            self.last_source = self.client.last_json_source
             llm.setdefault("distinct_tags_a", only_a[:6])
             llm.setdefault("distinct_tags_b", only_b[:6])
             return llm

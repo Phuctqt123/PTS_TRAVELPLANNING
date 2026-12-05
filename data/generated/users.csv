@@ -1,18 +1,27 @@
 user_id,age,country,travel_style,budget_level,preferences,dislikes
-1,22,Úc,lịch sử,trung bình,kiến trúc|yên tĩnh|bảo tàng,đông đúc|xếp hàng lâu|đắt đỏ
-2,44,Việt Nam,ẩm thực,tiết kiệm,lịch sử|yên tĩnh,quá du lịch hóa|đông đúc|xếp hàng lâu
-3,54,Úc,phiêu lưu,tiết kiệm,phiêu lưu|bảo tàng,đông đúc
-4,52,Việt Nam,gia đình,trung bình,kiến trúc|gia đình|yên tĩnh|lịch sử,quá cay|đắt đỏ|đông đúc
-5,53,Việt Nam,gia đình,tiết kiệm,phiêu lưu|thiên nhiên|đời sống đêm|bảo tàng,đắt đỏ|quá du lịch hóa|xếp hàng lâu
-6,37,Hoa Kỳ,ẩm thực,cao cấp,biển|phiêu lưu|đời sống đêm,đông đúc
-7,64,Pháp,nghỉ dưỡng,cao cấp,gia đình|ẩm thực địa phương|biển|kiến trúc,đông đúc
-8,49,Pháp,lịch sử,cao cấp,yên tĩnh|kiến trúc|đời sống đêm|lịch sử,xếp hàng lâu
-9,49,Úc,phiêu lưu,tiết kiệm,đời sống đêm|phiêu lưu|ẩm thực địa phương|gia đình,ồn ào
-10,59,Úc,đời sống đêm,trung bình,lịch sử|bảo tàng|gia đình,quá cay|quá du lịch hóa
-11,28,Úc,lịch sử,trung bình,đời sống đêm|bảo tàng|biển|kiến trúc,đắt đỏ
-12,43,Pháp,lịch sử,tiết kiệm,kiến trúc|thiên nhiên|yên tĩnh,quá du lịch hóa|xếp hàng lâu
-13,30,Việt Nam,lịch sử,tiết kiệm,lịch sử|bảo tàng|kiến trúc,đông đúc
-14,30,Việt Nam,phiêu lưu,cao cấp,thiên nhiên|phiêu lưu,
-15,30,Việt Nam,nghỉ dưỡng,trung bình,yên tĩnh|biển,đông đúc
-16,30,Việt Nam,nghỉ dưỡng,trung bình,yên tĩnh|biển,đông đúc
-17,30,Việt Nam,nghỉ dưỡng,tiết kiệm,yên tĩnh|biển,đông đúc
+1,22.0,Úc,lịch sử,trung bình,kiến trúc|yên tĩnh|bảo tàng,đông đúc|xếp hàng lâu|đắt đỏ
+2,44.0,Việt Nam,ẩm thực,tiết kiệm,lịch sử|yên tĩnh,quá du lịch hóa|đông đúc|xếp hàng lâu
+3,54.0,Úc,phiêu lưu,tiết kiệm,phiêu lưu|bảo tàng,đông đúc
+4,52.0,Việt Nam,gia đình,trung bình,kiến trúc|gia đình|yên tĩnh|lịch sử,quá cay|đắt đỏ|đông đúc
+5,53.0,Việt Nam,gia đình,tiết kiệm,phiêu lưu|thiên nhiên|đời sống đêm|bảo tàng,đắt đỏ|quá du lịch hóa|xếp hàng lâu
+6,37.0,Hoa Kỳ,ẩm thực,cao cấp,biển|phiêu lưu|đời sống đêm,đông đúc
+7,64.0,Pháp,nghỉ dưỡng,cao cấp,gia đình|ẩm thực địa phương|biển|kiến trúc,đông đúc
+8,49.0,Pháp,lịch sử,cao cấp,yên tĩnh|kiến trúc|đời sống đêm|lịch sử,xếp hàng lâu
+9,49.0,Úc,phiêu lưu,tiết kiệm,đời sống đêm|phiêu lưu|ẩm thực địa phương|gia đình,ồn ào
+10,59.0,Úc,đời sống đêm,trung bình,lịch sử|bảo tàng|gia đình,quá cay|quá du lịch hóa
+11,28.0,Úc,lịch sử,trung bình,đời sống đêm|bảo tàng|biển|kiến trúc,đắt đỏ
+12,43.0,Pháp,lịch sử,tiết kiệm,kiến trúc|thiên nhiên|yên tĩnh,quá du lịch hóa|xếp hàng lâu
+13,30.0,Việt Nam,lịch sử,tiết kiệm,lịch sử|bảo tàng|kiến trúc,đông đúc
+14,30.0,Việt Nam,phiêu lưu,cao cấp,thiên nhiên|phiêu lưu,
+15,30.0,Việt Nam,nghỉ dưỡng,trung bình,yên tĩnh|biển,đông đúc
+16,30.0,Việt Nam,nghỉ dưỡng,trung bình,yên tĩnh|biển,đông đúc
+17,30.0,Việt Nam,nghỉ dưỡng,tiết kiệm,yên tĩnh|biển,đông đúc
+18,,,,,,repetitive_activities
+19,,,,,,repetitive_activities
+20,,,,,,repetitive_activities
+21,,,,,,repetitive_activities
+22,,,,,,repetitive_activities
+23,,,,,,repetitive_activities
+24,,,,,,repetitive_activities
+25,,,,,,repetitive_activities
+26,,,,,,repetitive_activities

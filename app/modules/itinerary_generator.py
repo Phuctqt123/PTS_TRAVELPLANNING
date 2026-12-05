@@ -58,14 +58,21 @@ class ItineraryGenerator:
             + (f" — {itinerary.transport_note}" if itinerary.transport_note else ""),
             "",
         ]
+        if itinerary.query.origin != itinerary.query.destination and (itinerary.flight is None or itinerary.return_flight is None):
+            missing = []
+            if itinerary.flight is None:
+                missing.append("chiều đi")
+            if itinerary.return_flight is None:
+                missing.append("chiều về")
+            lines.insert(1, "CHƯA HOÀN CHỈNH: thiếu vé bay " + " và ".join(missing) + "; tổng chi phí chưa gồm các vé này.")
         if itinerary.flight:
             f = itinerary.flight
-            lines.append(f"Chuyến bay ĐI: {f.airline} #{f.flight_id}, {f.departure_time} -> {f.arrival_time}, {format_vnd(f.price)}")
+            lines.append(f"Chuyến bay ĐI: {f.airline} #{f.flight_id}, {f.departure_time} -> {f.arrival_time}, {format_vnd(f.price)}/người")
             if f.booking_url:
                 lines.append(f"  🔗 Tra giá vé: {f.booking_url}")
         if itinerary.return_flight:
             rf = itinerary.return_flight
-            lines.append(f"Chuyến bay VỀ: {rf.airline} #{rf.flight_id}, {rf.departure_time} -> {rf.arrival_time}, {format_vnd(rf.price)}")
+            lines.append(f"Chuyến bay VỀ: {rf.airline} #{rf.flight_id}, {rf.departure_time} -> {rf.arrival_time}, {format_vnd(rf.price)}/người")
             if rf.booking_url:
                 lines.append(f"  🔗 Tra giá vé: {rf.booking_url}")
         if itinerary.flight or itinerary.return_flight:
@@ -86,7 +93,8 @@ class ItineraryGenerator:
                 lines.append(
                     f"- Phương tiện đề xuất: {day.transport_mode} ~{format_vnd(day.transport_cost)}" + alt
                 )
-            lines.append(f"- Khách sạn: {day.hotel.name if day.hotel else 'Chưa tìm thấy khách sạn phù hợp'}")
+            hotel_label = (day.hotel.name + (" (trả phòng)" if day.day == itinerary.query.days else "")) if day.hotel else 'Chưa tìm thấy khách sạn phù hợp'
+            lines.append(f"- Khách sạn: {hotel_label}")
             lines.append(f"- Chi phí trong ngày: {format_vnd(day.daily_cost)} | Di chuyển: {day.travel_distance_km:.1f} km (~{day.travel_time_min:.0f} phút)")
             lines.append("")
         lines.append("Kiểm tra ràng buộc:")

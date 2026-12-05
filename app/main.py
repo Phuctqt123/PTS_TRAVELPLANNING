@@ -14,6 +14,7 @@ from app.planning_service import (
     generate_tournament_options,
     plan_options,
     plan_trip,
+    plan_trip_disc_fusion,
     submit_partial_approval,
 )
 from app.planning_service import CATEGORIES, CATEGORY_LABELS
@@ -41,8 +42,21 @@ def plan(
     query: str = typer.Option(..., "--query", "-q", prompt="Truy van du lich"),
     user_id: int = typer.Option(1, "--user-id", "-u", prompt="Ma nguoi dung"),
     top_k: int = typer.Option(settings.default_top_k, help="So diem tham quan sau rerank dua vao solver."),
+    mode: str = typer.Option("legacy", help="legacy or disc_fusion"),
+    budget_scope: str | None = typer.Option(None, help="Explicit budget scope: per_group or per_person"),
 ) -> None:
     setup_logging()
+    if mode == "disc_fusion":
+        result = plan_trip_disc_fusion(query_text=query, user_id=user_id, top_k=top_k,
+                                       budget_scope=budget_scope)
+        if result["downstream_execution"] == "completed":
+            console.print(Panel(result["plan"]["rendered"], title="DISC-Fusion PTS"))
+        else:
+            console.print({"status": result["status"], "handoff": result.get("handoff"),
+                           "compatibility": result.get("compatibility")})
+        return
+    if mode != "legacy":
+        raise typer.BadParameter("mode must be legacy or disc_fusion")
     result = plan_trip(query_text=query, user_id=user_id, top_k=top_k)
     console.print(Panel(result.rendered, title="Bo giai du lich ca nhan hoa"))
     console.print({"ho_so_nguoi_dung": result.profile.model_dump(), "chi_so_danh_gia": result.metrics})
