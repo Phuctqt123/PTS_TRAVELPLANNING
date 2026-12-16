@@ -1,5 +1,7 @@
 # Trip Session State
 
+An opt-in `preprocessing_view` may now accompany a session revision. It is a derived view without a second IR copy; its digest and IR snapshot identity are checked when the session is loaded. `preprocess_existing_session()` updates the same session, increments the revision, replaces the canonical IR and structured request, and clears plans/options from the prior request. Legacy planning sessions leave this field absent. See [DISC–ASTOR unified preprocessing](DISC_ASTOR_PREPROCESSING.md).
+
 The PTS HTTP server uses `ThreadingHTTPServer` and CSV user memory. DISC-Fusion sessions are JSON files in `data/generated/trip_sessions/`, written by atomic file replacement. A process-wide lock serializes revisions within one server process. Multi-worker or multi-host deployment requires a shared transactional store; this implementation does not claim cross-process concurrency safety. The application has no authentication service. Endpoints require a matching `user_id`, but that is not identity authentication.
 
 ```mermaid
@@ -7,7 +9,7 @@ flowchart LR
   Onboard[DISC onboarding] --> Users[users.csv + DISC JSON]
   Text[Request text] --> Translator --> Request[TravelQuery + evidence]
   Users --> Fusion
-  Request --> Fusion --> IR[Full fused IR 1.1]
+  Request --> Fusion --> IR[Full fused IR 1.2]
   IR --> Handoff --> Gate
   Gate -->|ready| Plan[PTS plan] --> Session[Trip Session JSON]
   Session --> Tournament --> Feedback --> Repair --> Finalize

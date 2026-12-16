@@ -6,6 +6,7 @@ requirements that the current planner actually understands.
 from __future__ import annotations
 
 from copy import deepcopy
+from hashlib import sha256
 from pathlib import Path
 import json
 from uuid import uuid4
@@ -15,36 +16,51 @@ import pandas as pd
 
 from app.config import settings
 from app.disc_fusion.core.astor_handoff import prepare_astor_input
-from app.disc_fusion.core.initial_state import build_user_profile
+from app.disc_fusion.core.profile_contract import build_canonical_profile, canonicalize_profile
 from app.disc_fusion.core.preference_constraint_fusion import PreferenceConstraintFusion
-from app.disc_fusion.models.fusion import FusionValidationError, StructuredTravelRequest
-from app.disc_fusion.models.schemas import CATEGORY_ORDER, CriterionInput
+from app.disc_fusion.models.fusion import FusedPreferenceConstraintIR, FusionValidationError, StructuredTravelRequest
+from app.disc_fusion.models.schemas import CATEGORY_ORDER, PTSOnboardingProfile
 from app.schemas.travel import PreferenceProfile, TravelQuery
 from app.database.repository import TravelRepository
 
 
 def save_disc_profile(profile: object, directory: Path | None = None) -> Path:
     """Keep DISC evidence separate from historical CSV and learned preferences."""
+    profile = canonicalize_profile(profile)
+    if any(value is not None for value in profile.initial_state.trip_constraints.model_dump().values()):
+        raise ValueError("Trip-specific constraints cannot be persisted in an onboarding profile")
     directory = directory or (settings.generated_dir / "disc_profiles")
-    directory.mkdir(parents=True, exist_ok=True)
     user_id = str(profile.user_id)
-    if not user_id.isdecimal():
+    if not user_id.isdecimal() or int(user_id) <= 0:
         raise ValueError("PTS user_id must be a positive integer")
+    directory.mkdir(parents=True, exist_ok=True)
     path = directory / f"{user_id}.json"
     temp = directory / f".{user_id}.{uuid4().hex}.tmp"
-    temp.write_text(profile.model_dump_json(indent=2), encoding="utf-8")
-    temp.replace(path)
+    try:
+        temp.write_text(profile.model_dump_json(indent=2), encoding="utf-8")
+        temp.replace(path)
+    finally:
+        temp.unlink(missing_ok=True)
     return path
 
 
 def load_disc_profile(user_id: int, directory: Path | None = None) -> dict | None:
     path = (directory or (settings.generated_dir / "disc_profiles")) / f"{user_id}.json"
-    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else None
+    if not path.exists():
+        return None
+    stored = json.loads(path.read_text(encoding="utf-8"))
+    profile = canonicalize_profile(stored).model_dump(mode="json")
+    if profile["user_id"] != str(user_id):
+        raise ValueError("DISC profile and file user identifiers differ")
+    for key in ("registration_submission_id", "registration_preferences", "registration_digest"):
+        if key in stored:
+            profile[key] = deepcopy(stored[key])
+    return profile
 
 
 def onboard_disc_user(user_id: int, answers: dict[str, str], preferences: dict,
                       directory: Path | None = None) -> dict:
-    profile = build_user_profile(str(user_id), answers, CriterionInput.model_validate(preferences))
+    profile = build_canonical_profile(user_id, answers=answers, preferences=preferences)
     save_disc_profile(profile, directory)
     return profile.model_dump(mode="json")
 
@@ -52,9 +68,10 @@ def onboard_disc_user(user_id: int, answers: dict[str, str], preferences: dict,
 _provision_lock = RLock()
 
 
-def provision_disc_user(answers: dict[str, str], preferences: dict,
+def provision_disc_user(answers: dict[str, str] | None = None, preferences: dict | None = None,
                         *, submission_id: str, user_id: int | None = None,
-                        repo: TravelRepository | None = None) -> dict:
+                        repo: TravelRepository | None = None,
+                        v2_submission: dict | None = None) -> dict:
     """Provision via PTS users.csv, then publish DISC JSON under one process lock.
 
     A submission ID makes retries idempotent. Existing users may only repeat the
@@ -62,6 +79,13 @@ def provision_disc_user(answers: dict[str, str], preferences: dict,
     """
     if not isinstance(submission_id, str) or not submission_id.strip() or len(submission_id) > 100:
         raise ValueError("submission_id is required (maximum 100 characters)")
+    if v2_submission is None and (answers is None or preferences is None):
+        raise ValueError("Legacy onboarding requires answers and preferences")
+    if v2_submission is not None and (answers is not None or preferences is not None):
+        raise ValueError("Specify one onboarding submission format")
+    submission_digest = (sha256(json.dumps(v2_submission, sort_keys=True, ensure_ascii=False,
+        separators=(",", ":"), allow_nan=False).encode("utf-8")).hexdigest()
+        if v2_submission is not None else None)
     repo = repo or TravelRepository()
     with _provision_lock:
         repo.data_dir.mkdir(parents=True, exist_ok=True)
@@ -79,9 +103,10 @@ def provision_disc_user(answers: dict[str, str], preferences: dict,
                     continue
                 if user_id is not None and str(user_id) != stored.get("user_id"):
                     raise ValueError("submission_id belongs to a different PTS user")
-                if stored.get("answers") != answers or stored.get("registration_preferences") != preferences:
+                if (stored.get("registration_digest") != submission_digest if v2_submission is not None
+                        else stored.get("answers") != answers or stored.get("registration_preferences") != preferences):
                     raise ValueError("submission_id was already used with different answers")
-                return {"user_id": int(stored["user_id"]), "profile": stored, "replayed": True}
+                return {"user_id": int(stored["user_id"]), "profile": load_disc_profile(int(stored["user_id"]), profile_dir), "replayed": True}
         if user_id is not None:
             if isinstance(user_id, bool) or int(user_id) <= 0:
                 raise ValueError("invalid PTS user_id")
@@ -99,13 +124,18 @@ def provision_disc_user(answers: dict[str, str], preferences: dict,
             new_users.loc[len(new_users)] = {
                 "user_id": allocated, "age": "", "country": "", "travel_style": "",
                 "budget_level": "", "preferences": "", "dislikes": ""}
-        profile = build_user_profile(str(allocated), answers, CriterionInput.model_validate(preferences))
+        profile = build_canonical_profile(allocated, v2_submission=v2_submission,
+            answers=answers, preferences=preferences)
         data = profile.model_dump(mode="json")
         if user_id is None:
-            new_users.loc[new_users.index[-1], "preferences"] = "|".join(profile.initial_state.liked_attributes)
-            new_users.loc[new_users.index[-1], "dislikes"] = "|".join(profile.initial_state.disliked_attributes)
+            semantic = profile.initial_state.semantic_preferences
+            new_users.loc[new_users.index[-1], "preferences"] = "|".join(semantic.get("liked_attributes", []))
+            new_users.loc[new_users.index[-1], "dislikes"] = "|".join(semantic.get("disliked_attributes", []))
         data["registration_submission_id"] = submission_id
-        data["registration_preferences"] = preferences
+        if v2_submission is None:
+            data["registration_preferences"] = preferences
+        else:
+            data["registration_digest"] = submission_digest
         profile_dir.mkdir(parents=True, exist_ok=True)
         profile_path = profile_dir / f"{allocated}.json"
         profile_temp = profile_dir / f".{allocated}.{uuid4().hex}.tmp"
@@ -128,25 +158,36 @@ def provision_disc_user(answers: dict[str, str], preferences: dict,
 
 
 def profile_for_fusion(user_id: int, legacy: PreferenceProfile,
-                       disc_profile: dict | None = None) -> dict:
+                       disc_profile: dict | PTSOnboardingProfile | None = None) -> dict:
     """Use the latest learned PTS tags without changing the stored DISC state."""
     if disc_profile is not None:
-        result = deepcopy(disc_profile)
+        source = (disc_profile.model_dump(mode="json") if isinstance(disc_profile, PTSOnboardingProfile)
+                  else deepcopy(disc_profile))
+        source_state = source.get("initial_state", {})
+        original_tags = source_state.pop("disc_source_tags", None)
+        source_state.pop("pts_memory", None)
+        result = canonicalize_profile(source).model_dump(mode="json")
         if result.get("user_id") != str(user_id):
             raise ValueError("DISC and PTS user identifiers differ")
         state = result["initial_state"]
         semantic = state.get("semantic_preferences", state)
+        state["disc_source_tags"] = original_tags if original_tags is not None else {
+            key: list(semantic.get(key, [])) for key in ("liked_attributes", "disliked_attributes")}
+        state["pts_memory"] = {"liked_attributes": list(legacy.likes),
+                               "disliked_attributes": list(legacy.dislikes)}
         # Learned PTS memory is authoritative for tags already known by PTS.
         for key, values in (("liked_attributes", legacy.likes), ("disliked_attributes", legacy.dislikes)):
             existing = list(semantic.get(key, []))
             semantic[key] = list(dict.fromkeys(existing + values))
-        result["provenance"] = {"profile": "disc_onboarding", "pts_memory": "returning_user_memory"}
+        result["provenance"] = {**result["provenance"], "profile": "disc_onboarding",
+            "pts_memory": "returning_user_memory"}
         return result
     # Neutral category weights are an explicit compatibility default; no DISC claim.
     return {"user_id": str(user_id), "initial_state": {
         "category_weights": {c: 1 / len(CATEGORY_ORDER) for c in CATEGORY_ORDER},
         "criterion_weights": None,
         "semantic_preferences": {"liked_attributes": legacy.likes, "disliked_attributes": legacy.dislikes},
+        "pts_memory": {"liked_attributes": list(legacy.likes), "disliked_attributes": list(legacy.dislikes)},
         "activity_preferences": {},
     }, "provenance": {"profile": "legacy_pts_profile", "category_weights": "documented_default"}}
 
@@ -172,7 +213,8 @@ def merge_pts_memory(user_id: int, encoded: PreferenceProfile,
 
 def adapt_request(query: TravelQuery, user_id: int, *, requirements: list[dict] | None = None,
                   excluded_categories: list[str] | None = None, budget_scope: str | None = None,
-                  request_id: str | None = None) -> StructuredTravelRequest:
+                  request_id: str | None = None, session_id: str | None = None,
+                  revision: int | None = None) -> StructuredTravelRequest:
     """PTS budget is internal USD; absent scope evidence remains explicit here."""
     context = {"destination": query.destination, "duration_days": query.days,
                "party_size": query.occupancy, "excluded_categories": excluded_categories or []}
@@ -198,6 +240,7 @@ def adapt_request(query: TravelQuery, user_id: int, *, requirements: list[dict] 
                        "value": tag, "modality": "should_not",
                        "source": "pts_translator", "evidence_references": ["TravelQuery.dislikes"]})
     return StructuredTravelRequest.model_validate({"request_id": request_id or uuid4().hex,
+        "session_id": session_id, "revision": revision,
         "user_id": str(user_id), "trip_context": context, "requirements": mapped,
         "pts_extension": {"budget_internal_usd": query.budget, "budget_scope_evidence": resolved_scope,
                           "budget_original": query.budget_evidence,
@@ -245,14 +288,15 @@ def prepare_fusion(query: TravelQuery, user_id: int, legacy: PreferenceProfile,
                    *, requirements: list[dict] | None = None,
                    excluded_categories: list[str] | None = None,
                    budget_scope: str | None = None,
-                   disc_profile: dict | None = None) -> dict:
+                   disc_profile: dict | None = None, session_id: str | None = None,
+                   revision: int | None = None) -> dict:
     try:
         profile = profile_for_fusion(user_id, legacy, disc_profile)
         request = adapt_request(query, user_id, requirements=requirements,
-                                excluded_categories=excluded_categories, budget_scope=budget_scope)
+                                excluded_categories=excluded_categories, budget_scope=budget_scope,
+                                session_id=session_id, revision=revision)
         ir = PreferenceConstraintFusion({"exchange_rates": {"USD": {
             "rate": str(settings.usd_to_vnd), "source": "pts_settings.usd_to_vnd"}}}).fuse(profile, request)
-        ir.trip_context["pts_extension"] = request.model_extra.get("pts_extension", {})
         handoff = prepare_astor_input(ir)
         compatibility = legacy_compatibility(ir, request)
         status = handoff.readiness_status
@@ -266,6 +310,7 @@ def prepare_fusion(query: TravelQuery, user_id: int, legacy: PreferenceProfile,
 
 def effective_pts_profile(ir: dict, legacy: PreferenceProfile) -> tuple[PreferenceProfile, dict[str, float]]:
     """A transient PTS view of the authoritative trip IR."""
+    ir = FusedPreferenceConstraintIR.model_validate(ir).to_dict()
     result = legacy.model_copy(deep=True)
     for polarity, field in (("positive", "likes"), ("negative", "dislikes")):
         tags = [str(p["effective_value"]) for p in ir["effective_preferences"]

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from typing import Literal
+import math
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
@@ -11,6 +12,26 @@ CRITERION_ORDER = ["attribute_match", "rating", "budget", "diversity", "compactn
 
 class StrictModel(BaseModel):
     model_config = ConfigDict(extra="forbid")
+
+
+def _validated_vector(vector: dict[str, float], expected: list[str], name: str,
+                      *, total: float = 1.0) -> dict[str, float]:
+    if set(vector) != set(expected):
+        raise ValueError(f"{name} must contain exactly {expected}")
+    if any(isinstance(value, bool) or not isinstance(value, (int, float))
+           or not math.isfinite(value) or value < 0 for value in vector.values()):
+        raise ValueError(f"{name} must contain finite nonnegative numeric weights")
+    if abs(sum(vector.values()) - total) > 1e-6:
+        raise ValueError(f"{name} must be nonnegative and sum to {total:g}")
+    return vector
+
+
+def _reject_invalid_weight_input(value: object, *, allow_none: bool = False) -> object:
+    if isinstance(value, dict) and any((item is None and not allow_none) or
+            (item is not None and (isinstance(item, bool) or not isinstance(item, (int, float))
+            or not math.isfinite(item))) for item in value.values()):
+        raise ValueError("Weights must be finite numeric values, excluding Boolean")
+    return value
 
 
 class AnswerSelection(StrictModel):
@@ -36,6 +57,11 @@ class CriterionInput(StrictModel):
     mobility_preference: Literal["compact", "balanced", "flexible"] = "balanced"
     criterion_override: dict[str, float] | None = None
 
+    @field_validator("criterion_override", mode="before")
+    @classmethod
+    def reject_invalid_override_input(cls, value: object) -> object:
+        return _reject_invalid_weight_input(value)
+
     @field_validator("criterion_override")
     @classmethod
     def validate_override(cls, value: dict[str, float] | None) -> dict[str, float] | None:
@@ -43,7 +69,7 @@ class CriterionInput(StrictModel):
             return value
         if set(value) != set(CRITERION_ORDER):
             raise ValueError(f"criterion_override must contain exactly {CRITERION_ORDER}")
-        if any(v < 0 for v in value.values()) or sum(value.values()) <= 0:
+        if any(isinstance(v, bool) or not math.isfinite(v) or v < 0 for v in value.values()) or sum(value.values()) <= 0:
             raise ValueError("criterion_override values must be nonnegative with a positive sum")
         return value
 
@@ -69,16 +95,18 @@ class InitialState(StrictModel):
     preferred_attraction_themes: list[str] = Field(default_factory=list)
     activity_preferences: ActivityPreferences
 
+    @field_validator("category_weights", "criterion_weights", mode="before")
+    @classmethod
+    def reject_invalid_initial_weights(cls, value: object) -> object:
+        return _reject_invalid_weight_input(value)
+
     @model_validator(mode="after")
     def validate_vectors(self) -> "InitialState":
         for name, vector, expected in [
             ("category_weights", self.category_weights, CATEGORY_ORDER),
             ("criterion_weights", self.criterion_weights, CRITERION_ORDER),
         ]:
-            if set(vector) != set(expected):
-                raise ValueError(f"{name} must contain exactly {expected}")
-            if any(v < 0 for v in vector.values()) or abs(sum(vector.values()) - 1.0) > 1e-6:
-                raise ValueError(f"{name} must be nonnegative and sum to 1")
+            _validated_vector(vector, expected, name)
         return self
 
 
@@ -196,12 +224,17 @@ class OnboardingFinalizeRequest(StrictModel):
     criterion_override: dict[str, float] | None = None
     user_confirmed: bool = False
 
+    @field_validator("category_allocation", "category_override", "criterion_override", mode="before")
+    @classmethod
+    def reject_invalid_onboarding_weights(cls, value: object) -> object:
+        return _reject_invalid_weight_input(value)
+
     @field_validator("category_allocation")
     @classmethod
     def validate_allocation(cls, value: dict[str, float]) -> dict[str, float]:
         if set(value) != set(CATEGORY_ORDER):
             raise ValueError(f"category_allocation must contain exactly {CATEGORY_ORDER}")
-        if any(v < 0 for v in value.values()) or abs(sum(value.values()) - 100.0) > 1e-6:
+        if any(isinstance(v, bool) or not math.isfinite(v) or v < 0 for v in value.values()) or abs(sum(value.values()) - 100.0) > 1e-6:
             raise ValueError("category_allocation must be nonnegative and sum to 100")
         return value
 
@@ -230,7 +263,7 @@ def _validate_weight_override(
         return value
     if set(value) != set(expected):
         raise ValueError(f"{field_name} must contain exactly {expected}")
-    if any(v < 0 for v in value.values()) or sum(value.values()) <= 0:
+    if any(isinstance(v, bool) or not math.isfinite(v) or v < 0 for v in value.values()) or sum(value.values()) <= 0:
         raise ValueError(f"{field_name} must be nonnegative with a positive sum")
     return value
 
@@ -239,10 +272,15 @@ class PTSInitialState(StrictModel):
     disc_profile: dict[str, float]
     dominant_disc: str | None
     category_weights: dict[str, float]
-    criterion_weights: dict[str, float]
+    criterion_weights: dict[str, float] | None
     semantic_preferences: dict
-    activity_preferences: OnboardingActivityInput
+    activity_preferences: OnboardingActivityInput | None
     trip_constraints: TripConstraints
+
+    @field_validator("category_weights", "criterion_weights", mode="before")
+    @classmethod
+    def reject_invalid_profile_weights(cls, value: object) -> object:
+        return _reject_invalid_weight_input(value)
 
     @model_validator(mode="after")
     def validate_preference_vectors(self) -> "PTSInitialState":
@@ -250,17 +288,48 @@ class PTSInitialState(StrictModel):
             ("category_weights", self.category_weights, CATEGORY_ORDER),
             ("criterion_weights", self.criterion_weights, CRITERION_ORDER),
         ]:
-            if set(vector) != set(expected):
-                raise ValueError(f"{name} must contain exactly {expected}")
-            if any(v < 0 for v in vector.values()) or abs(sum(vector.values()) - 1.0) > 1e-6:
-                raise ValueError(f"{name} must be nonnegative and sum to 1")
+            if vector is not None:
+                _validated_vector(vector, expected, name)
         return self
+
+
+class OnboardingRuntimeMetadata(StrictModel):
+    scoring_method: Literal["prompt_quiz_fusion", "legacy_questionnaire", "unknown_legacy"]
+    scoring_version: str
+    execution_mode: Literal["v2", "legacy_compatibility"]
+    fallback_status: Literal["not_used", "legacy_submission", "legacy_missing_criteria"]
+    validation_status: Literal["validated"] = "validated"
+    confidence_semantics: Literal["heuristic_rule_score", "unknown"] = "unknown"
 
 
 class PTSOnboardingProfile(StrictModel):
     schema_version: str = "2.0"
     user_id: str
+    profile_revision: int | None = Field(default=0, ge=0, strict=True)
     initial_state: PTSInitialState
-    confidence: dict[str, float]
+    confidence: dict[str, float | None]
     provenance: dict
     metadata: dict
+    onboarding_metadata: OnboardingRuntimeMetadata
+    compatibility_metadata: dict = Field(default_factory=dict)
+    answers: dict[str, str] = Field(default_factory=dict)
+
+    @field_validator("confidence", mode="before")
+    @classmethod
+    def reject_invalid_confidence(cls, value: object) -> object:
+        return _reject_invalid_weight_input(value, allow_none=True)
+
+    @model_validator(mode="after")
+    def validate_canonical_profile(self) -> "PTSOnboardingProfile":
+        if self.schema_version != "2.0":
+            raise ValueError("Unsupported profile schema version")
+        if any(value is not None and (isinstance(value, bool) or not math.isfinite(value) or not 0 <= value <= 1)
+               for value in self.confidence.values()):
+            raise ValueError("Profile confidence must be finite and between zero and one")
+        if self.onboarding_metadata.execution_mode == "v2" and self.profile_revision is None:
+            raise ValueError("New onboarding profiles require a profile revision")
+        if self.onboarding_metadata.execution_mode == "v2" and self.initial_state.criterion_weights is None:
+            raise ValueError("New onboarding profiles require criterion weights")
+        if self.onboarding_metadata.execution_mode == "v2" and self.initial_state.activity_preferences is None:
+            raise ValueError("New onboarding profiles require activity preferences")
+        return self

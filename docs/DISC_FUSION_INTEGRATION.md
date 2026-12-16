@@ -20,10 +20,26 @@ flowchart LR
   A[DISC questionnaire and prompt] --> B[Scoring and Initial State]
   B --> C[PreferenceConstraintFusion]
   D[StructuredTravelRequest] --> C
-  C --> E[Fused IR 1.1] --> F[prepare_astor_input]
+  C --> E[Fused IR 1.2] --> F[prepare_astor_input]
 ```
 
 The source's `UserProfile` has a string ID, seven answers, DISC scores, five category weights, one global criterion vector, liked and disliked attributes, themes, and activity preferences. `PTSOnboardingProfile` is a separate v2 type with semantic preferences, confidence, and provenance. DISC scoring does not itself assign the five category weights in the v2 onboarding flow; the latter combines prompt and user allocation evidence.
+
+## Phase 2 production onboarding runtime
+
+### Phase 2.1 response compatibility and confidence semantics
+
+The legacy `POST /api/disc-onboarding` request (`answers` plus `preferences`) defaults to `response_profile_version: "1.0"`. Its HTTP `profile` is a derived legacy view with top-level `disc_profile`, `answers`, `initial_state`, `metadata`, and registration fields. The legacy `initial_state` keeps `category_weights`, `criterion_weights`, `liked_attributes`, `disliked_attributes`, `preferred_attraction_themes`, and `activity_preferences` at their original paths. The old six-field activity object is retained, including omission of the new optional food-experience count. A legacy caller may explicitly send `response_profile_version: "2.0"` for the canonical profile. Unsupported response versions fail before user provisioning. V2 onboarding requests return canonical Profile 2.0 as before. Both modes persist only the canonical schema 2.0 profile; legacy response fields are derived on read and do not duplicate the stored authority. `GET /api/disc-onboarding/profile/<id>` returns the canonical stored profile.
+
+The category coefficients remain prompt 0.25, explicit allocation 0.55, and preservation 0.20. Criterion coefficients remain prompt 0.30, tradeoff 0.60, and activity 0.10. Direct DISC score contribution to these weights is 0.0: DISC scores and preference-weight allocation are separate outputs. V2 `onboarding_metadata.confidence_semantics` is `heuristic_rule_score`; the existing confidence numbers are deterministic rule/evidence indicators without empirical calibration. Historical profiles use `unknown`. New provenance records normalized allocation, preserved categories, and prompt weight vectors to reproduce allocations without storing the raw prompt. Trip-specific constraint candidates remain null in persisted long-term preferences. Confidence does not scale utility.
+
+`POST /api/disc-onboarding` now sends all submissions through `build_canonical_profile()` and validates a `PTSOnboardingProfile` schema `2.0` before publishing JSON under `disc_profiles/<user_id>.json`. The Gemini demo obtains the actual v2 question definitions from `GET /api/disc-onboarding/quiz` and posts `{ "submission_id": "...", "onboarding": { ... } }`. The `onboarding` object contains the v2 prompt, DISC answers q1–q3, 100-point five-category allocation, two preserved categories, q6 criterion tradeoffs, q7 activity fields, and confirmation. The server allocates the numeric PTS user ID; the service sets that ID before v2 validation. The old `{ "answers": ..., "preferences": ..., "submission_id": ... }` request remains available for existing clients and is labeled `legacy_compatibility` in the resulting canonical profile. It runs the legacy questionnaire scorer through the same validation and persistence boundary, rather than becoming an independent profile format.
+
+The v2 category allocation is the existing 25% deterministic prompt evidence, 55% normalized user allocation, and 20% two-category preservation vector, unless an explicit override is supplied. Criterion allocation uses 30% deterministic prompt evidence, 60% q6 tradeoffs, and 10% q7 activity evidence, unless overridden. DISC q1–q3 produces DISC scores but contributes zero to these five-category or five-criterion weights. The prompt parser is deterministic and calls no LLM or external provider; provider timeout/retry and provider fallback are therefore not applicable. Invalid, incomplete, or unconfirmed v2 submissions fail validation and do not fall back by fabricating answers. The separate legacy request format is an explicit compatibility mode, not a fallback from failed v2 scoring.
+
+The canonical profile stores `schema_version`, `profile_revision`, `initial_state`, actual `confidence` where available, `provenance`, `metadata`, `onboarding_metadata`, `compatibility_metadata`, and available questionnaire answers. New profiles start at profile revision 0; replay of a `submission_id` returns the same profile, and provisioning does not replace an existing profile. Historical profiles have unknown revision and confidence when those facts were not stored. Read-time adaptation is deterministic and leaves their JSON untouched. Missing legacy criterion weights remain `null`, missing activity specialization remains `null`, and only the unambiguous singular category and `preference`/`cost` criterion aliases are mapped. Unknown identifiers, corrupt vectors, and future versions fail validation. The v2 prompt's trip constraints can be used in immediate preprocessing, but are cleared before long-term profile persistence. PTS memory is merged only into a transient Fusion input and stays identifiable from onboarding tags.
+
+Fusion receives validated initial priors and remains the only owner of trip-specific applicability and effective category renormalization. Phase 2 initially projected the global criterion vector to attractions only. Phase 3.1 extends canonical projection to other semantically applicable categories and adds shadow feature bindings for hotel rating, restaurant rating, and restaurant diversity; production PTS selection still consumes only its original attraction projection. `profile_revision` and actual allocation source/confidence flow into IR provenance. No selector weight semantics or ASTOR comparator changed. Ordinary session priority extraction, legacy handoff digest absence, and preview/session selector separation remain as documented limitations.
 
 ```mermaid
 flowchart LR
@@ -31,7 +47,7 @@ flowchart LR
   C[DISC JSON or legacy CSV memory] --> D[Profile adapter]
   B --> E[Fusion]
   D --> E
-  E --> F[IR 1.1] --> G[ASTOR handoff validator]
+  E --> F[IR 1.2] --> G[ASTOR handoff validator]
   G --> H[Legacy compatibility gate]
   H -->|supported| I[Existing retrieval, reranking, planner]
   H -->|blocked| J[Structured status and preserved IR]

@@ -2,15 +2,17 @@
 from __future__ import annotations
 
 import json
+from hashlib import sha256
 from typing import Any
 
-from pydantic import BaseModel, Field, ValidationError
+from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
 
 from app.disc_fusion.models.fusion import FusedPreferenceConstraintIR, HotelCenterBudgetException
 from app.disc_fusion.core.fusion_numeric import DISTANCE_TARGETS, DURATION_TARGETS, MONEY_TARGETS, UNITS, decimal_value
 
 
 class AstorInput(BaseModel):
+    model_config = ConfigDict(frozen=True)
     schema_version: str = "1.0"
     user_id: str | None = None
     request_id: str | None = None
@@ -19,6 +21,14 @@ class AstorInput(BaseModel):
     global_criterion_weights: dict[str, float] | None = None
     effective_category_criterion_weights: dict[str, dict[str, float]] = Field(default_factory=dict)
     criterion_resolution: dict[str, str] = Field(default_factory=dict)
+    snapshot_context: dict[str, Any] = Field(default_factory=dict)
+    normalization_metadata: dict[str, Any] = Field(default_factory=dict)
+    category_exclusion_reasons: dict[str, str] = Field(default_factory=dict)
+    criterion_binding: dict[str, dict[str, str]] = Field(default_factory=dict)
+    candidate_feature_status: str = "not_evaluated"
+    weight_provenance: dict[str, Any] = Field(default_factory=dict)
+    priority_policy: dict[str, Any] = Field(default_factory=dict)
+    preference_requirement_overlaps: list[dict[str, str]] = Field(default_factory=list)
     active_preferences: list[dict[str, Any]] = Field(default_factory=list)
     constraint_candidates: list[dict[str, Any]] = Field(default_factory=list)
     priority_evidence: list[dict[str, Any]] = Field(default_factory=list)
@@ -27,6 +37,31 @@ class AstorInput(BaseModel):
     decision_trace: list[dict[str, Any]] = Field(default_factory=list)
     readiness_status: str
     validation_errors: list[str] = Field(default_factory=list)
+    handoff_digest: str | None = None
+
+    def _content_hash(self) -> str:
+        payload = BaseModel.model_dump(self, mode="json")
+        payload["handoff_digest"] = None
+        canonical = json.dumps(payload, ensure_ascii=False, sort_keys=True, separators=(",", ":"), allow_nan=False)
+        return sha256(canonical.encode("utf-8")).hexdigest()
+
+    @model_validator(mode="after")
+    def valid_handoff_digest(self) -> "AstorInput":
+        if (self.snapshot_context.get("snapshot_id") is not None or self.handoff_digest is not None) and (
+            self.handoff_digest != self._content_hash()
+        ):
+            raise ValueError("handoff content changed or digest missing")
+        return self
+
+    def verify_handoff(self) -> None:
+        if (self.snapshot_context.get("snapshot_id") is not None or self.handoff_digest is not None) and (
+            self.handoff_digest != self._content_hash()
+        ):
+            raise ValueError("handoff content changed")
+
+    def model_dump(self, *args: Any, **kwargs: Any) -> dict[str, Any]:
+        self.verify_handoff()
+        return BaseModel.model_dump(self, *args, **kwargs)
 
     def to_json(self) -> str:
         return json.dumps(self.model_dump(mode="json"), ensure_ascii=False, sort_keys=True)
@@ -56,6 +91,7 @@ def prepare_astor_input(fused_ir: FusedPreferenceConstraintIR | dict[str, Any] |
     try:
         ir = (FusedPreferenceConstraintIR.from_json(fused_ir) if isinstance(fused_ir, str)
               else FusedPreferenceConstraintIR.model_validate(fused_ir))
+        ir.verify_snapshot()
     except (ValidationError, ValueError) as exc:
         return AstorInput(readiness_status="invalid_ir", validation_errors=[str(exc)])
     errors: list[str] = []
@@ -120,13 +156,20 @@ def prepare_astor_input(fused_ir: FusedPreferenceConstraintIR | dict[str, Any] |
     unresolved = [str(c.get("constraint_id")) for c in ir.constraint_candidates if c.get("guard") is not None
                   or c.get("modality_uncertainty") is not None or c.get("binding_status") == "pending"
                   or str(c.get("normalization_status", "")).startswith("unresolved")]
-    return AstorInput(user_id=ir.user_id, request_id=ir.request_id, normalized_trip_context=ir.trip_context,
-        effective_category_weights=ir.effective_category_weights, global_criterion_weights=ir.global_criterion_weights,
-        effective_category_criterion_weights=ir.effective_criterion_weights, criterion_resolution=ir.criterion_resolution,
-        active_preferences=[p for p in ir.effective_preferences if p.get("status") == "active"],
-        constraint_candidates=ir.constraint_candidates, priority_evidence=ir.priority_evidence,
-        conflict_report=ir.conflict_report, unresolved_references=unresolved,
-        decision_trace=[*ir.decision_trace, *(
+    payload = ir.to_dict()
+    draft = AstorInput.model_construct(user_id=ir.user_id, request_id=ir.request_id, normalized_trip_context=payload["trip_context"],
+        effective_category_weights=payload["effective_category_weights"], global_criterion_weights=payload["global_criterion_weights"],
+        effective_category_criterion_weights=payload["effective_criterion_weights"], criterion_resolution=payload["criterion_resolution"],
+        snapshot_context=payload["snapshot_context"], normalization_metadata=payload["normalization_metadata"],
+        category_exclusion_reasons=payload["category_exclusion_reasons"], criterion_binding=payload["criterion_binding"],
+        candidate_feature_status=payload["candidate_feature_status"], weight_provenance=payload["weight_provenance"],
+        priority_policy=payload["priority_policy"], preference_requirement_overlaps=payload["preference_requirement_overlaps"],
+        active_preferences=[p for p in payload["effective_preferences"] if p.get("status") == "active"],
+        constraint_candidates=payload["constraint_candidates"], priority_evidence=payload["priority_evidence"],
+        conflict_report=payload["conflict_report"], unresolved_references=unresolved,
+        decision_trace=[*payload["decision_trace"], *(
             {"decision": "unresolved", "requirement": identifier, "reason": "Guard needs evaluation"}
             for identifier in unsupported_guards
         )], readiness_status=status, validation_errors=errors)
+    return AstorInput.model_validate({**BaseModel.model_dump(draft, mode="json"),
+        "handoff_digest": draft._content_hash()})

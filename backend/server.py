@@ -64,6 +64,11 @@ class TravelPlanHandler(BaseHTTPRequestHandler):
 
             self._send_json({"questions": public_questions()})
             return
+        if parsed_path == "/api/disc-onboarding/quiz":
+            from app.disc_fusion.core.questionnaire import load_onboarding_quiz
+
+            self._send_json(load_onboarding_quiz())
+            return
         if parsed_path == "/api/progress":
             from urllib.parse import parse_qs
 
@@ -113,9 +118,23 @@ class TravelPlanHandler(BaseHTTPRequestHandler):
                 from app.disc_fusion.integration import provision_disc_user
 
                 payload = self._read_json()
-                result = provision_disc_user(payload["answers"], payload["preferences"],
-                    submission_id=payload["submission_id"],
-                    user_id=int(payload["user_id"]) if payload.get("user_id") is not None else None)
+                raw_identity = payload.get("user_id")
+                if raw_identity is not None and (isinstance(raw_identity, bool)
+                        or not isinstance(raw_identity, (int, str)) or not str(raw_identity).isdecimal()):
+                    raise ValueError("invalid PTS user_id")
+                identity = int(raw_identity) if raw_identity is not None else None
+                if "onboarding" in payload:
+                    result = provision_disc_user(submission_id=payload["submission_id"],
+                        user_id=identity, v2_submission=payload["onboarding"])
+                else:
+                    version = payload.get("response_profile_version", "1.0")
+                    if version not in {"1.0", "2.0"}:
+                        raise ValueError("Unsupported onboarding response profile version")
+                    result = provision_disc_user(payload["answers"], payload["preferences"],
+                        submission_id=payload["submission_id"], user_id=identity)
+                    if version == "1.0":
+                        from app.disc_fusion.core.profile_contract import legacy_response_view
+                        result = {**result, "profile": legacy_response_view(result["profile"])}
                 self._send_json(result)
             except (KeyError, ValueError) as exc:
                 self._send_json({"error": str(exc)}, status=HTTPStatus.BAD_REQUEST)

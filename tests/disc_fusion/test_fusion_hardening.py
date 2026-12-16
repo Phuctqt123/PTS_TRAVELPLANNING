@@ -174,7 +174,9 @@ def test_hierarchical_criteria_and_isolation():
     basic = fuse([])
     assert basic.global_criterion_weights == USER.initial_state.criterion_weights
     assert basic.criterion_resolution["attractions"] == "inherited_global"
-    assert basic.criterion_resolution["flights"] == "unavailable"
+    assert basic.criterion_resolution["flights"] == "projected_global"
+    assert basic.effective_criterion_weights["flights"]["diversity"] == 0
+    assert basic.criterion_binding["flights"]["rating"] == "unavailable"
     profile = USER.model_dump(mode="json")
     profile["initial_state"]["category_criterion_weights"] = {"flights": {"affordability": 0.7, "duration": 0.2, "schedule": 0.1}}
     original = deepcopy(profile)
@@ -200,7 +202,7 @@ def test_ir_roundtrip_legacy_and_handoff_validation():
     legacy["schema_version"] = "1.0"
     legacy.pop("global_criterion_weights")
     legacy.pop("criterion_resolution")
-    assert FusedPreferenceConstraintIR.model_validate(legacy).schema_version == "1.1"
+    assert FusedPreferenceConstraintIR.model_validate(legacy).schema_version == "1.2"
     assert prepare_astor_input(result).readiness_status == "ready_with_pending_data_binding"
     damaged = result.to_dict()
     damaged["constraint_candidates"][0]["evidence_references"] = ["requirement:absent"]

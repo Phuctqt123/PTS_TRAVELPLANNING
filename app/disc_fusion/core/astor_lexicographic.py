@@ -114,12 +114,28 @@ def rank_completed_plans(
     *,
     soft_tiers: list[list[str]] | None = None,
     weak_tier: list[str] | None = None,
-    price_first: bool = False,
+    price_first: bool | None = None,
     allow_provisional_modalities: bool = False,
 ) -> RankedPlans:
     """Use one tier by default for known soft constraints with no supplied order."""
+    handoff.verify_handoff()
     if handoff.readiness_status not in {"ready_for_formalization", "ready_with_pending_data_binding"}:
         raise ValueError(f"ASTOR handoff is {handoff.readiness_status}")
+
+    policy = handoff.priority_policy
+    if policy.get("status") == "explicit":
+        canonical_tiers = policy.get("ordered_tiers", [])
+        canonical_weak = policy.get("weak_tier", [])
+        canonical_price_first = policy.get("price_first", False)
+        if ((soft_tiers is not None and soft_tiers != canonical_tiers)
+                or (weak_tier is not None and weak_tier != canonical_weak)
+                or (price_first is not None and price_first != canonical_price_first)):
+            raise ValueError("priority policy conflict between IR and ranking arguments")
+        soft_tiers = canonical_tiers
+        weak_tier = canonical_weak
+        price_first = canonical_price_first
+    elif price_first is None:
+        price_first = False
 
     hard: list[Condition] = []
     soft: dict[str, Condition] = {}

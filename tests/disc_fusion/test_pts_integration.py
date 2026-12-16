@@ -30,7 +30,7 @@ def test_disc_onboarding_round_trip_and_no_profile_mutation(tmp_path):
     legacy = PreferenceProfile(user_id=77, likes=["beach"])
     adapted = profile_for_fusion(77, legacy, profile)
     result = prepare_fusion(_query(), 77, legacy, disc_profile=adapted, budget_scope="per_group")
-    assert result["ir"]["schema_version"] == "1.1"
+    assert result["ir"]["schema_version"] == "1.2"
     assert result["ir"]["user_id"] == "77"
     assert profile == original
 
@@ -101,7 +101,7 @@ def test_disc_modules_run_without_sibling_checkout(tmp_path):
             "from app.disc_fusion.core.preference_constraint_fusion import PreferenceConstraintFusion; "
             "u=generate_simulated_users(5,42)[0]; "
             "ir=PreferenceConstraintFusion().fuse(u, {'request_id':'isolated','user_id':u.user_id,'trip_context':{},'requirements':[]}); "
-            "assert ir.schema_version == '1.1'")
+            "assert ir.schema_version == '1.2'")
     env = {**os.environ, "PYTHONPATH": str(tmp_path), "PYTHONDONTWRITEBYTECODE": "1"}
     result = subprocess.run([sys.executable, "-c", code], cwd=tmp_path,
                             env=env, capture_output=True, text=True)

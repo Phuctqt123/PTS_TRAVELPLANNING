@@ -121,6 +121,7 @@ def finalize_onboarding(payload: OnboardingFinalizeRequest) -> PTSOnboardingProf
     )
     return PTSOnboardingProfile(
         user_id=payload.user_id,
+        profile_revision=0,
         initial_state=state,
         confidence=confidence,
         provenance={
@@ -135,6 +136,12 @@ def finalize_onboarding(payload: OnboardingFinalizeRequest) -> PTSOnboardingProf
                 "criterion": {"prompt": 0.30, "tradeoffs": 0.60, "activity": 0.10},
                 "disc_to_preference_contribution": 0.0,
             },
+            "normalized_category_allocation": allocation,
+            "preserved_categories": list(payload.preserved_categories),
+            "prompt_category_weights": prompt_analysis.provisional_category_weights,
+            "prompt_criterion_weights": prompt_analysis.provisional_criterion_weights,
+            "category_override_supplied": payload.category_override is not None,
+            "criterion_override_supplied": payload.criterion_override is not None,
             "prompt_explanations": prompt_analysis.evidence.explanations,
             "disc_explanations": disc_explanations,
             "criterion_tradeoff_explanations": tradeoff_explanations,
@@ -144,4 +151,9 @@ def finalize_onboarding(payload: OnboardingFinalizeRequest) -> PTSOnboardingProf
             "feedback_count": 0,
             "ready_for_pts": payload.user_confirmed,
         },
+        onboarding_metadata={"scoring_method": "prompt_quiz_fusion",
+            "scoring_version": quiz["version"], "execution_mode": "v2",
+            "fallback_status": "not_used", "validation_status": "validated",
+            "confidence_semantics": "heuristic_rule_score"},
+        answers=payload.disc_answers,
     )

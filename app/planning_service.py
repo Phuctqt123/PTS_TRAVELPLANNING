@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 import json
+from uuid import uuid4
 
 import pandas as pd
 
@@ -270,11 +271,12 @@ def plan_trip_disc_fusion(query_text: str, user_id: int = 1, top_k: int | None =
     query = translator.parse(query_text)
     preference_encoder = PreferenceEncoder()
     legacy_profile = merge_pts_memory(user_id, preference_encoder.encode(user_id))
+    session_id = uuid4().hex
     fusion = prepare_fusion(query, user_id, legacy_profile,
                             requirements=requirements,
                             excluded_categories=excluded_categories,
                             budget_scope=budget_scope,
-                            disc_profile=load_disc_profile(user_id))
+                            disc_profile=load_disc_profile(user_id), session_id=session_id, revision=0)
     if fusion["status"] in {"invalid_ir", "requires_clarification", "unsupported_legacy_execution"}:
         return {"mode": "disc_fusion", **fusion, "downstream_execution": "blocked"}
     # Pending soft references remain visible in the IR. The compatibility gate
@@ -293,7 +295,7 @@ def plan_trip_disc_fusion(query_text: str, user_id: int = 1, top_k: int | None =
     result = plan_trip(query_text, user_id, top_k, _prepared=prep)
     execution = ("completed" if all(result.itinerary.constraints_passed.values())
                  else "constraint_violation")
-    session = create_session(user_id=user_id, request_id=ir["request_id"], query_text=query_text,
+    session = create_session(session_id=session_id, user_id=user_id, request_id=ir["request_id"], query_text=query_text,
         query=query.model_dump(mode="json"), persistent_profile_snapshot=legacy_profile.model_dump(mode="json"),
         persistent_profile_reference=f"disc_profiles/{user_id}.json" if load_disc_profile(user_id) else None,
         structured_request=fusion["request"], fused_ir=ir,

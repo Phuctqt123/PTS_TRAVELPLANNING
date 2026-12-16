@@ -1,12 +1,12 @@
 # M3 integration readiness
 
-The session carries `FusedPreferenceConstraintIR` schema 1.1 and the full structured request. `prepare_astor_input()` remains a validation and handoff function; its `ready_for_formalization` and `ready_with_pending_data_binding` statuses do not claim solver feasibility. Legacy compatibility is a separate gate, and a planned itinerary still has its own constraint-check results. M3 can consume the session IR without rerunning DISC, reconstructing text modality from scores, or looking up the sibling source repository.
+The session carries `FusedPreferenceConstraintIR` schema 1.2 (with an in-memory 1.0/1.1 adapter) and the full structured request. `prepare_astor_input()` remains a validation and handoff function; its `ready_for_formalization` and `ready_with_pending_data_binding` statuses do not claim solver feasibility. Legacy compatibility is a separate gate, and a planned itinerary still has its own constraint-check results. M3 can consume the session IR without rerunning DISC, reconstructing text modality from scores, or looking up the sibling source repository.
 
 ```mermaid
 flowchart LR
   A[Persistent DISC or PTS profile] --> C[Preference–Constraint Fusion]
   B[Structured request with evidence] --> C
-  C --> D[Full IR 1.1 in Trip Session]
+  C --> D[Full IR 1.2 in Trip Session]
   D --> E[prepare_astor_input]
   E -.-> F[Future M3 formalization]
   F -.-> G[Future binding and CP-SAT compilation]

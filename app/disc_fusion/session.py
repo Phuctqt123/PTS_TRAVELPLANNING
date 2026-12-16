@@ -7,6 +7,8 @@ shared transactional store.
 from __future__ import annotations
 
 from contextlib import contextmanager
+from hashlib import sha256
+import json
 from pathlib import Path
 from threading import RLock
 from uuid import uuid4
@@ -14,6 +16,7 @@ from uuid import uuid4
 from pydantic import BaseModel, Field
 
 from app.config import settings
+from app.disc_fusion.models.fusion import FusedPreferenceConstraintIR
 
 
 class TripSessionState(BaseModel):
@@ -30,6 +33,7 @@ class TripSessionState(BaseModel):
     handoff_status: str
     legacy_execution_status: str
     explicit_requirements: list[dict] = Field(default_factory=list)
+    preprocessing_view: dict | None = None
     excluded_categories: list[str] = Field(default_factory=list)
     budget_scope: str | None = None
     top_k: int
@@ -63,7 +67,7 @@ def _path(session_id: str) -> Path:
 
 def create_session(**values: object) -> TripSessionState:
     with _lock:
-        state = TripSessionState(session_id=uuid4().hex, **values)
+        state = TripSessionState(session_id=values.pop("session_id", None) or uuid4().hex, **values)
         _write(state)
         return state
 
@@ -71,6 +75,7 @@ def create_session(**values: object) -> TripSessionState:
 def load_session(session_id: str, user_id: int | None = None) -> TripSessionState:
     with _lock:
         state = TripSessionState.model_validate_json(_path(session_id).read_text(encoding="utf-8"))
+        _validate_snapshot(state)
         if user_id is not None and state.user_id != user_id:
             raise ValueError("session user mismatch")
         return state
@@ -85,7 +90,31 @@ def save_session(state: TripSessionState, expected_revision: int) -> TripSession
         return state
 
 
+def _validate_snapshot(state: TripSessionState) -> None:
+    ir = FusedPreferenceConstraintIR.model_validate(state.fused_ir)
+    ir.verify_snapshot()
+    if ir.request_id != state.request_id or (ir.snapshot_context.session_id is not None
+            and ir.snapshot_context.session_id != state.session_id):
+        raise ValueError("session and IR identity mismatch")
+    if ir.snapshot_context.revision is not None and ir.snapshot_context.revision > state.revision:
+        raise ValueError("IR revision exceeds session revision")
+    if state.preprocessing_view is not None:
+        view = state.preprocessing_view
+        digest = view.get("view_digest")
+        content = {k: v for k, v in view.items() if k != "view_digest"}
+        expected = sha256(json.dumps(content, ensure_ascii=False, sort_keys=True,
+            separators=(",", ":"), allow_nan=False).encode("utf-8")).hexdigest()
+        if (view.get("session_id") != state.session_id or
+            view.get("request_id") != state.request_id or
+            view.get("revision") != state.revision or
+            view.get("ir_snapshot_id") != ir.snapshot_context.snapshot_id or
+            view.get("planning_context", {}).get("ir_snapshot_id") != ir.snapshot_context.snapshot_id or
+            digest != expected):
+            raise ValueError("preprocessing view and IR identity mismatch")
+
+
 def _write(state: TripSessionState) -> None:
+    _validate_snapshot(state)
     path = _path(state.session_id)
     path.parent.mkdir(parents=True, exist_ok=True)
     temp = path.parent / f".{state.session_id}.{uuid4().hex}.tmp"

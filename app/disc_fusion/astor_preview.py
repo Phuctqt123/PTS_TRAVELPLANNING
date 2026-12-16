@@ -66,10 +66,24 @@ class PreparedAstorPreview:
 
     @property
     def ranking_arguments(self) -> dict:
+        self.handoff.verify_handoff()
+        policy = self.handoff.priority_policy
+        legacy = {"soft_tiers": self.annotations.higher_soft_tiers,
+                  "weak_tier": self.annotations.weak_tier,
+                  "price_first": self.annotations.price_first}
+        if not policy or policy.get("status") == "legacy_unavailable":
+            ordering = legacy
+        else:
+            ordering = {"soft_tiers": policy.get("ordered_tiers", []),
+                        "weak_tier": policy.get("weak_tier", []),
+                        "price_first": policy.get("price_first", False)}
+            evidence = policy.get("evidence_references", [])
+            cited = self.annotations.priority_evidence
+            if ordering != legacy or ((ordering["soft_tiers"] or ordering["price_first"])
+                    and cited not in evidence and f"text:{cited}" not in evidence):
+                raise ValueError("priority policy conflict between IR and legacy annotations")
         return {
-            "soft_tiers": self.annotations.higher_soft_tiers,
-            "weak_tier": self.annotations.weak_tier,
-            "price_first": self.annotations.price_first,
+            **ordering,
             "allow_provisional_modalities": bool(self.annotations.ambiguous_modalities()),
         }
 
@@ -165,6 +179,10 @@ def prepare_astor_preview(request: AstorPreviewRequest, *, model: JsonModel | No
         trip_context={"destination": query.destination, "duration_days": query.days,
                       "party_size": query.occupancy, "start_date": query.depart_date},
         requirements=requirements,
+        priority_policy={"ordered_tiers": annotations.higher_soft_tiers,
+            "weak_tier": annotations.weak_tier, "price_first": annotations.price_first,
+            "evidence_references": [f"text:{annotations.priority_evidence}"] if annotations.priority_evidence else [],
+            "status": "explicit" if annotations.higher_soft_tiers or annotations.price_first else "unspecified"},
     )
     legacy = merge_pts_memory(request.user_id, PreferenceProfile(user_id=request.user_id))
     profile = profile_for_fusion(request.user_id, legacy, load_disc_profile(request.user_id))

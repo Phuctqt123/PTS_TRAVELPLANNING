@@ -171,6 +171,8 @@ def test_session_lifecycle_and_isolation(monkeypatch):
     state = TripSessionState.model_validate(first["session"])
     original_ir = deepcopy(state.fused_ir)
     assert state.revision == 0
+    assert original_ir["snapshot_context"]["session_id"] == state.session_id
+    assert original_ir["snapshot_context"]["revision"] == 0
     assert load_session(state.session_id, 1).fused_ir == original_ir
     with pytest.raises(ValueError):
         load_session(state.session_id, 2)
@@ -186,6 +188,7 @@ def test_session_lifecycle_and_isolation(monkeypatch):
     assert selected["session"]["fused_ir"] == original_ir
     assert captured["session_id"] == state.session_id
     assert captured["effective_category_weights"] == original_ir["effective_category_weights"]
+    assert captured["effective_criterion_weights"] == {}
     with pytest.raises(ValueError, match="stale"):
         tournament(state.session_id, 1, 0)
     winner_plan = next(p for p in selected["options"] if p["label"] == selected["tournament"]["winner"])
@@ -224,6 +227,9 @@ def test_changed_mandatory_requirement_blocks_and_revision_advances():
     changed = change_requirements(state["session_id"], 1, 0, requirements)
     assert changed["status"] == "requires_clarification"
     assert changed["session"]["revision"] == 1
+    assert changed["session"]["fused_ir"]["snapshot_context"]["session_id"] == state["session_id"]
+    assert changed["session"]["fused_ir"]["snapshot_context"]["revision"] == 1
+    assert changed["session"]["fused_ir"]["snapshot_context"]["snapshot_id"] != state["fused_ir"]["snapshot_context"]["snapshot_id"]
     with pytest.raises(ValueError):
         tournament(state["session_id"], 1, 1)
 

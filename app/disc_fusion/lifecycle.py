@@ -2,9 +2,16 @@
 from __future__ import annotations
 
 from app.disc_fusion.integration import effective_pts_profile, load_disc_profile, prepare_fusion
+from app.disc_fusion.models.fusion import FusedPreferenceConstraintIR
 from app.disc_fusion.session import load_session, save_session, session_transaction
 from app.modules.plan_selector import PlanSelector
 from app.schemas.travel import Itinerary, PreferenceProfile, TravelQuery
+
+
+def _selector_criterion_view(ir: dict) -> dict:
+    """Preserve the selector's pre-3.1 prompt shape as Fusion IR expands."""
+    return {category: vector for category, vector in ir["effective_criterion_weights"].items()
+        if ir["criterion_resolution"].get(category) != "projected_global"}
 
 
 def _prepared(state):
@@ -42,11 +49,12 @@ def tournament(session_id: str, user_id: int, revision: int) -> dict:
             selection = {"status": "no_baseline_compliant_option"}
         else:
             selector = PlanSelector()
+            ir = FusedPreferenceConstraintIR.model_validate(state.fused_ir).to_dict()
             selector.context = {"session_id": state.session_id, "request_id": state.request_id,
-                "active_preferences": [p for p in state.fused_ir["effective_preferences"] if p["status"] == "active"],
-                "effective_category_weights": state.fused_ir["effective_category_weights"],
-                "effective_criterion_weights": state.fused_ir["effective_criterion_weights"],
-                "constraint_candidates": state.fused_ir["constraint_candidates"]}
+                "active_preferences": [p for p in ir["effective_preferences"] if p["status"] == "active"],
+                "effective_category_weights": ir["effective_category_weights"],
+                "effective_criterion_weights": _selector_criterion_view(ir),
+                "constraint_candidates": ir["constraint_candidates"]}
             selection = selector.round_robin(prep.query, compliant)
             state.status = "tournament"
         state.options = options["options"]
@@ -125,7 +133,8 @@ def change_requirements(session_id: str, user_id: int, revision: int, requiremen
         fusion = prepare_fusion(query, user_id, legacy, requirements=requirements,
                                 excluded_categories=state.excluded_categories,
                                 budget_scope=state.budget_scope,
-                                disc_profile=load_disc_profile(user_id))
+                                disc_profile=load_disc_profile(user_id),
+                                session_id=state.session_id, revision=state.revision + 1)
         lock_categories = {"hotel": "accommodation", "restaurants": "restaurants",
                            "attractions": "attractions", "flight": "flights", "return_flight": "flights"}
         conflicts = [r.get("id") for r in requirements if r.get("modality") in {"must", "must_not"}

@@ -46,18 +46,54 @@ $("start").addEventListener("click", async () => {
   if (!$("query").value.trim()) { $("runStatus").textContent = "Nhập prompt trước."; $("outputs").hidden = false; return; }
   $("start").disabled = true;
   try {
-    const data = await api("/api/disc-questionnaire");
+    const data = await api("/api/disc-onboarding/quiz");
     questions = data.questions || [];
-    if (questions.length !== 7) throw new Error("DISC questionnaire phải có 7 câu.");
+    if (questions.length !== 7) throw new Error("DISC onboarding quiz phải có 7 câu.");
     const form = $("discForm");
     form.replaceChildren();
     for (const question of questions) {
       const block = document.createElement("div"); block.className = "question";
       const title = document.createElement("strong"); title.textContent = `${question.id}. ${question.text}`; block.append(title);
-      for (const option of question.options) {
+      const choice = (name, type, value, description) => {
         const label = document.createElement("label");
-        const input = document.createElement("input"); input.type = "radio"; input.name = question.id; input.value = option.id; input.required = true;
-        label.append(input, document.createTextNode(`${option.id}. ${option.text}`)); block.append(label);
+        const input = document.createElement("input");
+        input.type = type; input.name = name; input.value = value;
+        if (type === "radio") input.required = true;
+        label.append(input, document.createTextNode(description)); block.append(label);
+      };
+      if (question.input_type === "single_choice" || question.input_type === "multi_choice") {
+        for (const option of question.options) choice(question.id,
+          question.input_type === "single_choice" ? "radio" : "checkbox", option.id, option.text);
+      } else if (question.input_type === "allocation") {
+        for (const field of question.fields) {
+          const label = document.createElement("label"); label.textContent = `${field} (0–100)`;
+          const input = document.createElement("input"); input.type = "number"; input.name = `allocation_${field}`;
+          input.min = "0"; input.max = "100"; input.step = "1"; input.required = true;
+          label.append(input); block.append(label);
+        }
+      } else if (question.input_type === "tradeoff_matrix") {
+        for (const tradeoff of question.tradeoffs) {
+          const title = document.createElement("p"); title.textContent = tradeoff.id; block.append(title);
+          choice(tradeoff.id, "radio", "left", tradeoff.left.text);
+          choice(tradeoff.id, "radio", "right", tradeoff.right.text);
+        }
+      } else if (question.input_type === "structured") {
+        for (const [field, options] of Object.entries(question.fields)) {
+          const label = document.createElement("label"); label.textContent = field;
+          let input;
+          if (Array.isArray(options)) {
+            input = document.createElement("select");
+            const blank = document.createElement("option"); blank.value = ""; blank.textContent = "Chọn"; input.append(blank);
+            for (const value of options) {
+              const option = document.createElement("option"); option.value = value; option.textContent = value; input.append(option);
+            }
+            input.required = true;
+          } else {
+            input = document.createElement("input"); input.type = "number";
+            input.min = String(options.min); input.max = String(options.max);
+          }
+          input.name = `activity_${field}`; label.append(input); block.append(label);
+        }
       }
       form.append(block);
     }
@@ -69,18 +105,31 @@ $("start").addEventListener("click", async () => {
 
 $("discForm").addEventListener("submit", async (event) => {
   event.preventDefault();
-  const answers = {};
-  for (const question of questions) {
-    const selected = $("discForm").querySelector(`input[name="${question.id}"]:checked`);
-    if (!selected) { alert(`Trả lời ${question.id} trước.`); return; }
-    answers[question.id] = selected.value;
+  const form = $("discForm");
+  const disc_answers = {};
+  for (const id of ["q1", "q2", "q3"]) disc_answers[id] = form.querySelector(`input[name="${id}"]:checked`)?.value;
+  const category_allocation = {};
+  for (const field of questions.find((q) => q.id === "q4").fields) {
+    category_allocation[field] = Number(form.elements[`allocation_${field}`].value);
   }
+  const preserved_categories = [...form.querySelectorAll('input[name="q5"]:checked')].map((item) => item.value);
+  const criterion_tradeoffs = {};
+  for (const item of questions.find((q) => q.id === "q6").tradeoffs) {
+    criterion_tradeoffs[item.id] = form.querySelector(`input[name="${item.id}"]:checked`)?.value;
+  }
+  const activity = {};
+  for (const [field, spec] of Object.entries(questions.find((q) => q.id === "q7").fields)) {
+    const value = form.elements[`activity_${field}`].value;
+    activity[field] = Array.isArray(spec) ? value : value === "" ? null : Number(value);
+  }
+  const onboarding = { prompt: $("query").value.trim(), disc_answers, category_allocation,
+    preserved_categories, criterion_tradeoffs, activity, user_confirmed: true };
   submissionId ||= crypto.randomUUID();
   const button = $("discForm").querySelector("button[type=submit]"); button.disabled = true;
   $("outputs").hidden = false; $("runStatus").className = "muted";
   $("runStatus").textContent = "Đang tạo DISC profile và chạy Fusion…";
   try {
-    const onboard = await api("/api/disc-onboarding", { answers, preferences: {}, submission_id: submissionId });
+    const onboard = await api("/api/disc-onboarding", { onboarding, submission_id: submissionId });
     $("discOutput").textContent = JSON.stringify({ user_id: onboard.user_id, ...onboard.profile }, null, 2);
     const result = await api("/api/plan", {
       query: $("query").value.trim(), user_id: onboard.user_id, top_k: Number($("topK").value || 15),
