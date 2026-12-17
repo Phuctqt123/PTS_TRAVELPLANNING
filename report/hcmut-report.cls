@@ -85,42 +85,53 @@
 \fancypagestyle{plain}{}
 
 % ---- Cover page ----------------------------------------------------------
-\newcommand{\@coverrow}[2]{\ifx#2\@empty\else\textbf{#1} & #2\\\fi}
+% Layout of the original Prism cover: double frame, university lines, logo,
+% course name, title, major, THESIS COMMITTEE block with ---o0o--- separator,
+% place and date. Positions are measured from the top-left corner of the
+% A4 page (595 x 842 pt) so the page does not depend on text flow.
+\newcommand{\hcmut@at}[4]{% x, y (pt from top-left), font, content
+  \node[anchor=north, inner sep=0pt, align=center, font=#3] at
+    ([xshift=#1pt, yshift=-#2pt]current page.north west) {#4};}
+\newcommand{\hcmut@row}[2]{\ifx#2\@empty\else
+  \makebox[100pt][l]{#1} & #2\\\fi}
 \newcommand{\coverpage}{%
   \pagenumbering{Alph}%
   \begin{titlepage}
-  \newgeometry{margin=2cm}
+  \thispagestyle{empty}%
+  \setstretch{1}%
   \begin{tikzpicture}[remember picture,overlay]
-    \draw[line width=1.2pt,color=blue!55!black]
-      ([xshift=1.2cm,yshift=-1.2cm]current page.north west) rectangle
-      ([xshift=-1.2cm,yshift=1.2cm]current page.south east);
+    \draw[line width=1.6pt]
+      ([xshift=26pt,yshift=-34pt]current page.north west) rectangle
+      ([xshift=-26pt,yshift=26pt]current page.south east);
+    \draw[line width=0.5pt]
+      ([xshift=31pt,yshift=-39pt]current page.north west) rectangle
+      ([xshift=-31pt,yshift=31pt]current page.south east);
+    \hcmut@at{326}{123}{\fontsize{12.5}{12.5}\selectfont}{%
+      Vietnam National University Ho Chi Minh City\\University of Technology}
+    \hcmut@at{326}{156}{\fontsize{12.5}{14}\selectfont}{Faculty of Computer Science and Engineering}
+    \hcmut@at{326}{200}{}{\includegraphics[height=94pt]{hcmut.png}}
+    \hcmut@at{326}{347}{\bfseries\fontsize{14.75}{23}\selectfont}{%
+      \parbox{200pt}{\centering\MakeUppercase{\@coursename}}}
+    \hcmut@at{326}{419}{\bfseries\fontsize{19.9}{30}\selectfont}{%
+      \parbox{400pt}{\centering\@title}}
+    \hcmut@at{326}{507}{\fontsize{11.7}{14}\selectfont}{Major: \@major}
+    \node[anchor=north west, inner sep=0pt, font=\fontsize{11.75}{14}\selectfont] at
+      ([xshift=122pt, yshift=-548pt]current page.north west) {%
+      \renewcommand{\arraystretch}{1.46}%
+      \begin{tabular}{@{}l@{}}
+        \textbf{THESIS COMMITTEE:}\\[-1pt]
+        \hspace{46pt}\begin{tabular}{@{}l@{}p{216pt}@{}}
+          \hcmut@row{SUPERVISOR 1:}{\@supervisorone}
+          \hcmut@row{SUPERVISOR 2:}{\@supervisortwo}
+          \multicolumn{2}{@{}c@{}}{\rule{0pt}{17pt}---o0o---}\\
+          \hcmut@row{STUDENT 1:}{\@studentone}
+          \hcmut@row{STUDENT 2:}{\@studenttwo}
+          \hcmut@row{STUDENT 3:}{\@studentthree}
+        \end{tabular}
+      \end{tabular}};
+    \hcmut@at{326}{757}{\fontsize{12}{14}\selectfont}{Ho Chi Minh City, \ \@reporttime}
   \end{tikzpicture}%
-  \centering
-  \vspace*{1.2cm}
-  {\bfseries\large VIETNAM NATIONAL UNIVERSITY -- HO CHI MINH CITY\\[2pt]
-   HO CHI MINH CITY UNIVERSITY OF TECHNOLOGY\\[2pt]
-   FACULTY OF COMPUTER SCIENCE AND ENGINEERING\par}
-  \vspace{0.8cm}
-  \includegraphics[width=3cm]{hcmut.png}\par
-  \vspace{0.8cm}
-  {\bfseries\Large \MakeUppercase{\@major}\par}
-  \vspace{0.3cm}\rule{\linewidth}{0.4pt}\par\vspace{0.5cm}
-  {\bfseries\Large \MakeUppercase{\@coursename}\par}
-  \vspace{0.7cm}
-  {\bfseries\LARGE\setstretch{1.15}\@title\par}
-  \vspace{0.6cm}\rule{\linewidth}{0.4pt}\par\vspace{0.8cm}
-  {\large
-  \begin{tabular}{@{}l@{\hspace{1.2em}}l@{}}
-    \textbf{Supervisor:} & \@supervisorone\\
-    \ifx\@supervisortwo\@empty\else & \@supervisortwo\\\fi
-    \textbf{Students:} & \@studentone\\
-    \ifx\@studenttwo\@empty\else & \@studenttwo\\\fi
-    \ifx\@studentthree\@empty\else & \@studentthree\\\fi
-  \end{tabular}\par}
-  \vfill
-  {\bfseries HO CHI MINH CITY, \MakeUppercase{\@reporttime}\par}
-  \vspace*{0.8cm}
+  \null
   \end{titlepage}%
-  \restoregeometry
   \pagenumbering{arabic}}
 \AtEndOfClass{\RequirePackage{tikz}}
