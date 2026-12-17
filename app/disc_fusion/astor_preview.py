@@ -20,7 +20,6 @@ from app.disc_fusion.integration import effective_pts_profile, load_disc_profile
 from app.disc_fusion.models.fusion import FusedPreferenceConstraintIR, StructuredTravelRequest
 from app.modules.plan_selector import _composite_score
 from app.schemas.travel import Itinerary, PreferenceProfile, TravelQuery
-from app.utils.geo import CITY_CENTERS, haversine_km
 
 
 class PreviewTrip(BaseModel):
@@ -46,6 +45,7 @@ class AstorPreviewRequest(BaseModel):
     use_model: bool = False
     distance_metric: Literal["pts_sightseeing_route_estimate"] | None = None
     hotel_center_metric: Literal["pts_straight_line"] | None = None
+    generation: Literal["legacy", "astor"] = "legacy"
 
     @model_validator(mode="after")
     def one_annotation_source(self) -> "AstorPreviewRequest":
@@ -88,59 +88,24 @@ class PreparedAstorPreview:
         }
 
 
-def _known_coordinates(lat: float, lon: float) -> bool:
-    return -90 <= lat <= 90 and -180 <= lon <= 180 and (lat, lon) != (0, 0)
-
-
 def _candidate_facts(
     label: str,
     itinerary: Itinerary,
     exchange_rate: Decimal,
     request: AstorPreviewRequest,
 ) -> CandidateFacts:
-    attractions = [attraction for day in itinerary.days for attraction in day.attractions]
-    hotels = [day.hotel for day in itinerary.days]
-    hotel_distance = None
-    center = CITY_CENTERS.get(itinerary.query.destination)
-    if request.hotel_center_metric == "pts_straight_line" and center is not None and all(hotels):
-        locations = {(h.hotel_id, h.lat, h.lon) for h in hotels}
-        if len(locations) == 1:
-            _, lat, lon = next(iter(locations))
-            if _known_coordinates(lat, lon):
-                hotel_distance = haversine_km(*center, lat, lon)
-    distance = None
-    if request.distance_metric == "pts_sightseeing_route_estimate" and all(hotels) and all(
-        _known_coordinates(item.lat, item.lon) for item in [*hotels, *attractions]
-    ):
-        distance = itinerary.total_travel_distance_km
-    return CandidateFacts(
-        candidate_id=label, total_cost_vnd=Decimal(str(itinerary.total_cost)) * exchange_rate,
-        distance_km=distance, hotel_center_distance_km=hotel_distance,
-        visit_types={tag for item in attractions for tag in item.tags},
-        cuisines={meal.cuisine for day in itinerary.days
-                  for meal in (day.breakfast, day.lunch, day.dinner) if meal is not None},
-    )
+    from app.disc_fusion.astor_planning import itinerary_facts
+
+    return itinerary_facts(label, itinerary, exchange_rate, distance_metric=request.distance_metric,
+                           hotel_center_metric=request.hotel_center_metric)
 
 
 def _resolve_ambiguous_winner(
     ranked: RankedPlans, pending: dict[str, str],
 ) -> tuple[str | None, list[dict[str, str]]]:
-    winner = ranked.winner
-    if winner is None or not pending:
-        return winner, []
-    best_score = ranked.scores[winner]
-    shared = [
-        label for label, score in ranked.scores.items()
-        if score == best_score and not pending.keys() & set(ranked.violated_soft[label])
-    ]
-    if shared:
-        return min(shared), []
-    questions = [
-        {"constraint_id": identifier, "evidence_span": pending[identifier],
-         "question": f"Is this mandatory or a preference? “{pending[identifier]}”"}
-        for identifier in ranked.violated_soft[winner] if identifier in pending
-    ]
-    return None, questions
+    from app.disc_fusion.astor_planning import resolve_ambiguous_winner
+
+    return resolve_ambiguous_winner(ranked, pending)
 
 
 def prepare_astor_preview(request: AstorPreviewRequest, *, model: JsonModel | None = None) -> PreparedAstorPreview:
@@ -212,6 +177,23 @@ def preview_astor_trip(request: AstorPreviewRequest, *, model: JsonModel | None 
     prep = _prepare(request.query, request.user_id, request.top_k, query_override=query,
                     profile_override=effective, weights_override=weights,
                     query_source_override="structured preview trip", profile_source_override="stored memory")
+    if request.generation == "astor":
+        from app.disc_fusion.astor_planning import generate_astor_options
+        from app.disc_fusion.core.astor_execution import compile_astor
+
+        arguments = prepared.ranking_arguments
+        compiled = compile_astor(handoff, **arguments)
+        result = generate_astor_options(
+            prep, compiled, arguments, distance_metric=request.distance_metric,
+            hotel_center_metric=request.hotel_center_metric, pending=pending,
+        )
+        result.update({
+            "ambiguous_modalities": pending, "handoff": handoff.model_dump(mode="json"),
+            "annotation_source": "model" if request.use_model else "supplied",
+            "priority_evidence": annotations.priority_evidence, "price_first": annotations.price_first,
+            "search_budget_vnd": prepared.search_budget_vnd,
+        })
+        return result
     options = generate_tournament_options(request.query, request.user_id, request.top_k, _prepared=prep)["options"]
     facts = []
     baseline_rejections = {}
@@ -237,6 +219,7 @@ def preview_astor_trip(request: AstorPreviewRequest, *, model: JsonModel | None 
     return {
         "status": ("requires_clarification" if clarifications else
                    "selected" if winner else "no_verified_candidate"),
+        "generation": "legacy",
         "winner": winner,
         "ambiguous_modalities": pending,
         "clarifications": clarifications,

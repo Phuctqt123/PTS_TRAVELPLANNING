@@ -274,7 +274,7 @@ class TravelPlanHandler(BaseHTTPRequestHandler):
             if payload.get("session_id"):
                 from app.disc_fusion.lifecycle import tournament
                 self._send_json(tournament(str(payload["session_id"]), int(payload["user_id"]),
-                    int(payload["revision"])))
+                    int(payload["revision"]), selector=str(payload.get("selector") or "legacy")))
                 return
             query = str(payload.get("query", "")).strip()
             if not query:

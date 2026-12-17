@@ -40,6 +40,8 @@ class TripSessionState(BaseModel):
     current_plan: dict | None = None
     options: list[dict] = Field(default_factory=list)
     tournament_result: dict | None = None
+    selector: str = "legacy"
+    astor_result: dict | None = None
     approved_component_locks: dict[str, list[int]] = Field(default_factory=dict)
     feedback_history: list[dict] = Field(default_factory=list)
     revision: int = 0

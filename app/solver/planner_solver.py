@@ -50,6 +50,7 @@ class PlannerSolver:
         weights: dict[str, float] | None = None,
         locked: dict[str, list[int]] | None = None,
         max_daily_attractions: int | None = None,
+        astor: dict | None = None,
     ) -> Itinerary:
         """Lập lịch trình.
 
@@ -57,6 +58,8 @@ class PlannerSolver:
         ``hotel`` (1 id), ``restaurants`` (danh sách id theo đúng thứ tự bữa), ``attractions`` (danh sách id).
         Thành phần bị khoá được giữ nguyên dù đổi chiến lược / trọng số / exclude.
         ``max_daily_attractions``: ghi đè trần số điểm tham quan mỗi ngày (mặc định lấy từ settings).
+        ``astor``: chỉ thị ASTOR đã biên dịch (``AstorDirectives.solver_view()``). Mặc định ``None``
+        để luồng cũ không đổi.
         """
         weights = weights or {}
         locked = {k: list(v) for k, v in (locked or {}).items() if v}
@@ -86,7 +89,7 @@ class PlannerSolver:
             candidates.get("restaurants", pd.DataFrame()), locked.get("restaurants")
         ) or self._pick_restaurants(
             candidates.get("restaurants", pd.DataFrame()), query.days, query.cuisine, strategy, exclude.get("restaurant"), weights,
-            profile=profile,
+            profile=profile, astor=astor,
         )
         locked_attraction_rows = self._locked_attraction_rows(
             candidates.get("attractions", pd.DataFrame()), locked.get("attractions")
@@ -104,6 +107,7 @@ class PlannerSolver:
             return_flight=return_flight,
             weights=weights,
             daily_cap=daily_cap,
+            astor=astor,
         )
         if locked_attraction_rows:
             self.last_solver_info = {
@@ -176,6 +180,7 @@ class PlannerSolver:
         candidates: dict[str, pd.DataFrame],
         strategy: str,
         exclude: dict[str, set[int]],
+        astor: dict | None = None,
     ) -> Itinerary:
         """Tạo lại plan, giữ nguyên chiến lược nhưng loại bỏ các lựa chọn bị từ chối.
 
@@ -183,7 +188,7 @@ class PlannerSolver:
         (đã được người dùng duyệt), còn category bị từ chối sẽ được thay bằng
         lựa chọn tốt kế tiếp.
         """
-        return self.solve(query, profile, candidates, strategy=strategy, exclude=exclude)
+        return self.solve(query, profile, candidates, strategy=strategy, exclude=exclude, astor=astor)
 
     # ----- Geo: gom điểm theo cụm & tính quãng đường -----
 
@@ -267,6 +272,7 @@ class PlannerSolver:
         return_flight: Flight | None = None,
         weights: dict[str, float] | None = None,
         daily_cap: int | None = None,
+        astor: dict | None = None,
     ) -> list[dict[str, Any]]:
         self.last_solver_info = {"path": "empty", "status": "EMPTY", "wall_time_s": 0.0, "n_vars": 0}
         if attractions.empty:
@@ -274,10 +280,22 @@ class PlannerSolver:
         daily_cap = int(daily_cap or settings.max_daily_attractions)
         weights = weights or {}
         exclude_ids = exclude_ids or set()
+        astor = astor or {}
+        require_tags = [str(tag).casefold() for tag in astor.get("require_tags", [])]
+        forbid_tags = {str(tag).casefold() for tag in astor.get("forbid_tags", [])}
+        soft_tag_tiers = astor.get("soft_tag_tiers", [])
+        lexicographic = bool(require_tags or soft_tag_tiers or astor.get("price_first"))
         pool = attractions
         if exclude_ids and "attraction_id" in attractions.columns:
             filtered = attractions[~attractions["attraction_id"].isin(exclude_ids)]
             pool = filtered
+        if forbid_tags and "tags" in pool.columns:
+            # ASTOR must_not: loại hẳn khỏi tập ứng viên, kể cả khi bổ sung cho đủ ngày.
+            pool = pool[~pool["tags"].map(lambda value: bool(self._row_tags(value) & forbid_tags))]
+            if pool.empty:
+                self.last_solver_info = {"path": "empty", "status": "EMPTY_AFTER_ASTOR_FILTER",
+                                         "wall_time_s": 0.0, "n_vars": 0}
+                return []
         base_cost = query.occupancy * ((flight.price if flight else 0.0) + (return_flight.price if return_flight else 0.0))
         base_cost += hotel.price_per_night * max(query.days - 1, 0) if hotel else 0.0
         base_cost += query.occupancy * sum(item.estimated_price for item in restaurants)
@@ -289,7 +307,10 @@ class PlannerSolver:
         min_needed = min(len(pool), query.days * settings.min_daily_attractions)
 
         # Chiến lược "đi lại tối ưu": chọn cụm điểm gần nhau quanh khách sạn.
-        if strategy == "time_distance_efficient" and hotel is not None and not (hotel.lat == 0.0 and hotel.lon == 0.0):
+        # Khi ASTOR có điều kiện bắt buộc / ưu tiên về loại điểm, heuristic địa lý không bảo đảm được
+        # các điều kiện đó nên mọi chiến lược đều đi qua CP-SAT.
+        if (strategy == "time_distance_efficient" and not lexicographic
+                and hotel is not None and not (hotel.lat == 0.0 and hotel.lon == 0.0)):
             started = time.perf_counter()
             geo = self._pick_attractions_geo(pool, hotel, budget_left, limit)
             if geo:
@@ -317,18 +338,26 @@ class PlannerSolver:
                 score = int(self._attraction_value(row, profile, strategy) * 1000)
                 cost_penalty = int(float(row.price) * cost_weight)
                 objective_terms.append((score - cost_penalty) * xs[i])
-            model.Maximize(sum(objective_terms))
             solver = cp_model.CpSolver()
             time_limit = float(settings.cpsat_time_limit_s)
             solver.parameters.max_time_in_seconds = time_limit
             started = time.perf_counter()
-            status = solver.Solve(model)
+            astor_info: dict[str, Any] = {}
+            if lexicographic:
+                status, astor_info = self._solve_astor_lexicographic(
+                    cp_model, model, solver, rows, xs, sum(objective_terms),
+                    require_tags, soft_tag_tiers, bool(astor.get("price_first")),
+                )
+            else:
+                model.Maximize(sum(objective_terms))
+                status = solver.Solve(model)
             wall = time.perf_counter() - started
             self.last_solver_info = {
-                "path": "cpsat", "status": solver.StatusName(status), "n_vars": len(rows),
-                "wall_time_s": round(wall, 5), "time_limit_s": time_limit,
+                "path": "cpsat_astor" if lexicographic else "cpsat", "status": solver.StatusName(status),
+                "n_vars": len(rows), "wall_time_s": round(wall, 5), "time_limit_s": time_limit,
                 # Hết giờ: không chứng minh được tối ưu trong giới hạn thời gian.
-                "timeout": bool(status != cp_model.OPTIMAL and wall >= 0.98 * time_limit),
+                "timeout": bool(status != cp_model.OPTIMAL and wall >= 0.98 * time_limit * max(1, len(astor_info.get("stages", [])))),
+                **({"astor": astor_info} if lexicographic else {}),
             }
             if status in (cp_model.OPTIMAL, cp_model.FEASIBLE):
                 selected = [rows.loc[i].to_dict() for i, x in enumerate(xs) if solver.Value(x) == 1]
@@ -344,14 +373,87 @@ class PlannerSolver:
         rows["solver_score"] = rows.apply(lambda row: self._attraction_value(row, profile, strategy) - float(row.price) / 100.0, axis=1)
         selected: list[dict[str, Any]] = []
         spent = 0.0
-        for _, row in rows.sort_values("solver_score", ascending=False).iterrows():
+        ranked = rows.sort_values("solver_score", ascending=False)
+        # ASTOR must: lấy trước điểm tốt nhất mang mỗi loại bắt buộc (kể cả khi vượt ngân sách còn lại;
+        # kiểm tra ngân sách sau khi giải sẽ báo trung thực).
+        for tag in require_tags:
+            if any(tag in self._row_tags(item.get("tags")) for item in selected):
+                continue
+            tagged = ranked[ranked["tags"].map(lambda value: tag in self._row_tags(value))] if "tags" in ranked.columns else ranked.iloc[0:0]
+            if not tagged.empty and len(selected) < limit:
+                row = tagged.iloc[0]
+                selected.append(row.to_dict())
+                spent += float(row.price)
+        chosen = {item.get("attraction_id") for item in selected}
+        for _, row in ranked.iterrows():
             price = float(row.price)
             if len(selected) >= limit:
                 break
+            if row.get("attraction_id") in chosen:
+                continue
             if spent + price <= budget_left:
                 selected.append(row.to_dict())
                 spent += price
         return self._fill_days(selected, pool, min_needed)
+
+    @staticmethod
+    def _row_tags(value: Any) -> set[str]:
+        if isinstance(value, str):
+            return {tag.strip().casefold() for tag in value.split("|") if tag.strip()}
+        if isinstance(value, (list, tuple, set, frozenset)):
+            return {str(tag).strip().casefold() for tag in value if str(tag).strip()}
+        return set()
+
+    def _solve_astor_lexicographic(
+        self, cp_model: Any, model: Any, solver: Any, rows: pd.DataFrame, xs: list[Any], pts_objective: Any,
+        require_tags: list[str], soft_tag_tiers: list[list[dict]], price_first: bool,
+    ) -> tuple[int, dict[str, Any]]:
+        """Tối ưu từ điển (lexicographic) theo bậc ưu tiên ASTOR ngay trong CP-SAT.
+
+        Thứ tự: (giá nếu ``price_first``) → bậc mềm 1 → bậc mềm 2 → … → mục tiêu PTS gốc.
+        Sau mỗi bậc, giá trị tốt nhất tìm được được cố định thành ràng buộc ``≥`` rồi mới
+        tối ưu bậc sau, nên bậc thấp không thể đánh đổi bậc cao hơn.
+        """
+        tag_sets = [self._row_tags(rows.loc[i, "tags"]) if "tags" in rows.columns else set() for i in range(len(rows))]
+        info: dict[str, Any] = {"unsatisfiable_required_tags": [], "stages": []}
+        for tag in require_tags:
+            members = [xs[i] for i in range(len(rows)) if tag in tag_sets[i]]
+            if members:
+                model.Add(sum(members) >= 1)
+            else:
+                info["unsatisfiable_required_tags"].append(tag)
+        stages: list[tuple[str, Any]] = []
+        if price_first:
+            stages.append(("attraction_cost", -sum(int(round(float(rows.loc[i, "price"]) * 100)) * xs[i] for i in range(len(rows)))))
+        for index, tier in enumerate(soft_tag_tiers):
+            indicators = []
+            for item in tier:
+                value = str(item["value"]).casefold()
+                members = [xs[i] for i in range(len(rows)) if value in tag_sets[i]]
+                satisfied = model.NewBoolVar(f"astor_{item['id']}")
+                if item.get("negated"):
+                    if members:
+                        model.Add(sum(members) == 0).OnlyEnforceIf(satisfied)
+                else:
+                    if members:
+                        model.Add(sum(members) >= 1).OnlyEnforceIf(satisfied)
+                    else:
+                        model.Add(satisfied == 0)
+                indicators.append(satisfied)
+            stages.append((f"soft_tier_{index + 1}", sum(indicators)))
+        stages.append(("pts_objective", pts_objective))
+        status = cp_model.UNKNOWN
+        for position, (name, expression) in enumerate(stages):
+            model.Maximize(expression)
+            status = solver.Solve(model)
+            if status not in (cp_model.OPTIMAL, cp_model.FEASIBLE):
+                info["stages"].append({"stage": name, "status": solver.StatusName(status)})
+                return status, info
+            best = int(round(solver.ObjectiveValue()))
+            info["stages"].append({"stage": name, "status": solver.StatusName(status), "value": best})
+            if position < len(stages) - 1:
+                model.Add(expression >= best)
+        return status, info
 
     @staticmethod
     def _fill_days(selected: list[dict[str, Any]], pool: pd.DataFrame, min_needed: int) -> list[dict[str, Any]]:
@@ -525,6 +627,7 @@ class PlannerSolver:
         exclude_ids: set[int] | None = None,
         weights: dict[str, float] | None = None,
         profile: PreferenceProfile | None = None,
+        astor: dict | None = None,
     ) -> list[Restaurant]:
         """Chọn 3 bữa/ngày.
 
@@ -544,8 +647,20 @@ class PlannerSolver:
         if exclude_ids:
             filtered = rows[~rows["restaurant_id"].isin(exclude_ids)]
             rows = filtered
+        astor = astor or {}
+        forbid = {str(value).casefold() for value in astor.get("forbid_cuisines", [])}
+        soft_cuisine_tiers = astor.get("soft_cuisine_tiers", [])
+        avoid = {str(item["value"]).casefold() for tier in soft_cuisine_tiers for item in tier if item.get("negated")}
+        if (forbid or avoid) and "cuisine" in rows.columns:
+            folded = rows["cuisine"].astype(str).str.strip().str.casefold()
+            rows = rows[~folded.isin(forbid)]  # ASTOR must_not: loại hẳn
+            if avoid:
+                kept = rows[~rows["cuisine"].astype(str).str.strip().str.casefold().isin(avoid)]
+                if not kept.empty:  # should_not: chỉ tránh khi vẫn còn lựa chọn khác
+                    rows = kept
         if rows.empty:
             return []
+        astor_pool = rows.copy()
         if cuisine:
             rows["cuisine_match"] = rows.cuisine.str.lower() == cuisine.lower()
             if cost_mode and not rating_mode:
@@ -573,6 +688,38 @@ class PlannerSolver:
             while len(picked) < days * 3:
                 picked.append(picked[index % len(rows)])
                 index += 1
+        wanted = [str(value).casefold() for value in astor.get("require_cuisines", [])]
+        wanted += [str(item["value"]).casefold() for tier in soft_cuisine_tiers for item in tier if not item.get("negated")]
+        if wanted and picked:
+            picked = PlannerSolver._place_cuisines(picked, astor_pool, wanted, prefer_cheap=cost_mode and not rating_mode)
+        return picked
+
+    @staticmethod
+    def _place_cuisines(picked: list[Restaurant], pool: pd.DataFrame, wanted: list[str],
+                        prefer_cheap: bool = False) -> list[Restaurant]:
+        """Bảo đảm mỗi nền ẩm thực ASTOR yêu cầu có ít nhất một bữa (bắt buộc trước, rồi theo bậc ưu tiên).
+
+        Chỉ thay những bữa có nền ẩm thực không nằm trong danh sách cần giữ; bắt đầu từ bữa
+        trưa ngày 1 để bữa sáng (thường là món địa phương) ít bị đổi nhất.
+        """
+        picked = list(picked)
+        keep = set(wanted)
+        folded = pool["cuisine"].astype(str).str.strip().str.casefold() if "cuisine" in pool.columns else None
+        order = list(range(1, len(picked))) + [0]
+        for cuisine in dict.fromkeys(wanted):
+            if any(item.cuisine.strip().casefold() == cuisine for item in picked):
+                continue
+            if folded is None:
+                continue
+            options = pool[folded == cuisine]
+            if options.empty:
+                continue
+            keys, ascending = (["price_level", "rating"], [True, False]) if prefer_cheap else (["rating", "price_level"], [False, True])
+            best = options.sort_values(keys, ascending=ascending).iloc[0]
+            slot = next((i for i in order if picked[i].cuisine.strip().casefold() not in keep), None)
+            if slot is None:
+                continue
+            picked[slot] = Restaurant.model_validate(best.to_dict())
         return picked
 
     @staticmethod

@@ -502,9 +502,11 @@ def _plan_payload(
     }
 
 
-def _solve_strategy(prep: _Prepared, strategy: str, exclude: dict[str, set[int]] | None = None) -> Itinerary:
+def _solve_strategy(prep: _Prepared, strategy: str, exclude: dict[str, set[int]] | None = None,
+                    astor: dict | None = None) -> Itinerary:
     return PlannerSolver().solve(
-        prep.query, prep.profile, prep.candidates, strategy=strategy, exclude=exclude or {}, weights=prep.weights
+        prep.query, prep.profile, prep.candidates, strategy=strategy, exclude=exclude or {}, weights=prep.weights,
+        astor=astor,
     )
 
 
@@ -738,9 +740,12 @@ def submit_partial_approval(
     _prepared: _Prepared | None = None,
     current_override: Itinerary | None = None,
     specific_rejections: dict[str, list[int]] | None = None,
+    astor: dict | None = None,
 ) -> dict[str, object]:
     """Người dùng duyệt/không duyệt từng category. Học sở thích, lưu lịch sử,
-    và nếu có category bị từ chối thì sửa plan (Iterative Plan Repair)."""
+    và nếu có category bị từ chối thì sửa plan (Iterative Plan Repair).
+
+    ``astor``: chỉ thị ASTOR (``AstorDirectives.solver_view()``) để bản sửa vẫn giữ điều kiện bắt buộc."""
     if final_strategy not in STRATEGIES:
         raise ValueError(f"final_strategy không hợp lệ: {final_strategy}")
     top_k = top_k or settings.default_top_k
@@ -782,7 +787,7 @@ def submit_partial_approval(
             new_exclude.setdefault(key, set()).update(_category_item_ids(current, cat))
         for key, ids in specific_rejections.items():
             new_exclude.setdefault(key, set()).update(int(value) for value in ids)
-        repaired = _solve_strategy(prep, final_strategy, new_exclude)
+        repaired = _solve_strategy(prep, final_strategy, new_exclude, astor=astor)
         repaired_payload = _plan_payload(final_strategy[:1].upper(), final_strategy, repaired, prep.profile)
 
     return {
