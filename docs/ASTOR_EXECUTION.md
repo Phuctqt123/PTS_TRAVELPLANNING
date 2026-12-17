@@ -30,10 +30,12 @@ With `top_k = 15`, the retained attractions include no museum:
 
 The sandbox data covers Da Nang for 3 days, with a VND 20 million cap and `top_k = 15`, fully offline. It has 20 cases: `must` and `must_not` for each of the 10 attraction types.
 
-| Generation | Cases with a selected plan | Options passing every hard check | Mean time per case |
-|---|---|---|---|
-| Legacy PTS + ASTOR ranking | 13 / 20 | 30 / 80 | 0.29 s |
-| ASTOR generation + ranking | **20 / 20** | **57 / 80** | 0.16 s |
+| Generation | Cases with a selected plan | Options passing every hard check |
+|---|---|---|
+| Legacy PTS + ASTOR ranking | 13 / 20 | 30 / 80 |
+| ASTOR generation + ranking | **20 / 20** | **57 / 80** |
+
+Both paths take well under a second per case. The legacy run goes first and includes start-up cost, so the timings are not compared.
 
 The legacy path fails in two ways. A `must` fails when its type was cut by top-k (museum, local food, adventure). A `must_not` fails when every option contains that type. In the two cases fixed by the refill (architecture, quiet), the filtered pool was small and the PTS daily time check rejected every option.
 
