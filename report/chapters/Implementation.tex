@@ -1,0 +1,187 @@
+\documentclass[../report.tex]{subfiles}
+\begin{document}
+\newpage
+\section{Module-Level Implementation}
+\label{sec:implementation}
+
+Section~\ref{sec:architecture} explained the design of the Improved PTS at the level of pipeline stages. This section documents the implementation that exists in the project repository, module by module, in the order in which data flows from a request to a plan, then to feedback and research components. For each module we state its role in the pipeline, what is implemented, the evidence available, and what is still missing. The content reflects the branch \texttt{feat/DISC-weights-and-Fusion-Layer} at commit \texttt{a810dee} (6~December~2026), which merges the evaluation and DQN work (\texttt{57a1fb6}) with the DISC Onboarding and Fusion Layer work (\texttt{a6466d6}, \texttt{39d4686}), and the branch \texttt{feat/astor} at commit \texttt{38b8de1}, which adds the ASTOR pilot on top of \texttt{a810dee}.
+
+Throughout this section we distinguish three levels of progress, because the same piece of information can be present in the system at very different levels of maturity:
+
+\begin{table}[htbp]
+\centering
+\caption{Three levels of progress used in this report.}
+\label{tab:impl-levels}
+\small
+\begin{tabularx}{\textwidth}{@{}lXX@{}}
+\toprule
+\textbf{Level} & \textbf{Meaning} & \textbf{Example in the current code} \\
+\midrule
+Represented & A schema exists; the information can be stored or passed on & The five category weights inside the Fusion IR \\
+Executed & The information changes ranking, selection, or plan checking & Active attraction \texttt{visit\_type} preferences used by the reranker \\
+Independently evaluated & A protocol, data, and results allow a quality claim & Human study of the LLM judge (Section~\ref{sec:human-validation}); no study yet for DISC \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Code, runnable tests, and output artifacts take precedence over Markdown descriptions whenever they disagree. A statement that a weight is \emph{present} in a JSON response is therefore never taken as evidence that the weight \emph{changes} the itinerary.
+
+\subsection{Development Timeline and Module Map}
+\label{subsec:impl-timeline}
+
+The Git history of the repository records the following sequence. Commit \texttt{dda721f} (July 2026) is the original PTS baseline for Da Nang. Commit \texttt{57a1fb6} (30~November~2026) adds the evaluation infrastructure (B1--B3, multi-city benchmark, statistics), the user simulator, the DQN repair module, the multi-city data release, and a team guide. Commit \texttt{a6466d6} (4~December~2026) adds DISC Onboarding, the Preference--Constraint Fusion Layer, and the ASTOR handoff validator. Commits \texttt{ce91042} and \texttt{d0073c5} merge the two lines of work, and \texttt{39d4686} documents the weight computation and the execution boundary in more detail. Commit \texttt{a810dee} merges this work with the evaluation branch, and commit \texttt{38b8de1} (\emph{Add ASTOR constraint preview and leader handoff}, 15 files, about 1{,}650 added lines) adds the ASTOR budget reader, the English condition checker, the lexicographic ranker, and the sandbox endpoint \texttt{POST /api/astor-preview} (Section~\ref{subsec:fusion-astor-pilot}). Commit \texttt{b763dda} (16~December~2026, branch \texttt{feat/update-fusion}) adds unified preprocessing, IR~1.2, DISC Profile~2.0, and shadow feature binding (Section~\ref{subsec:fusion-update}). Commits \texttt{2348a55} to \texttt{03be193} (17~December~2026, branch \texttt{feat/astor-execution}, not yet merged) compile ASTOR conditions into CP-SAT and connect them to the trip session (Section~\ref{subsec:fusion-astor-exec}). The order of commits shows when code entered the repository; it does not by itself mean that every feature is used on the default execution path.
+
+\begin{table}[htbp]
+\centering
+\caption{Module groups, their current state, and remaining work.}
+\label{tab:impl-module-map}
+\small
+\begin{tabularx}{\textwidth}{@{}p{3.1cm}p{2.6cm}XX@{}}
+\toprule
+\textbf{Module group} & \textbf{State} & \textbf{Main output} & \textbf{Open problems} \\
+\midrule
+Configuration, schemas, storage & Used by demo and tests & \texttt{TravelQuery}, \texttt{Itinerary}, CSV/JSON files & Data versioning, transactions, authentication \\
+Translator and LLM services & LLM or rule fallback & Structured request, parse source, budget evidence & Coverage of free text; no labeled parser benchmark \\
+PTS preference encoding & Implemented & Likes, dislikes, survey weights & Provenance and stability of learned tags \\
+Search, providers, routing & Several sources with fallback & Candidate tables with source labels & Live prices and availability; no flight CSV \\
+Reranker & On the main path & Top-$k$ attractions & Shared vocabulary; cross-category objective \\
+Planner, rendering, checks & Running & Itinerary, nine checks, metrics & General hard constraints; real time windows \\
+Tournament, feedback, repair & Baseline and sessions & Options, choices, repaired plan & Priority-aware judge; structured rejection reasons \\
+DISC Onboarding & Connected to the API & DISC profile, Initial State, user ID & Calibration with real users; profile versioning \\
+Fusion and ASTOR & Representation, gate, ASTOR ranking and opt-in execution & IR 1.2, handoff 1.0, compatibility report, ASTOR directives, lexicographic CP-SAT tiers, session selector & Typed AST, named-place binding, cost and distance in the solver, merge into the main branch (M3--M5) \\
+Trip session, HTTP, frontend & Local demo & Revisions, JSON API, demo UI & Multi-worker safety, authentication \\
+Simulator and DQN & Offline prototype & Repair environment, policies & Not connected to the web repair endpoint \\
+Evaluation & Scripts and artifacts & Test suite, benchmarks, statistics & Independent user study for DISC--Fusion \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Configuration, Schemas, and Storage}
+\label{subsec:impl-config}
+
+\paragraph{Role.} \texttt{app/config.py} centralizes paths, AI providers, caches, live-data switches, routing, currency conversion, random seed, and solver parameters in a single Pydantic \texttt{Settings} object. \texttt{app/schemas/travel.py} defines the shared contracts for requests, profiles, candidates, and itineraries, and \texttt{app/database/repository.py} implements CSV access. The environment variable \texttt{PTS\_DATA\_DIR} switches between \texttt{data/generated/} and an isolated sandbox without changing code. Appendix~\ref{app:config} lists all configuration variables with their defaults.
+
+\paragraph{Implemented.} \texttt{TravelQuery} holds origin, destination, duration, internal budget in USD, preferences and dislikes, cuisine, room type, occupancy, and departure date; the DISC--Fusion branch adds the budget evidence and the requirements extracted by the translator. \texttt{Itinerary} stores the outbound and return flights, the day-by-day schedule, total cost, preference score, travel distance and time, routing source, and the dictionary of constraint flags. Application data is stored as CSV, DISC profiles as one JSON file per user, and trip sessions as one JSON file per session. The directories \texttt{data/cache/} (which also holds API keys) and \texttt{data/sandbox/} are excluded from Git.
+
+\paragraph{Planner parameters.} The settings fix the default candidate budget $k=30$, at most three and at least one attraction per day, a daily activity ceiling of 9 hours (sightseeing plus travel), a CP-SAT time limit of 5 seconds, a hotel price cap of $0.45\times$ the daily budget, cost-penalty weights of 20 (cost-efficient strategy) and 5 (other strategies), a restaurant meal price of $2 + 4\cdot\text{price\_level}$ USD, an exchange rate of 25{,}400 VND per USD, and random seed 42.
+
+\paragraph{Data in the current checkout.} Table~\ref{tab:impl-data} summarizes the CSV files in \texttt{data/generated/}. Attractions and hotels are split evenly between Da Nang and Hanoi (100 each); restaurants are 202 for Da Nang and 200 for Hanoi. The raw release \texttt{data/raw/PTS\_Multi\_2026-11/} keeps the six source files (CSV and JSON). There is \textbf{no} \texttt{flights.csv} in the checkout: using only local CSV data, the system cannot build a complete round trip between cities. Flight snapshots in \texttt{eval/} and the synthetic flights of the sandbox serve different purposes and must be named when results are compared.
+
+\begin{table}[htbp]
+\centering
+\caption{CSV files in \texttt{data/generated/} at commit \texttt{a810dee}.}
+\label{tab:impl-data}
+\small
+\begin{tabular}{@{}lrrl@{}}
+\toprule
+\textbf{File} & \textbf{Rows} & \textbf{Columns} & \textbf{Content} \\
+\midrule
+\texttt{attractions.csv} & 200 & 11 & 100 Da Nang, 100 Hanoi \\
+\texttt{hotels.csv} & 200 & 10 & 100 Da Nang, 100 Hanoi \\
+\texttt{restaurants.csv} & 402 & 9 & 202 Da Nang, 200 Hanoi \\
+\texttt{users.csv} & 26 & 7 & synthetic users and onboarded users \\
+\texttt{reviews.csv} & 120 & 5 & synthetic reviews \\
+\texttt{user\_surveys.csv} & 5 & 7 & legacy five-question survey answers \\
+\texttt{feedback\_history.csv} & 7 & 6 & approval and rejection history \\
+\texttt{final\_plans.csv} & 4 & 9 & finalized plans \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Limitations.} CSV and JSON files are adequate for a single-process demonstration but not for concurrent writes by several workers. Some profiles and sessions are committed as fixtures; real user data would need a storage policy covering access rights, deletion, and anonymization. Schema versions, migrations, dataset hashes, and price provenance should be added before wider deployment, and every reported metric should name its dataset and snapshot so that the old Da Nang data is never compared directly with the multi-city release.
+
+\subsection{Translator and LLM Services}
+\label{subsec:impl-translator}
+
+\paragraph{Role.} \texttt{app/modules/translator.py} turns the free-text request into a \texttt{TravelQuery}. Text inference is provided by \texttt{app/services/llm.py}, \texttt{cli\_llm.py}, and \texttt{gemini\_api\_llm.py}. The default provider is the Claude command-line client (\texttt{LLM\_PROVIDER=claude\_cli}); the demo launcher can set \texttt{LLM\_PROVIDER=gemini\_api} with model \texttt{gemini-2.5-flash}. All later modules read the structured query instead of the raw text.
+
+\paragraph{Implemented.} The translator first asks the LLM for a JSON object. When the CLI or API is unavailable, or returns an invalid object, a rule-based parser recognizes the route, dates, budget, cuisine, and some preferences. The field \texttt{last\_source} is recorded in \texttt{process\_steps}, so every response shows which path was used. For the Fusion path, a requirement extracted by the LLM keeps its modality (\emph{must}, \emph{should}, \dots) only when it carries an \texttt{evidence\_span} that appears verbatim in the prompt. The fallback parser never assigns modality; requirements it finds remain \texttt{unspecified}. The monetary parser keeps amount, currency, scope (per person or per group), and period when the text states them; several amounts or contradictory scopes trigger a clarification request instead of a guess.
+
+\paragraph{Evidence.} \texttt{tests/test\_translator.py}, \texttt{tests/test\_llm.py}, and the related DISC tests check the parser, the evidence rule, and the fallback. The endpoint \texttt{/api/llm-check} verifies that a text request really reached the Gemini provider; holding an API key alone does not prove that the model answered. Embeddings follow a separate path: Gemini \texttt{gemini-embedding-001} when available, otherwise TF-IDF or hashing.
+
+\paragraph{Limitations and next steps.} The parser does not cover every Vietnamese or English formulation, negation, per-person or per-day budgets, or references to named places. A hand-labeled prompt set is needed to measure slot extraction, modality, evidence spans, and clarification rate for each provider and for the fallback. For under-specified sentences, keeping the value \emph{unknown} is preferable to a confident inference that leads to a wrong plan.
+
+\subsection{PTS Preference Encoding and the Legacy Survey}
+\label{subsec:impl-preferences}
+
+\paragraph{Role.} \texttt{app/modules/preference\_encoder.py} turns reviews, survey answers, and memory into a \texttt{PreferenceProfile} with likes, dislikes, and a short summary. \texttt{app/modules/onboarding\_survey.py} implements the original five-question cold-start survey that predates DISC and provides default reranking weights and a preferred strategy. \texttt{preference\_learner.py} records tags learned from choices and partial approvals, and \texttt{preference\_updater.py} implements the preference estimator used by the interaction and RL studies (Section~\ref{sec:dqn}).
+
+\paragraph{Implemented.} The encoder prefers a survey profile when one exists. Otherwise it reads the user's reviews and asks the LLM for likes and dislikes; the fallback counts lexicon tags or reads the \texttt{preferences} and \texttt{dislikes} columns of \texttt{users.csv}. The planning service loads survey weights per user, producing a vector with the keys \texttt{preference}, \texttt{rating}, and \texttt{cost} that is passed to the reranker and to parts of the solver. \texttt{preferred\_strategy()} can select the planning strategy. Choosing a plan or approving parts of a plan writes feedback and can update long-term likes and dislikes.
+
+\paragraph{Boundary with DISC.} The legacy survey is not the seven-question DISC questionnaire. DISC produces category and criterion weights with its own schema (Section~\ref{sec:disc-onboarding}), and the Fusion adapter maps only selected parts of them to PTS keys (Section~\ref{subsec:fusion-propagation}). Two vectors that are both called \emph{weights} do not therefore share an objective function. In a DISC--Fusion session, the PTS profile is derived temporarily from the active IR preferences; the requirements of one trip never overwrite the DISC JSON or \texttt{users.csv}.
+
+\paragraph{Limitations.} Reviews can be few, old, or unrelated to the current trip, and the lexicon fallback covers only some themes. Approve and reject signals do not say why: rejecting a restaurant may be caused by its opening hours or price rather than its cuisine. Each learned tag should keep its provenance and confidence, rejections should carry structured reasons, and long-term memory should change only after the user confirms.
+
+\subsection{Search Engine, Data Providers, and Routing}
+\label{subsec:impl-search}
+
+\paragraph{Role.} \texttt{app/modules/search.py} builds the candidate sets for outbound and return flights, hotels, restaurants, and attractions. Specialized providers in \texttt{app/modules/} read live sources, the on-disk cache, or CSV files. \texttt{routing\_provider.py}, \texttt{transport\_provider.py}, and \texttt{app/utils/geo.py} estimate routes, distances, durations, and local transport costs. Wrong data at this layer invalidates every optimization that follows.
+
+\paragraph{Implemented.} The search engine filters candidates by route, city, and relevant attributes and records \texttt{candidate\_counts} and the source of each group in \texttt{process\_steps}. Every live provider has a fallback. Routing first queries OSRM and falls back to a coordinate-based approximation. The transport provider computes the vehicle type and cost from distance and party size, and the solver reserves an estimate for local transport before allocating money to attractions. Separate switches enable or disable live flights, attractions, restaurants, hotels, transport, and OSRM, and each data type has its own cache lifetime (12 hours for flights, 168 hours for transport, 720 hours for places).
+
+\paragraph{Actual state.} The CSV files cover Da Nang and Hanoi but contain no flights. \texttt{docs/GEMINI\_LOCAL\_DEMO.md} states that an inter-city plan built only from local CSV data may lack tickets, so its cost is not a complete quotation. The sandbox launcher \texttt{run\_sandbox\_demo.ps1} solves this for demonstrations with a \emph{synthetic} Ho Chi Minh City--Da Nang flight fixture; those prices cannot be booked. Likewise, a place with a name and coordinates in the CSV does not prove that its price and opening hours are current.
+
+\paragraph{Next steps.} Candidates need one contract that records source, collection and verification time, currency, price basis, availability, confidence, and snapshot. Checks should flag duplicates, wrong cities, out-of-region coordinates, implausible prices, and routing errors. Benchmarks must freeze the flight snapshot and the candidate pool. A production system would also need clear rights to use each live source and an explicit response when data is insufficient, rather than an itinerary that looks bookable.
+
+\subsection{Reranker}
+\label{subsec:impl-reranker}
+
+\paragraph{Role.} \texttt{app/modules/reranker.py} orders attractions before at most $k$ of them enter the solver. \texttt{app/embeddings/vector\_store.py} provides the semantic similarity, either from Gemini embeddings or from the local vectorizer. This is one of the places where preferences really change downstream decisions.
+
+\paragraph{Scoring rule.} For an attraction $a$ with semantic similarity $s_a$ to the profile text, tag string $T_a$, rating $r_a$ (scale 0--10), and entrance price $p_a$, the reranker computes
+\begin{equation}
+\mathrm{score}(a) = (1 + w_{\mathrm{pref}})\,\bigl(s_a + b(T_a)\bigr) + (1 + w_{\mathrm{rating}})\,\frac{r_a}{10} - w_{\mathrm{cost}}\,\frac{p_a}{100},
+\label{eq:impl-rerank}
+\end{equation}
+where $b(T_a) = 0.15\cdot|\{\ell\in\text{likes}:\ell\subseteq T_a\}| - 0.25\cdot|\{d\in\text{dislikes}: d\subseteq T_a\}|$ is the tag bonus, and $w_{\mathrm{pref}}, w_{\mathrm{rating}}, w_{\mathrm{cost}}$ are the survey or Fusion weights (zero when absent). Each ranked row stores a readable explanation of the similarity, the tag bonus, the rating, and the applied weights, and the top $k$ rows are passed on.
+
+\paragraph{Use in DISC--Fusion.} \texttt{effective\_pts\_profile()} takes the active attraction \texttt{visit\_type} values from the IR as PTS likes and dislikes, and maps the attraction criteria \texttt{attribute\_match}, \texttt{rating}, and \texttt{budget} to \texttt{preference}, \texttt{rating}, and \texttt{cost} in Eq.~\eqref{eq:impl-rerank}. The frozen-candidate tests in \texttt{tests/disc\_fusion/test\_pts\_integration.py} keep ratings, prices, and the pool fixed and show that changing a history tag to a nature tag changes the ranking. An active restaurant preference for simple or inexpensive dining switches the restaurant picker to price-first ordering.
+
+\paragraph{Important limitation.} The category weight of attractions is stored in the Fusion IR but does \textbf{not} change the order \emph{within} the attraction category: \texttt{docs/PREFERENCE\_PROPAGATION\_CONTRACT.md} reports a test in which raising it from 0.2 to 0.6 leaves the ranking unchanged. The criteria \texttt{diversity} and \texttt{compactness}, and most hotel, flight, and mobility preferences, have no mapping to a shared objective yet. Specialized tags are effective only when their vocabulary overlaps the candidate tags.
+
+\subsection{Planner, Plan Checks, and Rendering}
+\label{subsec:impl-planner}
+
+\paragraph{Role.} \texttt{app/solver/planner\_solver.py} receives the \texttt{TravelQuery}, the \texttt{PreferenceProfile}, and the candidate tables and returns an \texttt{Itinerary}. \texttt{itinerary\_generator.py} renders the schedule, \texttt{evaluation.py} computes metrics, and \texttt{plan\_checks.py} adds the hard and commonsense checks used by the benchmarks and the research environment.
+
+\paragraph{Strategies.} The solver implements four strategies: \texttt{preference}, \texttt{discovery}, \texttt{cost\_efficient}, and \texttt{time\_distance\_efficient}. Flights, hotel, and restaurants are chosen by rules (for example, the hotel price per night is capped at $0.45\,B/D$ for budget $B$ and $D$ days, and the restaurant picker sorts by price when the cost-efficient strategy or a restaurant cost preference is active). Attractions are then selected by CP-SAT, by a geographic heuristic, or by a greedy fallback.
+
+\paragraph{CP-SAT model for attractions.} Let $P$ be the reranked pool, $x_i\in\{0,1\}$ indicate whether attraction $i$ is chosen, $p_i$ its price, $v_i$ its strategy-dependent value, and $D$ the number of days. The remaining budget per person is
+\begin{equation}
+B_{\mathrm{left}} = \max\!\Bigl(0,\; B - n\,(f_{\mathrm{out}} + f_{\mathrm{ret}}) - h\,(D-1) - n\sum_{m} c_m - R_{\mathrm{transport}}\Bigr)\,/\,n,
+\end{equation}
+where $n$ is the party size, $f$ are flight prices, $h$ the nightly hotel price, $c_m$ the meal prices, and $R_{\mathrm{transport}}$ the local transport reserve. With $L=\min(|P|, D\cdot\mathit{cap})$ the model is
+\begin{align}
+\max_{x}\quad & \sum_{i\in P} \bigl(\lfloor 1000\,v_i\rfloor - \lfloor \gamma\,p_i\rfloor\bigr)\,x_i \\
+\text{s.t.}\quad & \sum_{i} x_i \le L, \qquad \sum_{i} \lfloor 100\,p_i\rfloor\,x_i \le \lfloor 100\,B_{\mathrm{left}}\rfloor, \\
+& \sum_{i} x_i \ge \min\bigl(D\cdot \mathit{min\_daily},\,|P|,\,L\bigr),
+\end{align}
+with cost weight $\gamma = \mathrm{round}\bigl(\gamma_0\,(1 + w_{\mathrm{cost}})\bigr)$, $\gamma_0=20$ for the cost-efficient strategy and $5$ otherwise. The solver runs with a 5-second limit and records the path, status, number of variables, wall time, and a \texttt{timeout} flag (set when the status is not optimal and the wall time reaches 98\% of the limit). The time-and-distance strategy first tries a geographic cluster around the hotel and records the path \texttt{geo} with status \texttt{HEURISTIC}. Benchmarks must therefore state whether a result came from CP-SAT, the geographic heuristic, or the fallback.
+
+\paragraph{The nine baseline checks.} \texttt{\_validate()} returns nine flags: \texttt{budget}, \texttt{flight}, \texttt{room\_type}, \texttt{cuisine}, \texttt{time}, \texttt{daily\_attraction\_count}, \texttt{meal\_scheduling}, \texttt{no\_duplicate\_poi}, and \texttt{opening\_hours}. The budget flag is true only when the flight path is complete and the total cost does not exceed the budget. The time flag adds sightseeing time and travel time. The opening-hours flag currently checks mainly that the opening-hours string has a range format; it does \textbf{not} yet verify that each visit falls inside the opening window. \texttt{Evaluator} reports the share of passed flags, budget accuracy, the share of liked tags matched, and tag diversity. These are descriptive metrics of the code, not traveler satisfaction.
+
+\paragraph{Limitations.} The itinerary is not one end-to-end CP-SAT problem: some groups are chosen by rules before attractions are optimized. Meal times, traffic, exact opening windows, closing days, and bookability are not modeled fully. A result of nine passed checks proves only those nine checks, not every sentence of the prompt, and a plan with a missing flight price can look cheap, so the flight and budget flags must be read together with price provenance.
+
+\subsection{Tournament, Feedback, and Repair}
+\label{subsec:impl-tournament}
+
+\paragraph{Role.} After a single plan, the project added the ability to produce several options and to learn from the user's reactions. \texttt{app/planning\_service.py} implements the older A/B flow and the four-option tournament; \texttt{plan\_selector.py} compares pairs; \texttt{preference\_learner.py} learns tags; and \texttt{PlannerSolver.repair\_plan()} re-plans after the user rejects components.
+
+\paragraph{Implemented.} The A/B flow runs through the CLI command \texttt{learn} and the web endpoints \texttt{/api/plan-options} and \texttt{/api/choose}. The tournament creates options A--D with the four strategies, together with a summary and relative strengths and weaknesses. \texttt{PlanSelector.round\_robin()} judges all six pairs with the LLM when available; otherwise it uses the deterministic composite score
+\begin{equation}
+S = 2.0\,\mathrm{pref} + 1.5\,\mathrm{constraints} + 1.0\,\mathrm{budget\_acc} + 0.5\,\mathrm{diversity} - 0.5\,\min\!\left(\frac{\mathrm{distance}_{\mathrm{km}}}{200}, 1\right),
+\end{equation}
+the formula whose agreement with human raters is analyzed in Section~\ref{sec:human-validation}. Partial approval accepts the categories \texttt{flight}, \texttt{return\_flight}, \texttt{hotel}, \texttt{restaurants}, and \texttt{attractions}; the web path excludes the identifiers of rejected components and re-solves; in trip sessions, approved components are recorded as locks and checked after the repair, with conflicts reported, and explicit solver locking is used only in the DQN environment. \texttt{feedback\_history.csv} keeps the history, \texttt{final\_plans.csv} the accepted plans, and \texttt{users.csv} the long-term preferences.
+
+\paragraph{Limitations.} Winning an A/B choice does not mean that the user likes every component of the winner. Approve and reject signals still lack reasons. A tournament can produce near-duplicate options when the pool is small. The fallback judge is not a priority-aware reasoner, and category weights in its context do not necessarily affect the decision. The sandbox ASTOR pilot compares the composite-score winner with a tiered lexicographic choice over the same four plans, but it does not yet replace the tournament. Mandatory conditions that the compiler cannot enforce must therefore be blocked before planning (Section~\ref{subsec:fusion-gate}).
+
+\subsection{HTTP API, Frontend, and Command Line}
+\label{subsec:impl-api}
+
+\paragraph{Application surface.} \texttt{backend/server.py} exposes the planning, tournament, feedback, survey, DISC, and trip-session endpoints, the sandbox-only \texttt{POST /api/astor-preview}, and diagnostic endpoints for the CLI, Gemini, and the LLM path; Appendix~\ref{app:api} lists them. \texttt{frontend/} contains the original PTS interface, and \texttt{frontend/gemini\_demo.html} with its script shows the prompt, the DISC questionnaire, the profile, the Fusion IR, the handoff report, the pipeline trace, and the plan. \texttt{app/main.py} provides the CLI commands \texttt{generate}, \texttt{plan}, \texttt{learn}, \texttt{tournament}, and \texttt{demo}; \texttt{plan --mode disc\_fusion} uses the same Fusion adapter as the web API.
+
+\paragraph{Sandbox demonstration.} \texttt{run\_sandbox\_demo.ps1} uses \texttt{data/sandbox/}, disables live providers, copies the Da Nang services, and creates synthetic Ho Chi Minh City--Da Nang flights for the next 120 days. Profiles, sessions, and feedback created in the demo are not written to \texttt{data/generated/}. A Gemini key is optional: without it, or when the model call fails, the pipeline uses its local fallbacks. \texttt{run\_gemini\_demo.ps1} selects the Gemini text provider for the demo only; elsewhere the Claude CLI remains the default. To prove that a text turn went through Gemini, \texttt{/api/llm-check} must report \texttt{ok: true} with source \texttt{gemini\_api}; \texttt{/api/gemini-check} tests embeddings separately.
+
+\paragraph{Limitations.} The sandbox flights are fixtures, not prices or bookable tickets. The backend is a local HTTP server without authentication, rate limiting, a queue for slow providers, or production monitoring. The interface should present \texttt{blocked}, \texttt{requires\_clarification}, \texttt{constraint\_violation}, and missing candidates as states the user can understand, and should never word a generated plan as a confirmed booking.
+
+\end{document}

@@ -1,0 +1,152 @@
+\documentclass[../report.tex]{subfiles}
+\begin{document}
+\newpage
+\section{Improved Personal Travel Solver Architecture}
+\label{sec:architecture}
+
+This section describes the Improved PTS as implemented in the project repository. The framework is general, but the prototype is instantiated for trips from Ho Chi Minh City to Da Nang, and later to Hanoi (Section~\ref{sec:data-enrichment}).
+
+\subsection{Pipeline Overview}
+\label{subsec:arch-overview}
+
+Figure~\ref{fig:arch-pipeline} summarizes the seven stages of the pipeline. Stages 1--5 follow the structure of the original PTS~\cite{shao2025pts}; the improvements concentrate on real-data retrieval, dynamic preferences, the selection stage, and the feedback loop.
+
+\usetikzlibrary{positioning}
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  node distance=5mm,
+  stage/.style={draw,rounded corners,align=left,text width=12.2cm,minimum height=7mm,font=\small},
+  link/.style={->,thick}
+]
+\node[stage] (s1) {\textbf{1. Translator:} natural-language request $\rightarrow$ structured constraints};
+\node[stage,below=of s1] (s2) {\textbf{2. Real-data retrieval:} flights, attractions, restaurants, hotels, local mobility (cache + fallback)};
+\node[stage,below=of s2] (s3) {\textbf{3. Preference encoding:} initial state $U_0=(L_U,D_U,W_U)$ from onboarding or history};
+\node[stage,below=of s3] (s4) {\textbf{4. Dynamic re-ranking:} personalized score for every candidate, keep top-$K$};
+\node[stage,below=of s4] (s5) {\textbf{5. Constraint-aware planning:} CP-SAT under four strategies $\rightarrow$ candidate plans};
+\node[stage,below=of s5] (s6) {\textbf{6. Tournament selection:} pairwise LLM judge or deterministic fallback, expansion, refinement};
+\node[stage,below=of s6] (s7) {\textbf{7. Feedback and memory:} component approval, plan repair, three-level preference memory};
+\draw[link] (s1)--(s2); \draw[link] (s2)--(s3); \draw[link] (s3)--(s4);
+\draw[link] (s4)--(s5); \draw[link] (s5)--(s6); \draw[link] (s6)--(s7);
+\draw[link] (s7.east) -- ++(0.5,0) |- (s5.east);
+\end{tikzpicture}
+\caption{Stages of the Improved PTS. The arrow on the right is the repair loop: rejected components are re-planned while approved ones are kept.}
+\label{fig:arch-pipeline}
+\end{figure}
+
+\subsection{Request Translation}
+\label{subsec:arch-translator}
+
+The Translator converts a request such as ``Plan a 3-day trip from Ho Chi Minh City to Da Nang on July 25; I like local food, beaches and cultural sites; private room; under 30 million VND'' into a structured object containing origin, destination, number of days, departure date, budget, room type, occupancy, cuisine, and preference hints. Relative expressions (``next week'', ``in five days'') are converted to dates, and the return date is derived from the departure date and trip length. The LLM is invoked through the Claude Code command-line interface; when it is unavailable, a rule-based parser produces the same schema so that the system can run offline.
+
+\subsection{Real-Data Candidate Retrieval}
+\label{subsec:arch-retrieval}
+
+Retrieval follows a \emph{real-data first, fallback second} principle. Each provider caches responses on disk and falls back to a normalized repository when a service fails or a quota is exceeded.
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Flights:} SerpApi Google Flights for both legs; both fares are counted in the budget. A frozen snapshot (17 July 2026) is used for reproducible experiments.
+  \item \textbf{Local mobility:} road distances and durations from OSRM~\cite{osrm}; ride-hailing costs are estimated per leg, recommending a motorbike for short solo trips and a car for groups or long legs.
+  \item \textbf{Attractions, restaurants, hotels:} a coordinate-verified repository. The Da Nang release used in the paper contains 50 attractions, 202 restaurants and 50 hotels (302 candidates); Section~\ref{sec:data-enrichment} extends it to 802 candidates in two cities.
+\end{itemize}
+All candidates share a common schema (Table~\ref{tab:arch-schema}), which allows new cities to be added without code changes.
+
+\begin{table}[htbp]
+\centering
+\caption{Unified candidate schema used by the retrieval layer.}
+\label{tab:arch-schema}
+\small
+\begin{tabularx}{\textwidth}{@{}p{2.6cm}X@{}}
+\toprule
+\textbf{Type} & \textbf{Fields} \\
+\midrule
+Attraction & id, city, name, description, tags, price, duration, opening hours, rating, latitude, longitude \\
+Restaurant & id, city, name, cuisine, price level, rating, tags, latitude, longitude \\
+Hotel & id, city, name, room type, occupancy, price per night, rating, tags, latitude, longitude \\
+Flight & origin, destination, departure time, arrival time, price, airline \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Preference Representation}
+\label{subsec:arch-preferences}
+
+For a user $u$, the initial preference state is
+\begin{equation}
+U_0=(L_u,D_u,W_u),
+\label{eq:arch-state}
+\end{equation}
+where $L_u$ and $D_u$ are liked and disliked attributes and $W_u$ are personalized weights over planning criteria. A new user answers a five-question multiple-choice survey (travel style, planning priority, budget level, accommodation and dining preference, situations to avoid); the answers are compiled into criterion weights and liked or disliked tags. A returning user is initialized from preference memory. Section~\ref{sec:disc-onboarding} presents the seven-question DISC questionnaire, now implemented alongside this survey.
+
+\subsection{Dynamic Candidate Re-ranking}
+\label{subsec:arch-rerank}
+
+The general re-ranking objective is
+\begin{equation}
+\operatorname{rank\_score}(c,u)=\sum_{i\in\mathcal{F}}\alpha_i\,w_i\,S_i(c,u),
+\label{eq:arch-rerank-general}
+\end{equation}
+where $\mathcal{F}$ contains semantic similarity, liked-attribute match, disliked-attribute avoidance, rating, affordability, time, distance, diversity, similarity to approved items, and similarity to rejected items; $\alpha_i=-1$ for undesirable signals and $+1$ otherwise. The prototype activates the following subset:
+\begin{equation}
+\operatorname{rank\_score}=w_p\,(S_{\mathrm{sem}}+S_{\mathrm{tag}})+w_r\,S_{\mathrm{rating}}-w_{\mathrm{price}}\,S_{\mathrm{price}},
+\label{eq:arch-rerank-proto}
+\end{equation}
+\begin{equation}
+S_{\mathrm{tag}}=0.15\,|T_j\cap L_u|-0.25\,|T_j\cap D_u|,
+\label{eq:arch-tag}
+\end{equation}
+with $S_{\mathrm{rating}}=\mathrm{rating}/10$ and $S_{\mathrm{price}}=\mathrm{price}/100$. Disliked tags are penalized more strongly than liked tags are rewarded. $S_{\mathrm{sem}}$ uses Gemini embeddings when configured and TF--IDF otherwise. The top $K=30$ attractions are passed to the planner; Section~\ref{subsec:eval-b2} shows that this value is sufficient.
+
+\subsection{Constraint-Aware Plan Generation}
+\label{subsec:arch-planning}
+
+In general form, the total cost is a hard constraint,
+\begin{equation}
+C_{\mathrm{total}}=C^{\mathrm{out}}_{\mathrm{flight}}+C^{\mathrm{ret}}_{\mathrm{flight}}+C_{\mathrm{hotel}}+C_{\mathrm{dining}}+C_{\mathrm{attractions}}+C_{\mathrm{transport}}\le B,
+\label{eq:arch-budget}
+\end{equation}
+and the planner maximizes reward terms (preference, rating, diversity) minus penalty terms (budget, time, distance, rejection). In the prototype, attraction selection is a 0/1 knapsack solved with OR-Tools CP-SAT~\cite{ortools}: it maximizes $\sum_i(\mathrm{value}_i-w_{\mathrm{cost}}\,\mathrm{price}_i)\,x_i$ subject to the remaining budget, a total limit of $D\cdot\mathit{cap}$ attractions, and at least one attraction per day; the per-day cap is applied when attractions are assigned to days, and the time/distance strategy first tries a geographic heuristic and falls back to CP-SAT. The budget is reserved sequentially (flights, then hotel, then the rest), and the hotel price is capped at 45\% of the daily budget. Attractions are clustered geographically by day and routed with OSRM after selection. Four strategies produce distinct candidate plans: \emph{preference}, \emph{discovery}, \emph{cost-efficient}, and \emph{time/distance-efficient}.
+
+Two limitations of this instantiation are important for interpreting later results: the total budget is enforced only partially (restaurants and the day-filling step can still overshoot), and the 9-hour daily time limit is checked after planning rather than imposed as a solver constraint.
+
+\subsection{Tournament Pairwise Selection}
+\label{subsec:arch-selection}
+
+Instead of scoring all plans at once, the selector compares two plans at a time (tournament size $k=2$) in a round-robin; with four strategies this gives six matches, and the plan with the most wins is selected. Each match is judged by an LLM that returns a winner and a short reason. When the LLM is unavailable, a deterministic fallback score is used:
+\begin{equation}
+\mathrm{fallback}=2.0\,S_{\mathrm{pref}}+1.5\,S_{\mathrm{constraint}}+1.0\,S_{\mathrm{budget}}-0.5\,S_{\mathrm{travel}}+0.5\,S_{\mathrm{div}},
+\label{eq:arch-fallback}
+\end{equation}
+with $S_{\mathrm{budget}}=\min(1,B/C_{\mathrm{total}})$ and $S_{\mathrm{travel}}=\min(D_{\mathrm{travel}}/200,1)$. If the tournament ends in a tie or the winner violates a constraint, up to two extra plans (preference and discovery strategies, excluding attractions and hotels already used) are generated, and each challenges the current winner in one pairwise match (on-demand expansion). Finally, the winner's hotel is excluded and the plan is re-solved once; the alternative is kept only if the selector prefers it (winner refinement).
+
+\subsection{Partial Approval, Repair, and Memory}
+\label{subsec:arch-feedback}
+
+The user approves or rejects five components: outbound flight, return flight, hotel, the restaurant set, and the attraction set. Approved components are kept; rejected components are excluded from the candidate pool and the plan is re-solved with the same strategy. Each round updates three memory levels (Table~\ref{tab:arch-memory}). In the published system this repair rule is fixed; Section~\ref{sec:dqn} replaces it with a learned policy.
+
+\begin{table}[htbp]
+\centering
+\caption{Three-level preference memory.}
+\label{tab:arch-memory}
+\small
+\begin{tabularx}{\textwidth}{@{}p{4.0cm}X p{3.4cm}@{}}
+\toprule
+\textbf{Memory} & \textbf{Content} & \textbf{Storage} \\
+\midrule
+Long-term profile & Stable likes and dislikes, survey weights, survey answers & users, user\_surveys \\
+Interaction feedback & Approvals, rejections, repair signals & feedback\_history \\
+Final-plan memory & Accepted itineraries and aggregate metrics & final\_plans \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Meaning of Reinforcement Learning in the Published System}
+\label{subsec:arch-rl-meaning}
+
+In the published system, ``RL-enhanced'' is used in a system-level, reward-shaping sense: approvals and rejections act as reward-like signals that update the liked and disliked tags in preference memory, which change the tag bonus used in ranking; numeric weights come from the survey and are not updated by feedback. No parametric policy is trained. A trained policy is introduced only in Section~\ref{sec:dqn}.
+
+\subsection{Implementation}
+\label{subsec:arch-implementation}
+
+The system is written in Python with OR-Tools CP-SAT, pandas, NumPy, pydantic, and scikit-learn. A lightweight HTTP backend exposes the main operations (survey, plan options, tournament selection, partial approval, and plan acceptance) to a web front end, and the same planning service is available from the command line. The repository contains 166 automated test cases at commit \texttt{38b8de1} (Section~\ref{sec:testing}).
+
+\end{document}

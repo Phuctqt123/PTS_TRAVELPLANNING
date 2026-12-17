@@ -1,0 +1,331 @@
+\documentclass[../report.tex]{subfiles}
+% DISC-Based Travel Preference Onboarding
+% Standalone chapter content for inclusion from report.tex.
+% This file intentionally has no \documentclass or \begin{document}.
+\begin{document}
+\newpage
+\section{DISC-Based Travel Preference Onboarding}
+\label{sec:disc-onboarding}
+
+\subsection{Introduction and Motivation}
+\label{subsec:disc-motivation}
+
+Personalized travel planning requires more than the satisfaction of explicit constraints such as departure dates, destination, available budget, and accommodation type. Two travelers may request trips to the same city with similar budgets, yet expect substantially different itineraries because they place different importance on accommodation comfort, culinary experiences, tourist attractions, flights, and local transportation. These distinctions are especially difficult to capture for a new user whose historical selections and feedback have not yet been recorded. This situation is commonly referred to as the \emph{cold-start personalization problem}.
+
+The Improved Personal Travel Solver (PTS) addresses travel planning through a sequence of request interpretation, candidate retrieval, preference-aware re-ranking, constraint-aware plan generation, and feedback-driven plan refinement. However, feedback-based preference adaptation needs an initial representation before the first plan can be produced. If the initial weights are identical for every user, the ranking and planning components cannot differentiate travelers with different priorities until enough interactions have been collected. Consequently, the onboarding stage is designed to produce an explicit, structured \emph{initial preference state} from a short questionnaire.
+
+The group's DISC-based travel survey combines questions about decision-making behavior with direct travel-preference questions. Its objective is not to make a psychological diagnosis, but to generate an initial hypothesis regarding which travel components should receive greater attention. This hypothesis can subsequently be revised using explicit approvals, rejections, and other observations collected by the PTS feedback loop. The current section describes the survey design and documented scoring mechanism, distinguishes travel categories from evaluation criteria, and defines the interface needed for integration with the planning system. Implementation-specific behavior that has not been verified by repository tests is treated as pending validation rather than as an established experimental result.
+
+\subsection{DISC Behavioral Model for Travel Preferences}
+\label{subsec:disc-model}
+
+\subsubsection{Behavioral Dimensions}
+
+The survey uses the four labels of the DISC framework: Dominance (D), Influence (I), Steadiness (S), and Conscientiousness (C). In the group's proposed travel context, each dimension serves as a qualitative cue for how a person may approach planning and decision-making. Table~\ref{tab:disc-dimensions} summarizes the assumed relationships used by the questionnaire.
+
+\begin{table}[htbp]
+\centering
+\caption{DISC dimensions and hypothesized travel decision tendencies in the group's survey.}
+\label{tab:disc-dimensions}
+\small
+\begin{tabularx}{\textwidth}{@{}p{2.6cm}p{4.0cm}X@{}}
+\toprule
+\textbf{Dimension} & \textbf{Behavioral description} & \textbf{Proposed travel tendency} \\
+\midrule
+D -- Dominance & Decisive, goal-oriented, efficiency-focused & Prioritizes experiences and efficient use of time. \\
+I -- Influence & Social, expressive, experience-oriented & Favors food experiences and social activities. \\
+S -- Steadiness & Stable, patient, comfort-oriented & Favors comfortable accommodation and convenient mobility. \\
+C -- Conscientiousness & Analytical, cautious, detail-oriented & Favors reliable flights, clear schedules, and organized information. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+These relationships are \emph{design assumptions}, not experimentally validated causal relationships between a DISC personality label and the quality of particular travel services. More importantly, a decision-making style should not be interpreted as a complete specification of a traveler's likes and dislikes. The group therefore combines behavioral questions with direct questions about preferred travel experiences, expenditure priorities, and the first attributes inspected in an AI-generated itinerary.
+
+\subsubsection{Behavioral and Explicit Preference Signals}
+
+For each participant, onboarding obtains two complementary kinds of observations. Behavioral questions indicate a possible style of making travel decisions; direct preference questions identify the components the participant explicitly prioritizes. The resulting profile is initialized from both sources:
+\begin{equation}
+\text{Behavioral answers} + \text{Travel-preference answers}
+\longrightarrow \text{Initial user profile}.
+\label{eq:disc-two-sources}
+\end{equation}
+
+A conflict between a behavioral cue and a direct preference should not be treated as an error by default. For example, a participant may answer a DISC-style question in a cautious and detail-oriented manner while explicitly prioritizing tourist attractions over flights. The scoring system combines the available evidence instead of assigning every user in a DISC group an identical profile. Direct travel-preference answers also receive larger scoring increments than DISC-style answers in the documented mapping, reflecting their more immediate relevance to the target planning task.
+
+\subsection{Travel Preference Survey Design}
+\label{subsec:disc-survey}
+
+\subsubsection{Questionnaire Structure}
+
+The current questionnaire contains seven multiple-choice questions, divided into three questions about decision-making behavior (Q1--Q3) and four questions about travel priorities (Q4--Q7). Table~\ref{tab:disc-questions} preserves the purpose and order of the survey in the group's design documents.
+
+\begin{table}[htbp]
+\centering
+\caption{The seven onboarding questions and the information targeted by each question.}
+\label{tab:disc-questions}
+\small
+\begin{tabularx}{\textwidth}{@{}p{0.8cm}p{3.0cm}X@{}}
+\toprule
+\textbf{ID} & \textbf{Group} & \textbf{Question focus} \\
+\midrule
+Q1 & DISC behavior & How a user begins planning a trip. \\
+Q2 & DISC behavior & How a user reacts to an unexpected itinerary change. \\
+Q3 & DISC behavior & How a user selects between competing itineraries. \\
+Q4 & Travel preference & Which travel experience gives the greatest satisfaction. \\
+Q5 & Travel preference & Which service a user would upgrade for free. \\
+Q6 & Travel preference & Which part of an AI itinerary a user checks first. \\
+Q7 & Travel preference & Which component's quality is protected under a limited budget. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Each behavioral question includes four responses corresponding to the D, I, S, and C labels. Each of the four travel-preference questions provides five options aligned with accommodation, restaurants, flights, attractions, and local mobility. Therefore, the answer space is structured around the same five travel categories that appear in the PTS candidate and planning pipeline. The complete question wording and per-answer mapping can be maintained alongside the survey implementation; the main report focuses on the mechanism and representative mappings rather than reproducing every option as a separate paragraph.
+
+\subsubsection{Representative Answer Mappings}
+
+For a DISC-style question, the selected answer provides evidence for one primary component and one secondary component. For example, the group maps a D-like response to Q1 to Attractions (+1.0) and Mobility (+0.5), while an S-like answer to Q2 contributes to Accommodation (+1.0) and Mobility (+0.5). For a direct travel-preference question, the primary and secondary contributions are larger: choosing a local-food experience in Q4 contributes to Restaurants (+3.0) and Attractions (+1.0), whereas choosing convenient mobility in Q7 contributes to Mobility (+3.0) and Accommodation (+1.0).
+
+\begin{table}[htbp]
+\centering
+\caption{Scoring increments specified in the current survey design.}
+\label{tab:disc-scoring}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+\textbf{Question type} & \textbf{Primary category} & \textbf{Secondary category} \\
+\midrule
+DISC behavior (Q1--Q3) & $+1.0$ & $+0.5$ \\
+Travel preference (Q4--Q7) & $+3.0$ & $+1.0$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The selected increments are manually defined constants. The current materials provide a deterministic answer-to-weight procedure but do not establish that these particular coefficients are statistically optimal. Their suitability must be tested through controlled preference-recovery and downstream plan-personalization experiments before effectiveness claims can be made.
+
+\subsection{User Preference Representation}
+\label{subsec:disc-representation}
+
+\subsubsection{Category Preference Weights}
+
+The group's onboarding representation contains five travel-service categories. Throughout this report, the categories are listed in the order
+\begin{equation}
+\mathcal{C}=\{\mathrm{Flights},\mathrm{Accommodation},\mathrm{Restaurants},
+\mathrm{Attractions},\mathrm{Mobility}\}.
+\label{eq:disc-category-order}
+\end{equation}
+This order is used for readability; the implementation stores the vector as [accommodation, restaurants, flights, attractions, local\_mobility] (\texttt{CATEGORY\_ORDER} in \texttt{models/schemas.py}), and its tests check that fixed order.
+For a user $u$, the initial category-weight vector is defined as
+\begin{equation}
+\mathbf{w}^{\mathrm{cat}}_{u,0}=
+\left[w_F,w_H,w_R,w_A,w_M\right],
+\quad w_j\geq 0,\quad \sum_{j\in\mathcal{C}}w_j=1.
+\label{eq:disc-category-vector}
+\end{equation}
+The normalized values express relative importance; for example, a large mobility weight indicates that the user's expressed priorities emphasize local transportation convenience or mobility-related trade-offs. A small flight weight does \emph{not} allow the planner to ignore mandatory flight dates, route feasibility, or any other hard constraint. Category preferences influence selection among feasible alternatives rather than replacing constraint validation.
+
+\subsubsection{Criterion Preference Weights}
+
+Category preference is distinct from the criterion used to assess an item or itinerary. The evaluation proposal for Improved PTS considers a criterion-level vector
+\begin{equation}
+\boldsymbol{\theta}_{u,t}=
+[\theta_{\mathrm{attr}},\theta_{\mathrm{rating}},\theta_{\mathrm{budget}},
+\theta_{\mathrm{diversity}},\theta_{\mathrm{compact}}]_{u,t},
+\label{eq:disc-criterion-vector}
+\end{equation}
+representing attribute compatibility, quality/rating, affordability, itinerary diversity, and geographic compactness. Table~\ref{tab:disc-weight-levels} illustrates why the two vectors must not be conflated.
+
+\begin{table}[htbp]
+\centering
+\caption{Category importance and quality criteria answer different questions.}
+\label{tab:disc-weight-levels}
+\small
+\begin{tabularx}{\textwidth}{@{}p{3.2cm}X X@{}}
+\toprule
+\textbf{Weight level} & \textbf{Question answered} & \textbf{Example} \\
+\midrule
+Category weights & Which travel component matters most? & Attractions receive more attention than hotels. \\
+Criterion weights & How is a plan or candidate evaluated? & Short travel distance matters more than diversity. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The seven-question mapping documented in the current DISC slides directly produces \emph{category weights}. It does not, by itself, provide a validated numerical conversion into the five criterion weights of Equation~\eqref{eq:disc-criterion-vector}. Such a conversion requires an explicit additional mapping or a learning/calibration step, whose definition and experimental validation are separate tasks. The distinction matters when integrating onboarding with downstream scoring: an implementation should not treat a category score as an affordability or compactness score merely because both are normalized numeric values.
+
+\subsubsection{General and Specialized Category Preferences}
+
+An initial category weight is broad: a high attraction weight indicates interest in attractions generally but does not identify a particular attraction type. A more expressive user profile can additionally record liked or disliked attributes or specialized tags, such as cultural sites, natural scenery, seafood, or crowded places. Let $L_u$ and $D_u$ denote the liked and disliked attribute sets. A general attraction preference and a specialized attraction preference may then have comparable category weights but different attribute constraints. The implementation records this distinction through optional supplementary fields (preferred attraction themes and a specialized or general scope); only the attraction visit type currently reaches PTS. Specialized preferences must not be inferred solely from a numeric category weight.
+
+Consider two illustrative users who both prioritize attractions. User A prefers cultural sites and is willing to accept longer transfers. User B also prioritizes attractions but strongly favors a compact daily route. Their category weights could be similar, while their liked attributes and compactness criteria would differ. This example is conceptual; the current seven-answer category mapping alone does not uniquely distinguish these users on the compactness criterion.
+
+\subsubsection{Initial Preference State}
+
+The onboarding output can be represented as
+\begin{equation}
+U_{u,0}=\big(L_u,D_u,\mathbf{w}^{\mathrm{cat}}_{u,0},
+\hat{\boldsymbol{\theta}}_{u,0}\big),
+\label{eq:disc-state}
+\end{equation}
+where the criterion estimate $\hat{\boldsymbol{\theta}}_{u,0}$ is produced by rule-based defaults or a valid override (Section~\ref{subsec:disc-progress}). This extended representation makes the separation between service priorities and evaluation criteria explicit. For subsequent interactions, the state may be updated by observed approvals, rejections, and revised constraints; these subsequent updates are part of the PTS feedback-learning architecture, not the initial deterministic survey calculation.
+
+\subsection{Preference Weight Initialization Method}
+\label{subsec:disc-initialization}
+
+\subsubsection{Answer-to-Weight Mapping and Baseline}
+
+Let $q_i$ be the $i$-th question and $a_i$ the answer selected by user $u$. The mapping function $e(q_i,a_i)\in\mathbb{R}^{5}_{\geq0}$ produces a five-component increment vector, listed in the order of Equation~\eqref{eq:disc-category-order}. Each answer currently affects one primary and one secondary category, with increments determined by Table~\ref{tab:disc-scoring}. The group specifies a uniform initial score vector
+\begin{equation}
+\mathbf{b}=[1,1,1,1,1].
+\label{eq:disc-base}
+\end{equation}
+The nonzero baseline ensures that no service category receives an exact zero weight merely because none of the seven selected options emphasized it.
+
+\subsubsection{Aggregation and Normalization}
+
+The raw preference score is computed by summation:
+\begin{equation}
+\mathbf{z}_u=\mathbf{b}+\sum_{i=1}^{7}e(q_i,a_i).
+\label{eq:disc-raw-score}
+\end{equation}
+After all seven responses have been processed, the scores are normalized:
+\begin{equation}
+\mathbf{w}^{\mathrm{cat}}_{u,0}=\frac{\mathbf{z}_u}{\sum_{j=1}^{5}z_{u,j}},
+\qquad
+w^{\mathrm{cat}(j)}_{u,0}=\frac{z_{u,j}}{\sum_{k=1}^{5}z_{u,k}}.
+\label{eq:disc-normalization}
+\end{equation}
+Because the increments and the baseline are nonnegative, all resulting weights are nonnegative and sum to one (up to floating-point rounding). The mapping is deterministic for a fixed set of answers; repeated runs using identical answers and configuration should produce identical category weights.
+
+\subsubsection{Worked Example}
+
+The group's DISC document provides the following responses: Q1=A, Q2=C, Q3=D, Q4=B, Q5=A, Q6=D, and Q7=E. Table~\ref{tab:disc-worked-example} expands these selections using the per-answer mapping shown on the question slides. The column order is Flights (F), Accommodation (H), Restaurants (R), Attractions (A), and Mobility (M).
+
+\begin{table}[htbp]
+\centering
+\caption{Recomputed increments for the seven-answer example, following the stated per-answer rules.}
+\label{tab:disc-worked-example}
+\small
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+\textbf{Selection} & \textbf{F} & \textbf{H} & \textbf{R} & \textbf{A} & \textbf{M} \\
+\midrule
+Baseline & 1 & 1 & 1 & 1 & 1 \\
+Q1=A (D-like) & 0 & 0 & 0 & 1 & 0.5 \\
+Q2=C (S-like) & 0 & 1 & 0 & 0 & 0.5 \\
+Q3=D (C-like) & 1 & 0 & 0 & 0 & 0.5 \\
+Q4=B (food) & 0 & 0 & 3 & 1 & 0 \\
+Q5=A (hotel) & 0 & 3 & 0 & 0 & 1 \\
+Q6=D (attractions) & 0 & 0 & 1 & 3 & 0 \\
+Q7=E (mobility) & 0 & 1 & 0 & 0 & 3 \\
+\midrule
+\textbf{Raw total} & \textbf{2} & \textbf{6} & \textbf{5} & \textbf{6} & \textbf{6.5} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The resulting raw-score sum is $25.5$, and Equation~\eqref{eq:disc-normalization} therefore gives
+\begin{equation}
+\mathbf{w}^{\mathrm{cat}}_{u,0}
+=\frac{[2,6,5,6,6.5]}{25.5}
+\approx[0.0784,0.2353,0.1961,0.2353,0.2549].
+\label{eq:disc-worked-result}
+\end{equation}
+The highest category weight is Mobility, followed by Accommodation and Attractions. This interpretation is consistent with the qualitative statement accompanying the group's worked example.
+
+\noindent\textbf{Consistency with the design slides.} The same vector appears on the example-results slide of the group's DISC document as $[0.2353,0.1961,0.0784,0.2353,0.2549]$; this is exactly the implementation's order (Accommodation, Restaurants, Flights, Attractions, Mobility; Accommodation and Attractions both receive 0.2353). After reordering, both presentations are identical, and running the implementation on the same answers reproduces the vector, so the per-answer mapping and the published example agree. A regression test can therefore adopt Equation~\eqref{eq:disc-worked-result} as its golden expected vector.
+
+\subsection{Integration with Improved Personal Travel Solver}
+\label{subsec:disc-integration}
+
+\subsubsection{Onboarding-to-PTS Data Flow}
+
+The onboarding output is intended to initialize the preference representation consumed by the Improved PTS before the first itinerary is planned. Figure~\ref{fig:disc-flow} summarizes the proposed integration flow. The boxes denote logical interfaces; the diagram does not assert that every interface has already passed end-to-end integration tests.
+
+\usetikzlibrary{positioning}
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  node distance=7mm,
+  stage/.style={draw,rounded corners,align=center,text width=10.7cm,minimum height=7mm,font=\small},
+  link/.style={->,thick}
+]
+\node[stage] (survey) {Seven-question DISC and travel-preference survey};
+\node[stage,below=of survey] (encode) {Answer encoding, score aggregation, category-weight normalization};
+\node[stage,below=of encode] (profile) {Initial profile: category weights and documented attributes};
+\node[stage,below=of profile] (planner) {PTS candidate re-ranking and constraint-aware planning};
+\node[stage,below=of planner] (feedback) {Component approvals/rejections and preference-memory updates};
+\draw[link] (survey)--(encode);
+\draw[link] (encode)--(profile);
+\draw[link] (profile)--(planner);
+\draw[link] (planner)--(feedback);
+\draw[link] (feedback.east) -- ++(0.7,0) |- (profile.east);
+\end{tikzpicture}
+\caption{Logical integration of survey-based initialization with the Improved PTS feedback loop.}
+\label{fig:disc-flow}
+\end{figure}
+
+\subsubsection{Preference-Aware Candidate Ranking}
+
+In the generalized PTS scoring framework, candidate utility can combine normalized compatibility terms with criterion-specific weights. A conceptual expression is
+\begin{equation}
+\operatorname{score}(c,u)=\sum_{k\in\mathcal{F}}\alpha_k\,w_{u,k}\,S_k(c,u),
+\label{eq:disc-ranking}
+\end{equation}
+where $S_k$ is a normalized feature score and $\alpha_k$ indicates whether the corresponding term contributes as a reward or a penalty. The survey's category weights may influence service-level priorities, but an explicit mapping is needed before they can be inserted into criterion-level ranking coefficients $w_{u,k}$. A valid integration must specify that mapping, document scale and ordering conventions, and ensure that preference weights never override mandatory constraints.
+
+\subsubsection{Feedback and Preference Memory}
+
+Onboarding is an initialization mechanism, not a substitute for adaptation. The Improved PTS feedback design distinguishes long-term user profile memory, interaction-level feedback memory, and final-plan memory. When a user approves a hotel but rejects a restaurant or an attraction, the system should preserve the approved component where feasible and use the rejected component as a repair target. Future interactions can revise the initial preference hypothesis. The actual effect of the survey must be evaluated separately from the effect of subsequent feedback, because a better repaired plan in the same interaction does not necessarily demonstrate improved personalization on a future request.
+
+\subsection{Current Development Status and Validation Requirements}
+\label{subsec:disc-progress}
+
+The seven-question questionnaire described in this section is now implemented in the project repository under \texttt{app/disc\_fusion/} and connected to the PTS application (Section~\ref{sec:fusion}). \texttt{GET /api/disc-questionnaire} returns the questions, and \texttt{POST /api/disc-onboarding} scores the answers, allocates a PTS user identifier, and stores the profile as \texttt{disc\_profiles/<user\_id>.json}. The implementation follows the increments of Table~\ref{tab:disc-scoring}: each category starts at 1, receives the evidence of all seven answers, and is normalized to sum to one, while the DISC profile is the share of D, I, S, and C among Q1--Q3, with ties resolved in that order. The criterion vector is not scored from the seven answers; it starts at 1 for each criterion and receives evidence from the supplementary preference fields, whose default values alone give the raw vector (1,4,4,4,3), or is replaced by a valid override. Appendix~\ref{app:disc} lists every option with its evidence. Table~\ref{tab:disc-progress} summarizes the evidence available for each work item at commit \texttt{38b8de1} (the DISC scoring code is unchanged since \texttt{a810dee}).
+
+\begin{table}[htbp]
+\centering
+\caption{Evidence-based status of the DISC onboarding workstream (December 2026).}
+\label{tab:disc-progress}
+\small
+\begin{tabularx}{\textwidth}{@{}p{3.3cm}p{2.6cm}XX@{}}
+\toprule
+\textbf{Work item} & \textbf{Status} & \textbf{Evidence} & \textbf{Next verification} \\
+\midrule
+Questionnaire Q1--Q7 & Implemented, tested & \texttt{questions.json}; scoring test rejects invalid answers & Calibrate wording with real users; version the questionnaire \\
+DISC and category mapping & Implemented, tested & Lifecycle artifact reproduces $13/25.5 = 0.5098$ for accommodation & Sensitivity of the mapping coefficients \\
+Baseline and normalization & Implemented, tested & Normalization tests & -- \\
+Simulated user profiles & Implemented & Simulator and five-user cohort tests & Compare with real answers \\
+Specialized/general distinction & Implemented & Specialization tests; only attraction \texttt{visit\_type} reaches PTS & Shared tag vocabulary with candidates \\
+Criterion weights & Rule defaults or overrides & Raw $(1,4,4,4,3)$ without supplementary preferences & Elicit criterion priorities from users \\
+Integration with PTS & Partially executed & Fusion IR, gate, sessions (Section~\ref{sec:fusion}) & Cross-category objective (M4--M5) \\
+Effect on personalization & Not yet evaluated & No user or hidden-utility study & Four-variant comparison and user study (Sections~\ref{sec:testing}, \ref{sec:roadmap}) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The automated test suite now covers the checks proposed in the first version of this report: valid and invalid answers, a fixed order of five numeric values, nonnegative raw weights, normalization to one, deterministic repeated calculation, and users with similar category weights but different specialized preferences (Section~\ref{sec:testing}). The open question is therefore no longer software correctness but validity: whether the answers to these seven questions predict what travelers actually choose.
+
+\subsection{Limitations and Future Improvements}
+\label{subsec:disc-limitations}
+
+\subsubsection{Heuristic Mapping and Behavioral Validity}
+
+The current coefficients and DISC-to-service associations are heuristically defined. Their relative magnitudes provide a transparent implementation rule, but do not establish behavioral validity or optimal calibration. A meaningful study should compare DISC-plus-travel onboarding against travel-only onboarding and a uniform-weight baseline using equivalent planning conditions. Such an ablation would test whether the behavioral questions supply additional predictive information beyond direct answers; a positive improvement should not be assumed in advance.
+
+\subsubsection{Independent Personalization Evaluation}
+
+A second limitation concerns evaluation circularity. If the planner optimizes with onboarding-estimated preference weights and the evaluator scores a plan with those same estimates, an apparently high preference score may merely reflect the system's own assumptions. The evaluation protocol therefore proposes a hidden user profile
+\begin{equation}
+Z_u^*=(\boldsymbol{\theta}_u^*,L_u^*,D_u^*),
+\label{eq:disc-hidden-user}
+\end{equation}
+which is available only to the user simulator and independent evaluator. The planner observes noisy survey answers, producing $\hat{\boldsymbol{\theta}}_{u,0}$, but not the hidden criterion vector $\boldsymbol{\theta}_u^*$. Candidate or itinerary quality can then be assessed with a held-out utility target, for example
+\begin{equation}
+\operatorname{HPU}_u(x)=(\boldsymbol{\theta}_u^*)^\mathsf{T}\boldsymbol{\phi}(x),
+\label{eq:disc-hpu}
+\end{equation}
+where $\boldsymbol{\phi}(x)$ contains independently normalized plan features such as attribute match, rating, affordability, diversity, and compactness. This procedure has already been implemented as benchmark B3 and applied to the earlier five-question survey (Section~\ref{sec:evaluation}); applying it to the DISC questionnaire is the next step, so no DISC-specific result is reported here.
+
+\subsubsection{Next Research Steps}
+
+The documented example now matches the mapping configuration and is covered by deterministic tests. The immediate priorities for this workstream are to calibrate the coefficients, formalize the separate category and criterion representations, and establish a versioned interface with the PTS preference profile. The next experimental stage should compare uniform initialization, travel-only survey initialization, and DISC-plus-travel initialization on identical user/request/candidate conditions. A later study can measure whether the initial estimate improves feedback efficiency and held-out utility across multiple interactions. The scientific contribution of this module will depend on demonstrated preference differentiation and downstream utility, rather than on merely producing normalized numerical vectors.
+\end{document}

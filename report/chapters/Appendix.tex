@@ -1,0 +1,261 @@
+\documentclass[../report.tex]{subfiles}
+\begin{document}
+\newpage
+\appendix
+\section{Configuration Reference}
+\label{app:config}
+
+All settings are read once by \texttt{app/config.py} from environment variables, with the defaults below. Boolean switches accept \texttt{1}, \texttt{true}, or \texttt{yes}; any other value disables the feature. API keys are read from the environment or from files in \texttt{data/cache/}, which is excluded from version control and must never be committed or shared.
+
+\begin{longtable}{@{}p{5.0cm}p{3.4cm}p{6.6cm}@{}}
+\caption{Environment variables and defaults.}\label{tab:app-config}\\
+\toprule
+\textbf{Variable} & \textbf{Default} & \textbf{Effect} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Variable} & \textbf{Default} & \textbf{Effect} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\texttt{PTS\_DATA\_DIR} & \texttt{data/generated} & Data directory; the sandbox points it to \texttt{data/sandbox} \\
+\texttt{PTS\_SANDBOX\_MODE} & \texttt{0} & Marks a sandbox run \\
+\texttt{LLM\_PROVIDER} & \texttt{claude\_cli} & Text provider: \texttt{claude\_cli} or \texttt{gemini\_api} \\
+\texttt{GEMINI\_LLM\_MODEL} & \texttt{gemini-2.5-flash} & Gemini text model \\
+\texttt{GOOGLE\_API\_KEY} & none & Enables Gemini text and embeddings \\
+\texttt{AI\_CLI\_CMD} & auto-detected & Path of the Claude CLI binary \\
+\texttt{AI\_CLI\_ARGS} & \texttt{-{}-output-format text} & Arguments of text calls \\
+\texttt{AI\_CLI\_WEB\_ARGS} & none & Arguments of calls that may use web tools \\
+\texttt{AI\_CLI\_TIMEOUT} & 90 s & Timeout of a text call \\
+\texttt{AI\_CLI\_WEB\_TIMEOUT} & 180 s & Timeout of a web-enabled call \\
+\texttt{SERPAPI\_KEY} & file in cache & Live flight and place search \\
+\texttt{USE\_LIVE\_FLIGHTS} & \texttt{1} & Live flights instead of CSV/snapshot \\
+\texttt{FLIGHT\_CACHE\_TTL\_HOURS} & 12 & Flight cache lifetime \\
+\texttt{USE\_LIVE\_ATTRACTIONS} & \texttt{1} & Live attractions \\
+\texttt{ATTRACTION\_CACHE\_TTL\_HOURS} & 720 & Attraction cache lifetime \\
+\texttt{MIN\_LIVE\_ATTRACTIONS} & 6 & Minimum live results before falling back \\
+\texttt{USE\_LIVE\_RESTAURANTS} & \texttt{1} & Live restaurants \\
+\texttt{MIN\_LIVE\_RESTAURANTS} & 8 & Minimum live restaurants \\
+\texttt{USE\_LIVE\_HOTELS} & \texttt{1} & Live hotels \\
+\texttt{MIN\_LIVE\_HOTELS} & 5 & Minimum live hotels \\
+\texttt{PLACE\_CACHE\_TTL\_HOURS} & 720 & Restaurant and hotel cache lifetime \\
+\texttt{USE\_LIVE\_TRANSPORT} & \texttt{1} & Live local transport estimates \\
+\texttt{TRANSPORT\_CACHE\_TTL\_HOURS} & 168 & Transport cache lifetime \\
+\texttt{USE\_OSRM} & \texttt{1} & Road routing through OSRM \\
+\texttt{OSRM\_BASE\_URL} & public OSRM server & Routing endpoint \\
+\texttt{OSRM\_TIMEOUT} & 15 s & Routing timeout \\
+\texttt{USD\_TO\_VND} & 25{,}400 & Exchange rate for display and IR normalization \\
+\texttt{CPSAT\_TIME\_LIMIT\_S} & 5 & CP-SAT time limit per solve \\
+\end{longtable}
+
+Fixed planner parameters that are not exposed as variables: default top-$k$ 30; at most 3 and at least 1 attraction per day; 9 hours of activity per day; hotel cap $0.45\times$ daily budget; cost weights 20 (cost-efficient) and 5 (otherwise); meal price $2 + 4\times$ price level (USD); random seed 42; embedding model \texttt{gemini-embedding-001}.
+
+\section{HTTP API Reference}
+\label{app:api}
+
+The server in \texttt{backend/server.py} is started with \texttt{python web\_app.py} and listens on a local port. All request and response bodies are JSON.
+
+\begin{longtable}{@{}p{1.5cm}p{5.1cm}p{8.1cm}@{}}
+\caption{HTTP endpoints.}\label{tab:app-api}\\
+\toprule
+\textbf{Method} & \textbf{Path} & \textbf{Purpose} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Method} & \textbf{Path} & \textbf{Purpose} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+GET & \texttt{/api/key-status} & Availability of CLI, keys, provider, live switches \\
+GET & \texttt{/api/cli-check} & Test call through the Claude CLI \\
+GET & \texttt{/api/gemini-check} & Test of the Gemini embedding path \\
+GET & \texttt{/api/llm-check} & Test of the configured text provider; reports the actual source \\
+GET & \texttt{/api/progress} & Progress of a long-running planning job \\
+GET/POST & \texttt{/api/survey} & Read or submit the legacy five-question survey \\
+GET & \texttt{/api/disc-questionnaire} & Public text of the seven DISC questions \\
+POST & \texttt{/api/disc-onboarding} & Score answers, allocate a user, store the DISC profile \\
+POST & \texttt{/api/astor-preview} & Sandbox only (403 otherwise): rank the four generated plans with the ASTOR pilot, return the legacy winner for comparison; \texttt{generation=astor} generates them under ASTOR directives (branch \texttt{feat/astor-execution}) \\
+POST & \texttt{/api/plan} & Plan a trip; \texttt{mode} is \texttt{legacy} (default) or \texttt{disc\_fusion} \\
+POST & \texttt{/api/plan-options} & Two options for the A/B flow \\
+POST & \texttt{/api/choose} & Record the A/B choice and learn \\
+POST & \texttt{/api/tournament} & Four strategies and round-robin selection (session-aware); \texttt{selector=astor} uses ASTOR generation and ranking \\
+POST & \texttt{/api/smart-select} & Tournament with automatic winner explanation \\
+POST & \texttt{/api/partial-approval} & Approve or reject components and repair (session-aware) \\
+POST & \texttt{/api/accept-plan} & Finalize a plan and store explicit learning tags \\
+GET & \texttt{/api/trip-session} & Reload a trip session by \texttt{session\_id} and \texttt{user\_id} \\
+POST & \texttt{/api/trip-session/requirements} & Change explicit requirements and re-fuse \\
+\end{longtable}
+
+\paragraph{Onboarding request.} The option identifiers are obtained from \texttt{/api/disc-questionnaire}.
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize, breaklines=true, frame=single]
+POST /api/disc-onboarding
+{"submission_id": "demo-001",
+ "answers": {"q1": "A", "q2": "A", "q3": "A", "q4": "A",
+             "q5": "A", "q6": "A", "q7": "A"},
+ "preferences": {}}
+\end{lstlisting}
+
+\paragraph{Planning request in Fusion mode.} The \texttt{user\_id} must be the identifier returned by onboarding in the same data environment.
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize, breaklines=true, frame=single]
+POST /api/plan
+{"query": "3 days from Ha Noi to Da Nang under $1100",
+ "user_id": 13, "mode": "disc_fusion",
+ "budget_scope": "per_group", "top_k": 15}
+\end{lstlisting}
+
+\paragraph{Session request.} Every session endpoint repeats the session, the user, and the revision the client last saw.
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize, breaklines=true, frame=single]
+POST /api/partial-approval
+{"session_id": "7b5cec16...", "user_id": 13, "revision": 1,
+ "selected_label": "D", "approved": [], "rejected": [],
+ "rejected_candidates": {"restaurant": ["<restaurant_id>"]}}
+\end{lstlisting}
+
+\section{DISC Questionnaire and Evidence Mapping}
+\label{app:disc}
+
+Table~\ref{tab:app-disc} reproduces the questionnaire in \texttt{app/disc\_fusion/data/questions.json}. Questions Q1--Q3 assign one DISC label per option and add evidence to two categories (primary $+1.0$, secondary $+0.5$); Questions Q4--Q7 have five options and add larger evidence (primary $+3$, secondary $+1$). Category abbreviations: Acc = accommodation, Res = restaurants, Fli = flights, Att = attractions, Mob = local mobility. Each category starts at 1 before the evidence of all seven answers is added, and the vector is then normalized to sum to 1.
+
+\begin{longtable}{@{}p{0.6cm}p{0.4cm}p{8.2cm}p{0.5cm}p{4.2cm}@{}}
+\caption{DISC questionnaire with labels and category evidence.}\label{tab:app-disc}\\
+\toprule
+\textbf{Q} & & \textbf{Option} & \textbf{D} & \textbf{Evidence} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Q} & & \textbf{Option} & \textbf{D} & \textbf{Evidence} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\multicolumn{5}{@{}l}{\textit{Q1. When planning a trip, what matters most to you?}} \\
+& A & Quickly identifying the destination and main activities & D & Att 1.0, Mob 0.5 \\
+& B & Finding interesting experiences to share with others & I & Att 1.0, Res 0.5 \\
+& C & Ensuring comfortable accommodation and a relaxed schedule & S & Acc 1.0, Mob 0.5 \\
+& D & Carefully researching flights, costs, and reviews & C & Fli 1.0, Acc 0.5 \\
+\midrule
+\multicolumn{5}{@{}l}{\textit{Q2. How do you react to unexpected itinerary changes?}} \\
+& A & Adjust the schedule to preserve important attractions & D & Att 1.0, Mob 0.5 \\
+& B & Find alternative restaurants or experiences & I & Res 1.0, Att 0.5 \\
+& C & Choose the least disruptive alternative & S & Acc 1.0, Mob 0.5 \\
+& D & Compare alternatives based on timing and reliability & C & Fli 1.0, Mob 0.5 \\
+\midrule
+\multicolumn{5}{@{}l}{\textit{Q3. How do you choose between multiple itineraries?}} \\
+& A & Maximize sightseeing and time efficiency & D & Att 1.0, Mob 0.5 \\
+& B & Prioritize local cuisine and social activities & I & Res 1.0, Att 0.5 \\
+& C & Prefer a relaxed itinerary with minimal transfers & S & Acc 1.0, Mob 0.5 \\
+& D & Prefer detailed, reliable, low-risk plans & C & Fli 1.0, Mob 0.5 \\
+\midrule
+\multicolumn{5}{@{}l}{\textit{Q4. What makes a trip most satisfying?}} \\
+& A & Comfortable accommodation & -- & Acc 3, Mob 1 \\
+& B & Memorable local cuisine & -- & Res 3, Att 1 \\
+& C & Convenient flights & -- & Fli 3, Mob 1 \\
+& D & Exploring attractions & -- & Att 3, Res 1 \\
+& E & Convenient local transportation & -- & Mob 3, Acc 1 \\
+\midrule
+\multicolumn{5}{@{}l}{\textit{Q5. Which service would you upgrade?}} \\
+& A & Better accommodation & -- & Acc 3, Mob 1 \\
+& B & Premium dining experience & -- & Res 3, Att 1 \\
+& C & Better flight experience & -- & Fli 3, Acc 1 \\
+& D & Unique attractions and experiences & -- & Att 3, Res 1 \\
+& E & Better local transportation & -- & Mob 3, Acc 1 \\
+\midrule
+\multicolumn{5}{@{}l}{\textit{Q6. What would you inspect first in an AI itinerary?}} \\
+& A & Accommodation quality & -- & Acc 3, Mob 1 \\
+& B & Restaurants and food & -- & Res 3, Att 1 \\
+& C & Flight schedules & -- & Fli 3, Mob 1 \\
+& D & Attractions and activities & -- & Att 3, Res 1 \\
+& E & Transportation efficiency & -- & Mob 3, Att 1 \\
+\midrule
+\multicolumn{5}{@{}l}{\textit{Q7. Under budget limitations, which component would you preserve?}} \\
+& A & Accommodation & -- & Acc 3, Mob 1 \\
+& B & Restaurants & -- & Res 3, Att 1 \\
+& C & Flights & -- & Fli 3, Mob 1 \\
+& D & Attractions & -- & Att 3, Res 1 \\
+& E & Local mobility & -- & Mob 3, Acc 1 \\
+\end{longtable}
+
+The DISC profile is the share of each label among Q1--Q3 (each answer adds one to its label, then the counts are divided by three); ties are resolved in the order D, I, S, C. It is a proportion of choices in this questionnaire, not a personality diagnosis. The criterion vector (\texttt{attribute\_match}, \texttt{rating}, \texttt{budget}, \texttt{diversity}, \texttt{compactness}) is not scored from the seven answers: each criterion starts at 1 and receives evidence from optional supplementary preferences or a valid override. With no supplementary preferences the raw criterion scores are $(1,4,4,4,3)$, that is $(0.0625, 0.25, 0.25, 0.25, 0.1875)$ after normalization; these are rule defaults, not values entered by the user.
+
+\section{Data Schemas}
+\label{app:schemas}
+
+\begin{table}[htbp]
+\centering
+\caption{Columns of the CSV files in \texttt{data/generated/}.}
+\label{tab:app-schemas}
+\small
+\begin{tabularx}{\textwidth}{@{}p{3.5cm}X@{}}
+\toprule
+\textbf{File} & \textbf{Columns} \\
+\midrule
+\texttt{attractions.csv} & attraction\_id, city, name, description, tags, price, duration, opening\_hours, rating, lat, lon \\
+\texttt{hotels.csv} & hotel\_id, city, name, room\_type, occupancy, price\_per\_night, rating, tags, lat, lon \\
+\texttt{restaurants.csv} & restaurant\_id, city, name, cuisine, price\_level, rating, tags, lat, lon \\
+\texttt{users.csv} & user\_id, age, country, travel\_style, budget\_level, preferences, dislikes \\
+\texttt{reviews.csv} & review\_id, user\_id, poi\_id, rating, review\_text \\
+\texttt{user\_surveys.csv} & user\_id, strategy, budget\_level, likes, dislikes, weights, answers \\
+\texttt{feedback\_history.csv} & user\_id, strategy, approved, rejected, learned\_likes, learned\_dislikes \\
+\texttt{final\_plans.csv} & user\_id, strategy, destination, days, total\_cost, total\_travel\_time\_min, total\_travel\_distance\_km, approved\_tags, rejected\_tags \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+DISC profiles are stored as \texttt{disc\_profiles/<user\_id>.json} with the answers, the DISC profile, the Initial State (category weights, criterion weights, liked and disliked attributes, themes, activity preferences), explanations of each answer's contribution, and metadata. Trip sessions are stored as \texttt{trip\_sessions/<session\_id>.json} with the fields listed in Section~\ref{subsec:fusion-session}.
+
+\section{Excerpt of a Fusion IR}
+\label{app:ir}
+
+The listing below is an excerpt of the IR produced by the offline integration smoke test (Section~\ref{subsec:testing-artifacts}) for the request \emph{3 days from Ha Noi to Da Nang under \$1100} with a per-group budget scope. Vietnamese diacritics were removed from the preference value so that the listing compiles. The user is a legacy user, so the category weights are the documented default of 0.2 each.
+
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize, breaklines=true, frame=single]
+"status": "ready_with_pending_data_binding",
+"effective_weights": {"accommodation": 0.2, "restaurants": 0.2,
+   "flights": 0.2, "attractions": 0.2, "local_mobility": 0.2},
+"preference_example": {
+   "id": "P001", "category": "attractions", "target": "visit_type",
+   "original_value": "bao tang", "effective_value": "bao tang",
+   "polarity": "positive", "source": ["onboarding_survey"],
+   "scope": "long_term", "status": "active", "decision": "preserved",
+   "evidence_references": ["initial_state.liked_attributes:bao tang"]},
+"constraint_candidate": {
+   "constraint_id": "CTX_BUDGET", "target": "total_cost",
+   "operator": "lte", "value": "1100.0", "unit": "USD",
+   "normalized_value": "27940000.00", "normalized_unit": "VND",
+   "original_measurement_scope": "per_group", "period": "per_trip",
+   "normalization_status": "converted",
+   "normalization_evidence": [{"source": "pts_settings.usd_to_vnd",
+                               "factor": "25400.0"}],
+   "modality_evidence": "must", "source": ["explicit_request"],
+   "scope": "current_trip", "binding_status": "pending"},
+"legacy_execution_readiness": {
+   "readiness": "ready", "supported_requirements": ["CTX_BUDGET"],
+   "unsupported_requirements": [], "unsupported_preferences": [],
+   "note": "PTS objective and cost semantics are retained;
+            no formal constraint compilation."},
+"downstream_execution": "completed"
+\end{lstlisting}
+
+\section{Glossary}
+\label{app:glossary}
+
+\begin{description}[leftmargin=!, labelwidth=3.4cm, font=\normalfont\bfseries]
+  \item[ASTOR] A method that formalizes natural-language requirements into a typed abstract syntax tree with hard and soft constraints before compiling them for a solver; a pilot with priority tiers and lexicographic ranking of generated plans exists on \texttt{feat/astor}, and the full formalizer is planned as milestone M3.
+  \item[Category weight] Relative importance of one of five trip components (accommodation, restaurants, flights, attractions, local mobility). Not a budget split.
+  \item[Compatibility gate] The check that decides whether the existing PTS planner can safely execute a Fusion IR.
+  \item[CP-SAT] The constraint-programming solver of Google OR-Tools used to select attractions.
+  \item[Criterion weight] Relative importance of a quality criterion (attribute match, rating, budget, diversity, compactness) inside a category.
+  \item[DISC] A four-letter behavioral vocabulary (Dominance, Influence, Steadiness, Conscientiousness) used here only to phrase three onboarding questions.
+  \item[Final Pass Rate] Share of requests whose plan is delivered and passes all hard and commonsense checks.
+  \item[Fused IR] The intermediate representation that combines the stored profile and the current request with evidence (schema 1.1).
+  \item[Handoff] Validation and packaging of the Fused IR for a future formalizer (version 1.0).
+  \item[HPU] Hidden-profile utility: the utility of a plan under a simulated user's hidden profile.
+  \item[Lock] An approved component that repair must not change.
+  \item[Modality] Strength of a requirement: must, must not, should, should not, prefer, optional, inferred, or unspecified.
+  \item[Revision] Monotonic counter of a trip session, used to reject stale updates.
+  \item[Trip session] The persistent state of one trip across planning, tournament, repair, and finalization.
+\end{description}
+
+\end{document}

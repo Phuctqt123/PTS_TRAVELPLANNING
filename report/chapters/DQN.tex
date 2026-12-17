@@ -1,0 +1,104 @@
+\documentclass[../report.tex]{subfiles}
+\begin{document}
+\newpage
+\section{Learning to Repair Plans with a Deep Q-Network}
+\label{sec:dqn}
+
+\subsection{Motivation}
+\label{subsec:dqn-motivation}
+
+In the published system the repair step is a fixed rule: whichever component the user rejects is excluded and re-solved. The rule cannot choose a different remedy, such as enlarging the candidate pool, reducing distance, or increasing the weight of preferences, even when replacing the same component again is unlikely to satisfy the user. This section formulates repair as a sequential decision problem and learns the decision with a Deep Q-Network (DQN)~\cite{mnih2015dqn}. It is the step that turns the system from \emph{RL-inspired} into \emph{RL-based}. The DQN replaces only the repair decision; translation, retrieval, ranking, and CP-SAT planning are unchanged.
+
+\subsection{Markov Decision Process}
+\label{subsec:dqn-mdp}
+
+\paragraph{State.} The state $s_t=[Q,U,P,V,B,F,M]$ is an 89-dimensional vector that encodes the request ($Q$), the user's current preference estimate ($U$), the current plan ($P$), constraint violations ($V$), budget usage ($B$), the latest component feedback and reasons ($F$), and memory ($M$).
+
+\paragraph{Actions.} Thirteen high-level actions are available, with an action mask that hides actions invalid in the current state:
+\begin{itemize}[leftmargin=*]
+  \item keep the current plan; submit the plan;
+  \item repair the outbound flight, return flight, hotel, restaurants, or attractions;
+  \item reduce total cost, travel distance, or travel time;
+  \item expand the candidate pool; increase the priority of preferences or of affordability.
+\end{itemize}
+Each action changes the configuration given to the solver; approved components are \emph{locked} explicitly so that a repair cannot silently change them.
+
+\paragraph{Reward.} The reward follows the design table of the project: positive terms for acceptance, satisfied hard constraints, and improved preference utility, and negative terms for violations, extra steps, and changing approved components. Most terms are computed on \emph{changes} between consecutive states, so that repeating an action does not accumulate them; the approval-keeping and step terms are paid per step. Every step, even one that leaves the plan unchanged, also lowers the simulated user's acceptance threshold (Section~\ref{subsec:dqn-patience}).
+
+\paragraph{Users.} Episodes use the user simulator of B3 (Section~\ref{subsec:eval-b3}) with fresh populations: 80 training, 20 validation, and 40 test users over five archetypes. Simulated users accept or reject components according to their hidden profiles and may reveal a reason for a rejection. A component is rejected when its score on an active criterion falls below a threshold $\tau = \max\bigl(0.20,\; 0.35 + 0.80\,\theta^*_j + \varepsilon - 0.02\,t\bigr)$, where $\theta^*_j$ is the hidden weight of the criterion, $\varepsilon\sim\mathcal{N}(0,0.03)$ is fixed per episode, and $t$ is the step; the last term is the \emph{patience rule}.
+
+\subsection{Agent and Training}
+\label{subsec:dqn-training}
+
+The Q-network is a multilayer perceptron $89\rightarrow128\rightarrow64\rightarrow13$ implemented in NumPy, trained with Adam (learning rate $5\times10^{-4}$), discount $\gamma=0.95$, batch size 64, a replay buffer of 50{,}000 transitions, a target network synchronized every 500 updates, $\varepsilon$-greedy exploration decaying from 1.0 to 0.05 over 12{,}000 steps, mean-squared TD loss with the masked maximum in the target, reward scaling 0.05, and gradient clipping at 10. Each seed runs 4{,}000 episodes (about 16{,}600 transitions, 11 CPU minutes); five seeds are trained. Tasks are split into 240 training, 40 validation, 120 test, and 40 hard-test tasks, with disjoint user populations, so test users are never seen in training; the hard-test split reuses the 40 test users with one request each and a budget of 1.03 times the cost floor. During training, the moving-average return rises from 21.3 to 94.4 and validation acceptance from 0.36 to 0.72.
+
+\subsection{Results}
+\label{subsec:dqn-results}
+
+Table~\ref{tab:dqn-results} compares the learned policy with rule-based and learning baselines on the test set (120 tasks, three evaluation seeds, greedy policy).
+
+\begin{table}[htbp]
+\centering
+\caption{Plan-repair policies on unseen test users.}
+\label{tab:dqn-results}
+\small
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+\textbf{Policy} & \textbf{Acceptance} & \textbf{Steps} & \textbf{$\Delta$HPU} & \textbf{Hard pass} & \textbf{Approved kept} \\
+\midrule
+Current rule & 0.447 & 5.79 & $+0.010$ & 0.75 & 0.89 \\
+Rule per category & 0.472 & 5.80 & $+0.012$ & 0.74 & 0.87 \\
+Expert rule (uses reasons) & 0.642 & 4.72 & $+0.042$ & 0.79 & 0.87 \\
+Random & 0.397 & 3.96 & $+0.015$ & 0.92 & 0.95 \\
+Bandit ($\gamma=0$, 3 seeds) & 0.698 $\pm$ 0.018 & 4.51 & $+0.058$ & 0.98 & 0.96 \\
+\textbf{DQN (5 seeds)} & \textbf{0.779 $\pm$ 0.034} & \textbf{4.41} & $+0.050$ & 0.97 & 0.95 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The paired tests use the seed with the median return (seed 3; a task counts as accepted when it is accepted in at least two of the three evaluation episodes). Paired over tasks, the DQN is accepted more often than the current rule (46 versus 3 discordant tasks, McNemar $p=7.0\times10^{-11}$) and than the expert rule (23 versus 5, $p=9.1\times10^{-4}$); the step and utility differences against the expert rule are small ($-0.33$ steps, $+0.007$ HPU) and their bootstrap intervals include zero. For the same seed, gains are largest for the food-explorer (0.25 to 0.82) and explorer (0.51 to 0.97) archetypes; the efficient-traveler archetype remains the hardest (0.50), because the solver cannot yet make routes compact enough for it. On the harder budget split, the DQN (0.625) only matches the expert rule (0.600), so no superiority is claimed under hard conditions.
+
+\subsection{Ablation}
+\label{subsec:dqn-ablation}
+
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Locking approved components is necessary:} without it, the share of approved components that survive repair falls from 0.95 to 0.66, and the utility gain halves.
+  \item \textbf{Looking ahead helps:} $\gamma=0.95$ outperforms $\gamma=0$ by about 8 percentage points of acceptance, more than two standard deviations across seeds.
+  \item \textbf{Reward shaping is not yet supported:} a terminal-only reward already reaches 0.761 against 0.779 for the full reward.
+  \item \textbf{Rejection reasons help moderately:} without them acceptance falls to 0.722.
+  \item All variants except $\gamma=0$ (three seeds) were trained with one seed, so more seeds are required before drawing conclusions.
+\end{itemize}
+
+\subsection{Sensitivity to the Patience Rule and the Data Release}
+\label{subsec:dqn-patience}
+
+Because the acceptance threshold of the simulated user falls by 0.02 at every step, even when the plan does not change (Section~\ref{subsec:dqn-mdp}), a policy may be accepted partly by waiting rather than by repairing. To measure this effect we re-evaluated the same trained checkpoints, without retraining, with the decay set to zero. The evaluation used the original Da Nang data that produced Table~\ref{tab:dqn-results}; with the decay of 0.02 the re-run reproduces every acceptance rate of that table exactly (0.447, 0.642, and 0.779), which confirms that the setting is identical.
+
+\begin{table}[htbp]
+\centering
+\caption{Acceptance on the 120 test tasks with and without the patience rule (same checkpoints, original Da Nang data).}
+\label{tab:dqn-patience}
+\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+\textbf{Policy} & \textbf{Decay 0.02 (published)} & \textbf{Decay 0} & \textbf{Change} \\
+\midrule
+Current rule & 0.447 & 0.358 & $-0.089$ \\
+Expert rule (uses reasons) & 0.642 & 0.547 & $-0.095$ \\
+Random & 0.397 & 0.322 & $-0.075$ \\
+Bandit ($\gamma=0$, 3 seeds) & 0.698 & 0.507 & $-0.191$ \\
+DQN (5 seeds) & 0.779 & 0.575 $\pm$ 0.033 & $-0.204$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Without the decay every policy is accepted less often, but the learned policies lose about twice as much as the rule policies. The DQN still clearly outperforms the current rule (+22 percentage points; 30 versus 3 discordant tasks, McNemar $p=1.4\times10^{-6}$), but its advantage over the expert rule shrinks from 14 to 3 points and is no longer significant (15 versus 10 discordant tasks, $p=0.42$, against 23 versus 5 with the decay); on the hard split it falls slightly below the expert rule (0.483 versus 0.508). The DQN keeps a high no-op rate (0.32), which is consistent with a policy that learned to wait. Because the checkpoints were trained with the decay, these figures measure robustness to a changed simulator rather than what a policy trained without the decay could reach; retraining with patience\_decay $=0$ is the next experiment.
+
+The policy is also sensitive to the data release. Evaluated on the enriched Da Nang data of Section~\ref{sec:data-enrichment} (with the decay of 0.02), the same checkpoints reach 0.663 $\pm$ 0.034 against 0.642 for the expert rule and 0.419 for the current rule; the difference from the expert rule is not significant (18 versus 17 discordant tasks, $p=1.0$). The claim supported by the evidence is therefore narrower than Table~\ref{tab:dqn-results} suggests: the learned policy reliably beats the repair rule that the system uses today, but it does not yet reliably beat a hand-written rule that uses rejection reasons.
+
+\subsection{Caveats}
+\label{subsec:dqn-caveats}
+
+The users are simulated, so the results show that the policy learns within this environment, not that it pleases real travelers; the simulator should be calibrated with survey data (Section~\ref{sec:human-validation}). Two new solver options (meal variety and meal preference) were added so that some actions affect restaurants; the current rule does not use them, so the fairest baseline is the expert rule (+14 points) rather than the current rule (+33 points). Counted over accepted episodes only, the DQN needs slightly more steps than the current rule (3.39 versus 3.06; expert rule 2.89), possibly because it also solves harder cases. The DQN often selects actions that do not change the plan (no-op rate 0.29; see Section~\ref{subsec:dqn-patience}), flights are never rejected by the simulator, and multi-threaded CP-SAT is not perfectly deterministic. The policy currently runs offline and is not yet connected to the web application.
+
+\end{document}

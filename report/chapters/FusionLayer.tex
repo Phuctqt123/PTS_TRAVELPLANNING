@@ -1,0 +1,308 @@
+\documentclass[../report.tex]{subfiles}
+\begin{document}
+\newpage
+\section{Fusion Layer, ASTOR Handoff, and Trip Sessions}
+\label{sec:fusion}
+
+Section~\ref{sec:disc-onboarding} described how seven answers produce an initial preference state for a user without history. A preference state alone does not plan a trip: the planner also needs the request of the current trip, which may contain a budget, a party size, excluded categories, and conditions phrased with different strengths (\emph{must}, \emph{should}, \emph{prefer}). This section documents the module that combines the two sources, the validator that prepares the result for the future ASTOR formalizer, the gate that decides whether the existing PTS planner can execute it safely, and the session layer that keeps the combined state across tournament, repair, and finalization. All of it is implemented under \texttt{app/disc\_fusion/} and was merged into the PTS application in December~2026.
+
+\subsection{Design Goals}
+\label{subsec:fusion-goals}
+
+The Fusion Layer was designed around four rules that follow from the limitations observed in the baseline:
+
+\begin{enumerate}[leftmargin=*]
+  \item \textbf{Do not rescore DISC.} Fusion consumes the stored profile; it never recomputes DISC from the trip request. The profile of a user does not drift because one trip asked for something unusual.
+  \item \textbf{Keep evidence.} Every preference and every requirement carries its source and an evidence reference. Modality extracted by an LLM is accepted only with an exact text span from the prompt.
+  \item \textbf{Never invent strength.} A sentence without evidence of strength stays \texttt{unspecified}; the fallback parser does not turn ordinary wishes into hard constraints.
+  \item \textbf{Block rather than pretend.} When the existing planner cannot enforce a mandatory requirement, execution is blocked with a structured reason, and the full representation is kept for later stages.
+\end{enumerate}
+
+\subsection{Execution Path}
+\label{subsec:fusion-path}
+
+Figure~\ref{fig:fusion-path} shows the path of a request in \texttt{disc\_fusion} mode. The legacy mode remains the default of \texttt{POST /api/plan}; the new path is selected with \texttt{"mode": "disc\_fusion"} and shares the translator, encoder, retrieval, reranker, and planner with the legacy path.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  box/.style={draw, rounded corners, align=center, font=\footnotesize, minimum height=0.95cm, text width=2.35cm},
+  hl/.style={box, fill=yellow!25},
+  st/.style={box, fill=red!12},
+  ok/.style={box, fill=green!12},
+  lab/.style={font=\scriptsize, fill=white, inner sep=1pt},
+  ->, >=stealth, thick
+]
+\node[box] (q) at (0,0) {Prompt text};
+\node[box] (t) at (3.1,0) {Translator\\\texttt{TravelQuery}};
+\node[box] (a) at (6.2,0) {Request and\\profile adapters};
+\node[box] (d) at (6.2,1.75) {Stored DISC\\profile (JSON)};
+\node[hl]  (f) at (9.3,0) {Preference--\\Constraint Fusion};
+\node[box] (ir) at (9.3,-1.9) {Fused IR 1.1};
+\node[box] (h) at (6.2,-1.9) {ASTOR handoff\\validator 1.0};
+\node[box] (g) at (3.1,-1.9) {Legacy\\compatibility gate};
+\node[st]  (b) at (0,-3.8) {Blocked:\\status + IR kept};
+\node[ok]  (p) at (3.1,-3.8) {PTS retrieval,\\reranker, planner};
+\node[ok]  (s) at (6.2,-3.8) {Trip session\\(revision 0)};
+\draw (q) -- (t);
+\draw (t) -- (a);
+\draw (d) -- (a);
+\draw (a) -- (f);
+\draw (f) -- (ir);
+\draw (ir) -- (h);
+\draw (h) -- (g);
+\draw (g) -- node[lab, left=6pt, pos=0.45]{unsupported} (b);
+\draw (g) -- node[lab, right=2pt]{supported} (p);
+\draw (p) -- (s);
+\end{tikzpicture}
+\caption{DISC--Fusion execution path. Only requests that pass the gate reach the existing PTS planner.}
+\label{fig:fusion-path}
+\end{figure}
+
+\texttt{plan\_trip\_disc\_fusion()} in \texttt{app/planning\_service.py} parses the prompt, encodes the PTS profile, loads the DISC JSON, calls \texttt{prepare\_fusion()}, and reads the handoff and compatibility results. If the status is \texttt{invalid\_ir}, \texttt{requires\_clarification}, or \texttt{unsupported\_legacy\_execution}, the API returns \texttt{downstream\_execution = blocked} without calling retrieval or the solver. Otherwise \texttt{effective\_pts\_profile()} derives a transient PTS profile from the \emph{active} IR preferences and the attraction criterion weights, and the usual preparation step searches, reranks, and solves with them. The response contains \texttt{ir}, \texttt{handoff}, \texttt{compatibility}, \texttt{downstream\_execution}, \texttt{plan}, and, when a plan exists, the new session.
+
+\subsection{Structured Request and Budget Evidence}
+\label{subsec:fusion-request}
+
+\texttt{adapt\_request()} converts the PTS query into a \texttt{StructuredTravelRequest}. The trip context keeps destination, duration in days and nights, party size, travel region, whether the trip is flight-based, excluded categories, dates, and the budget. The complete original \texttt{TravelQuery}, including the internal USD budget, is kept in \texttt{pts\_extension.original\_query} so that the planner can continue to use its own representation without loss.
+
+Each \texttt{Requirement} has an identifier, category, target, operator, value, unit, optional optimization direction, a modality, a source, a scope (\texttt{long\_term}, \texttt{current\_trip}, or \texttt{current\_repair}), evidence references, and optional entity, aggregation, temporal, and measurement scopes, period, and rating scale. Eight modalities are allowed: \texttt{must}, \texttt{must\_not}, \texttt{should}, \texttt{should\_not}, \texttt{prefer}, \texttt{optional}, \texttt{inferred}, and \texttt{unspecified}. Requirements extracted from the prompt carry a modality only when the LLM supplies an exact evidence span; requirements sent by the caller must state source, unit, and modality explicitly.
+
+Budgets need special care because the baseline stored a single number in USD without saying whom it covers. A \texttt{Budget} object now keeps amount, currency, scope (\texttt{total}, \texttt{per\_group}, \texttt{per\_person}), and period (\texttt{per\_trip}, \texttt{per\_day}, \texttt{per\_night}, \texttt{per\_meal}, \texttt{per\_service}). The scope must be supported by text in the prompt or by the explicit API parameter \texttt{budget\_scope}. When the scope is missing or contradictory, or when the prompt contains several amounts that cannot be resolved, the system asks for clarification or blocks the current planner. The original amount and currency are retained to avoid converting twice; the IR stores a normalized VND value using the configured exchange rate, while the solver keeps using its internal USD amount once.
+
+\subsection{Fused IR 1.1}
+\label{subsec:fusion-ir}
+
+\texttt{PreferenceConstraintFusion.fuse()} first checks that the profile and the request refer to the same user and that every weight vector is valid. It then builds the \texttt{FusedPreferenceConstraintIR}, whose fields are listed in Table~\ref{tab:fusion-ir}. Appendix~\ref{app:ir} shows an excerpt of a real IR produced by the integration test.
+
+\begin{table}[htbp]
+\centering
+\caption{Fields of \texttt{FusedPreferenceConstraintIR} (schema 1.1).}
+\label{tab:fusion-ir}
+\small
+\begin{tabularx}{\textwidth}{@{}p{4.4cm}X@{}}
+\toprule
+\textbf{Field} & \textbf{Content} \\
+\midrule
+\texttt{schema\_version}, \texttt{representation\_type} & \texttt{"1.1"}, \texttt{fused\_preference\_constraint\_ir} \\
+\texttt{user\_id}, \texttt{request\_id} & Identifiers; a mismatch between profile and request is rejected \\
+\texttt{trip\_context} & Destination, duration, party size, budget, region, exclusions, dates \\
+\texttt{initial\_category\_weights} & The five weights from onboarding, unchanged \\
+\texttt{effective\_category\_weights} & Weights after applicability and documented multipliers \\
+\texttt{initial/effective\_criterion\_weights} & Criterion vectors per category, before and after adjustment \\
+\texttt{global\_criterion\_weights} & Global vector over \texttt{attribute\_match}, \texttt{rating}, \texttt{budget}, \texttt{diversity}, \texttt{compactness} \\
+\texttt{criterion\_resolution} & How each category obtained its criterion vector (specific, projected, absent) \\
+\texttt{category\_applicability} & Whether each category applies to this trip (e.g.\ no flight, no overnight stay) \\
+\texttt{effective\_preferences} & Preferences with original and effective value, polarity, source, scope, status (active, inactive, overridden), decision, evidence, explanation \\
+\texttt{constraint\_candidates} & Requirements with original and normalized value and unit, measurement scope, period, normalization status, modality evidence, binding status \\
+\texttt{conflict\_report} & Detected conflicts and whether clarification is required \\
+\texttt{priority\_evidence} & Evidence about the relative strength of requirements \\
+\texttt{decision\_trace} & Ordered log of every fusion decision \\
+\texttt{profile\_evidence} & Reference to the stored profile and its provenance \\
+\texttt{profile\_mutation} & Always \texttt{false}: fusion never writes back to the profile \\
+\texttt{formalization\_status} & \texttt{pending\_astor} until a formalizer exists \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Category weights.} The initial category weights are copied from the profile. The applicability step can remove \texttt{flights} for a trip without flights or \texttt{accommodation} for a trip without overnight stays, after which the remaining weights are renormalized. The default strategy \texttt{identity} leaves the vector unchanged when every category applies. The alternative \texttt{multiplicative} strategy multiplies weights by configured factors, but only when the configuration names both an \texttt{adjustment\_source} and an \texttt{adjustment\_reason}; unexplained adjustments are rejected. Normalization is checked with a tolerance of $10^{-6}$.
+
+\paragraph{Criterion weights.} When the profile has no category-specific criterion vector, the global criterion vector is projected onto attractions, the only category for which the downstream planner has matching scoring terms. Fusion does not fabricate criterion vectors for flights, hotels, restaurants, or mobility; their \texttt{criterion\_resolution} records that no vector exists.
+
+\paragraph{Preferences and conflicts.} Equivalent semantic preferences from the profile and the request are merged. A mandatory requirement can override a contrary soft preference; the overridden preference is kept with status \texttt{overridden} and an explanation. Remaining contradictions are written to the conflict report with \texttt{requires\_clarification}. The numeric module \texttt{fusion\_numeric.py} normalizes units and currencies, interprets intervals, and detects contradictions in numeric domains, including strict integer intervals that become empty and finite domains that are completely excluded.
+
+\subsection{Worked Example from the Lifecycle Test}
+\label{subsec:fusion-example}
+
+The offline lifecycle evaluation (\texttt{outputs/disc\_fusion\_lifecycle\_evaluation.json}) onboards a new user who selects the first option of every question. Using the mappings of Appendix~\ref{app:disc}, the raw scores start at 1 for each category and accumulate the evidence of all seven answers:
+\begin{align*}
+\text{accommodation} &= 1 + 3 + 3 + 3 + 3 = 13, &
+\text{restaurants} &= 1, &
+\text{flights} &= 1,\\
+\text{attractions} &= 1 + 1 + 1 + 1 = 4, &
+\text{local\_mobility} &= 1 + 0.5\cdot 3 + 1\cdot 4 = 6.5.
+\end{align*}
+The total is 25.5, giving the normalized vector $(0.510, 0.039, 0.039, 0.157, 0.255)$ for (accommodation, restaurants, flights, attractions, local mobility). The artifact records exactly these values for user~13 (for example $13/25.5 = 0.5098$ for accommodation), and it also records that the stored profile was reloaded without change. The request \emph{3 days from Ha Noi to Da Nang under \$2000} with an explicit per-group scope produced handoff status \texttt{ready\_with\_pending\_data\_binding}, legacy readiness \texttt{ready} with one supported requirement (the total budget), two mapped and two unsupported active preferences, and a completed plan that passed all nine checks.
+
+\subsection{ASTOR Handoff 1.0}
+\label{subsec:fusion-handoff}
+
+The research direction of the group plans to use ASTOR, which formalizes natural-language requirements into a typed abstract syntax tree with hard and soft constraints before compiling them for a solver. No ASTOR stage existed when the DISC--Fusion work was merged; a first pilot was added later on \texttt{feat/astor} (Section~\ref{subsec:fusion-astor-pilot}). \texttt{prepare\_astor\_input()} is a validation and packaging function that prepares the input such a formalizer would need. It checks the schema, evidence references, source and scope, required values, units, and duplicated semantic objectives, and then assigns one readiness status:
+
+\begin{table}[htbp]
+\centering
+\caption{Readiness statuses of the ASTOR handoff, checked in this order.}
+\label{tab:fusion-readiness}
+\small
+\begin{tabularx}{\textwidth}{@{}p{4.6cm}X@{}}
+\toprule
+\textbf{Status} & \textbf{Condition} \\
+\midrule
+\texttt{invalid\_ir} & The IR fails schema or reference validation \\
+\texttt{requires\_clarification} & The conflict report requires clarification, the IR is blocked by a semantic conflict, or a constraint has an unresolved or pending semantic normalization \\
+\texttt{ready\_with\_pending\_data\_binding} & The IR is valid, but at least one constraint still waits to be bound to candidate data \\
+\texttt{ready\_for\_formalization} & The IR is valid and every constraint is bound \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The resulting \texttt{AstorInput} contains the active preferences, the constraint candidates, the list of unresolved identifiers, the decision trace, the readiness status, and any validation errors. A \emph{ready} status confirms only the representation; it does not prove that a plan exists or that the plan satisfies the requirements. A future formalizer can consume the IR and the handoff output without rescoring DISC or reading the original questionnaire repository.
+
+\subsection{Legacy Compatibility Gate}
+\label{subsec:fusion-gate}
+
+Because the formalizer and a general constraint compiler do not exist yet, a separate gate decides whether the existing PTS planner can execute the IR safely. \texttt{legacy\_compatibility()} inspects every constraint candidate with modality \texttt{must} or \texttt{must\_not}. The only mandatory requirement that the baseline can enforce is the context budget \texttt{CTX\_BUDGET} as a total cost ceiling for the whole group and the whole trip, which the solver already checks with its budget flag. Other mandatory requirements, per-person or per-day budgets, and trips without flights (the planner needs flight data) are listed as unsupported, and the status becomes \texttt{unsupported\_legacy\_execution}: the IR may be perfectly valid, but the baseline cannot honor it, so it does not try. Soft preferences without a mapping stay in the IR and in the report; they are never promoted to hard constraints.
+
+\subsection{Preference Propagation into PTS}
+\label{subsec:fusion-propagation}
+
+Table~\ref{tab:fusion-propagation} summarizes which parts of the IR change the plan today. It follows the propagation contract in \texttt{docs/PREFERENCE\_PROPAGATION\_CONTRACT.md}, and the entries marked \emph{verified} are covered by frozen-candidate tests that hold ratings, prices, candidate order, category weights, and the request constant.
+
+\begin{table}[htbp]
+\centering
+\caption{What the existing PTS consumes from the Fusion IR.}
+\label{tab:fusion-propagation}
+\small
+\begin{tabularx}{\textwidth}{@{}p{3.6cm}Xp{2.7cm}@{}}
+\toprule
+\textbf{IR element} & \textbf{PTS consumer and effect} & \textbf{Status} \\
+\midrule
+Five category weights & Kept in the selector context; no cross-category utility in the baseline & Metadata only \\
+Global criterion weights & Projected to attractions; no global PTS objective & Partially consumed \\
+Attraction criteria & \texttt{attribute\_match}, \texttt{rating}, \texttt{budget} $\to$ reranker \texttt{preference}, \texttt{rating}, \texttt{cost} & Consumed, verified \\
+Attraction \texttt{visit\_type} & PTS likes and dislikes $\to$ reranker tag bonus and planner tag score & Consumed, verified \\
+Restaurant simple/inexpensive & Restaurant picker switches to price-first ordering & Consumed, verified \\
+Other restaurant semantics & No general restaurant scorer & Unsupported \\
+Accommodation preferences & Baseline uses \texttt{room\_type} only & Metadata only \\
+Flight preferences & No mapping; no-flight trips are blocked & Unsupported \\
+Diversity, compactness & Baseline strategies exist, IR weights not mapped & Metadata only \\
+Mobility tolerance & No mapping to routing or transport scoring & Metadata only \\
+Group trip budget & Internal USD budget and final budget flag & Consumed, verified \\
+Per-person or daily budget & Original scope not enforceable & Blocked \\
+Other mandatory requirements & No general compiler & Blocked (M3--M4) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The frozen-candidate tests show that history and nature specialties produce different rankings, and that a specialized history profile differs from a normal nature profile. Changing only the attraction category weight from 0.2 to 0.6 does \emph{not} change the ranking inside the attraction category. A separate restaurant fixture shows that an active \texttt{simple} dining preference changes the picker from rating-first to price-first. These are software sensitivity checks, not evidence that travelers are more satisfied. The precise reading is therefore: \emph{Fusion is connected to PTS on the execution path and through several preferences}; it is \emph{not} true that every DISC weight already optimizes the itinerary.
+
+\subsection{Reading the Response}
+\label{subsec:fusion-response}
+
+Two fields must be read separately. \texttt{status} reports the Fusion, handoff, and gate result: \texttt{invalid\_ir}, \texttt{requires\_clarification}, \texttt{ready\_with\_pending\_data\_binding}, \texttt{ready\_for\_formalization}, or \texttt{unsupported\_legacy\_execution}. \texttt{downstream\_execution} reports what the PTS run did: \texttt{completed}, \texttt{constraint\_violation}, \texttt{blocked}, or \texttt{blocked\_missing\_candidates}. After \texttt{completed}, the reader must still look at the sources, the candidate counts, and the nine flags in \texttt{plan.itinerary.constraints\_passed}. No status confirms that a real travel service can be booked.
+
+\subsection{Trip Sessions and the Interaction Lifecycle}
+\label{subsec:fusion-session}
+
+\paragraph{State.} \texttt{app/disc\_fusion/session.py} keeps the state of one trip between plan, tournament, partial approval, requirement changes, and finalization, so that DISC is never rescored after each action. A \texttt{TripSessionState} holds the schema version, a random session identifier, the numeric user identifier, the request identifier, the original text and query, a snapshot of and reference to the persistent profile, the structured request, the full Fused IR, the handoff and legacy readiness, the explicit requirements, excluded categories, budget scope, top-$k$, the current plan, tournament options and result, the identifiers of approved (locked) components, the feedback history, a monotonic \texttt{revision}, and a status. The IR is the source of truth of the trip; the PTS profile and scoring weights are derived from it for each downstream call, and temporary overrides are never written to \texttt{users.csv} or to the DISC profile.
+
+\paragraph{Persistence and concurrency.} Sessions are JSON files in \texttt{data/generated/trip\_sessions/}, written by atomic file replacement. A process-wide lock serializes revisions within one server process. Every session endpoint takes \texttt{session\_id}, \texttt{user\_id}, and the expected \texttt{revision}; a stale revision or a user mismatch is rejected with a conflict or bad-request response. Each successful change advances the revision exactly once.
+
+\paragraph{Lifecycle.} \texttt{app/disc\_fusion/lifecycle.py} connects the session with the existing PTS algorithms:
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Tournament.} Builds the four strategies with the active IR profile, keeps only options that pass the baseline checks, and stores the winner and the options.
+  \item \textbf{Partial approval.} Records approved and rejected categories and, optionally, rejected candidate identifiers; locks the approved identifiers; repairs with the same IR; and checks after repair that no locked component changed. If one did, the previous plan stays current and the session asks for permission to unlock.
+  \item \textbf{Requirement change.} Re-fuses from the persistent profile and the revised requirements. If the new IR is executable, the old plan and options are invalidated so the user must choose again; a mandatory requirement that touches an approved category is reported as a lock conflict.
+  \item \textbf{Finalization.} Marks the plan as final and writes to long-term PTS memory only the learning tags supplied explicitly. A rejection of one specific candidate is recorded separately and does not become a permanent dislike.
+\end{itemize}
+
+\paragraph{Onboarding transaction.} \texttt{POST /api/disc-onboarding} takes seven answers, optional preferences, and a required \texttt{submission\_id}. Without a user identifier it allocates the next PTS numeric identifier under a process lock, writes the DISC profile and the user row by atomic replacement, and rolls back the profile if the CSV replacement fails. A retry recovers an orphaned profile left by a crash between the two writes, and repeating a completed submission returns the same profile, while changed answers or conflicting identifiers fail. This is a recoverable two-file workflow, not a database transaction.
+
+\paragraph{Evidence.} The lifecycle artifact follows one user through onboarding, an initial plan (revision 0), a tournament won by option D with the fallback judge (revision 1), a repair after rejecting one restaurant candidate with status \texttt{repaired}, no lock conflicts, and the IR preserved (revision 2), and finalization (revision 3). It also shows that a returning user reloads the learned memory tag and the DISC profile reference, that a second trip with a new budget (\$900 instead of \$2000) opens a distinct session, and that a contradictory requirement update yields \texttt{requires\_clarification} while preserving the three mandatory candidates. The integration metrics report zero profile mutations and session isolation. These checks verify software behavior on synthetic data; they do not measure plan quality.
+
+\paragraph{Limitations.} The application has no authentication service, so \texttt{user\_id} is a data key rather than an identity. Locking is local to one process; several workers could race on the CSV and JSON files. Sessions have no transactional event log, expiry policy, or complete migration path. A shared database with optimistic locking, an immutable audit log, and identity verification are prerequisites for exposure on the Internet, and the interface should explain which categories are locked, why a conflict occurred, and how the user can unlock them.
+
+\subsection{ASTOR Pilot: Priority Tiers and Lexicographic Selection}
+\label{subsec:fusion-astor-pilot}
+
+After the DISC--Fusion merge, a team member added a first ASTOR pilot on the branch \texttt{feat/astor} (commit \texttt{38b8de1}, documented in \texttt{README\_ASTOR.md} and \texttt{docs/M3\_INTEGRATION\_READINESS.md}). It does not build the full typed AST of the original ASTOR method. Instead it implements the part of ASTOR that matters most for travel requests: deciding which conditions are hard and which are soft, ordering the soft conditions by evidence of priority, and choosing among complete itineraries with a lexicographic comparison. The pilot works on plans that the existing PTS has already generated; it does not change the CP-SAT model.
+
+\paragraph{Classification rules.} A condition is \emph{hard} when the traveler states a ceiling, a requirement, or a prohibition explicitly (for example, \emph{The total cost cannot exceed VND 8.5 million}). It is \emph{strong soft} when the text gives evidence that it matters more than another preference (\emph{Seafood matters more than staying within my target}). It is \emph{weak soft} when it is flexible, explicitly ranked low, or has no evidence of order (\emph{Seafood is optional}). The position of a preference in the sentence never creates priority on its own. Evidence spans, targets, operators, units, and scopes are recorded, and a priority stated for the current trip is considered before a conflicting profile preference; DISC and Fusion supply personal context, but a profile score never turns a preference into a hard condition.
+
+\paragraph{Budget reader.} \texttt{read\_group\_trip\_budget()} in \texttt{astor\_budget.py} recognizes a small set of English clauses with explicit VND amounts for the whole group and the whole trip. \emph{Around} or \emph{about} an amount produces a soft upper target; an explicit cap (\emph{cannot exceed}, \emph{must not exceed}, \emph{is at most}) produces a hard constraint with $\le$, while \emph{under} keeps the strict $<$. Two amounts in one request remain two separate conditions, for example a hard cap of 8{,}500{,}000~VND and a soft target of 7{,}500{,}000~VND. The reader also supports one conditional form, a higher cap that applies only when the hotel is close to the city center:
+\begin{equation*}
+\mathit{cost} \le C_{\mathrm{base}} \;\lor\; \bigl(\mathit{cost} \le C_{\mathrm{exc}} \,\land\, d_{\mathrm{hotel,center}} \le d_{\max}\bigr).
+\end{equation*}
+Only a plan whose cost lies between the two caps needs the distance observation, and a vague phrase such as \emph{near the city center} stays unresolved until a numeric distance is given. Unsupported monetary wording remains visible and blocks confirmation instead of being guessed.
+
+\paragraph{Condition extraction and checks.} \texttt{astor\_english.py} asks the configured LLM for the supported attraction-type and cuisine conditions and for relative priorities, or accepts manually supplied annotations. Independent checks then require every cited span to occur verbatim in the request, recognize explicit modality in whole sentences, reject contradictions such as labeling \emph{Seafood is optional} as mandatory, detect recognized hard conditions that the extraction omitted, and require hard labels to cite unconditional wording. When only the mandatory status of a supported condition is unclear, the annotation may carry the provisional modality \texttt{hard\_or\_soft} or \texttt{avoid\_hard\_or\_soft}. The Fusion IR keeps this state; the legacy gate treats such conditions as unsupported, and Fusion no longer reports conflicts between conditional (guarded) requirements and unconditional ones.
+
+\paragraph{Lexicographic ranking.} \texttt{rank\_completed\_plans()} in \texttt{astor\_lexicographic.py} consumes the validated handoff and observed facts for each complete plan: total group cost in VND, sightseeing distance in kilometers, attraction types, and meal cuisines, where a missing observation is distinguished from an observed empty set. A plan is rejected when it violates a hard condition (\texttt{hard:<id>}) or lacks an observation needed to check one (\texttt{missing:<id>}). Explicitly ordered soft tiers are kept; soft conditions without an order go into one weak tier, which by default holds all soft conditions. Each remaining plan receives the vector
+\begin{equation*}
+\bigl(v_1, v_2, \dots, v_T, \mathit{cost}\bigr),
+\end{equation*}
+where $v_t$ counts violated soft conditions in tier $t$. Vectors are compared from left to right, and ties are broken by candidate identifier. When the traveler explicitly says that price comes first, \texttt{price\_first} moves cost to the front after hard filtering. For example, with a hard cap of 8.5 million and a soft target of 7.5 million ranked above a seafood preference, plan A at 7.4 million without seafood scores $(0, 1, 7{,}400{,}000)$ and plan B at 7.8 million with seafood scores $(1, 0, 7{,}800{,}000)$, so A wins at the first tier.
+
+\paragraph{Preview endpoint.} \texttt{POST /api/astor-preview} (available only when the server runs in sandbox mode) generates the four PTS strategies once from the same candidate pool, discards options that fail the PTS checks other than the budget or leave a day without attractions, ranks the rest with the pilot, and returns, for comparison, the winner of the existing composite score among the same options that also pass the budget check (\texttt{legacy\_score\_winner}). The status is \texttt{selected}, \texttt{no\_verified\_candidate}, or \texttt{requires\_clarification}; in the last case the response contains a targeted question, issued only when no best-scoring plan satisfies the mandatory reading of a provisional condition. The preview creates no trip session and changes no profile.
+
+\paragraph{Evidence.} The branch adds 31 test functions (\texttt{test\_astor\_lexicographic.py} and \texttt{test\_astor\_preview.py}). On our machine the full suite of \texttt{feat/astor} collects 166 cases: 165 pass, together with 9 subtests, and the one failure is the environment-dependent lifecycle test discussed in Section~\ref{subsec:testing-suite}. The offline smoke check \texttt{scripts/check\_astor\_preprocessing.py}, which uses supplied annotations and no model, passes all five cases (a soft \emph{around} target, a cap with a separate target, optional seafood, required seafood, and the hotel-distance exception), each ending with handoff status \texttt{ready\_with\_pending\_data\_binding}. These checks verify that the rules are implemented as specified; the quality of model extraction on new sentences has not been measured yet and requires an independently labeled set of English requests.
+
+\paragraph{Limits of the pilot.} The pilot ranks only plans that PTS has already generated. The budget reader supports VND amounts for the whole group only, and the condition extractor supports attraction types and cuisines only. The next two subsections describe what was added after the pilot: preprocessing and shadow feature evaluation on \texttt{feat/update-fusion}, and execution of ASTOR conditions inside plan generation on \texttt{feat/astor-execution}.
+
+\subsection{Unified Preprocessing and Shadow Feature Binding}
+\label{subsec:fusion-update}
+
+Commit \texttt{b763dda} on \texttt{feat/update-fusion} (16~December~2026; 36 files, about 4{,}700 added lines) extends the representation without changing the default planner. \texttt{preprocess\_trip\_request()} in \texttt{unified\_preprocessing.py} takes a validated DISC Profile~2.0 (\texttt{profile\_contract.py}), the trip prompt, and the session identity, and returns a planning context built before candidate generation. The prompt is split into atomic requirements, each linked to its evidence. Modalities are grouped into three project tiers: \emph{Deontic} for \texttt{must}/\texttt{must\_not}, \emph{Teleological} for \texttt{should}/\texttt{should\_not}, and \emph{Bouletic} for \texttt{prefer}/\texttt{optional}. An unknown modality stays unresolved instead of forming a fourth tier, and a DISC weight never makes a requirement hard. Fusion now writes IR schema~1.2; older IR~1.0 and~1.1 records are upgraded in memory and marked as legacy. The context also allocates the soft preference mass and builds an explicit priority graph. A session stores it as \texttt{preprocessing\_view} only when the caller opts in.
+
+\texttt{feature\_binding.py} and \texttt{candidate\_facts.py} add a \emph{shadow} evaluator. It computes a weighted utility for a candidate itinerary from the canonical Fusion weights, but no production selector calls it. Six of the 25 category--criterion pairs are bound to observable features. A weight without a usable fact is reported as unresolved mass rather than being dropped or renormalized. Under the conservative fact-quality policy, facts that were imputed, estimated, or of unknown origin also remain unresolved. With partial utilities, a candidate is declared better only when its lower bound exceeds the upper bound of every other candidate. On the team's 12 fixtures without source evidence, the conservative policy resolves no mass at all, which shows how much of the current data lacks provenance.
+
+\subsection{ASTOR Execution inside Plan Generation}
+\label{subsec:fusion-astor-exec}
+
+The pilot can reject every generated plan without being able to produce a better one. On the sandbox data, for example, the request \emph{We must visit a museum} fails because the top-$k$ reranking step keeps 15 attractions and none of them is a museum. The branch \texttt{feat/astor-execution} (commits \texttt{2348a55} to \texttt{03be193}, based on \texttt{b763dda}) moves the supported part of ASTOR into generation. Every change is opt-in: without the new arguments the planner behaves exactly as before.
+
+\paragraph{Compiler.} \texttt{compile\_astor()} in \texttt{astor\_execution.py} binds each constraint candidate with the same rules as the ranker. It then sorts each condition into one of two groups. Attraction-type and cuisine conditions are \emph{compiled into generation}. Total cost, distance, and the guarded hotel-center budget are \emph{checked after generation}, because the attraction model cannot decide them alone. The compiler refuses unready handoffs, unresolved modalities, and contradictory hard conditions.
+
+\paragraph{Lexicographic CP-SAT.} Let $x_i$ be the selection variable of attraction $i$ and $A_\tau$ the attractions of type $\tau$. A hard \texttt{must} type adds $\sum_{i\in A_\tau} x_i \ge 1$; a hard \texttt{must\_not} type removes $A_\tau$ from the pool. Each soft condition $c$ receives an indicator $s_c$ with $s_c \Rightarrow \sum_{i\in A_\tau} x_i \ge 1$ (or $=0$ for an avoided type). With tiers $T_1,\dots,T_m$, the solver runs in stages:
+\begin{equation*}
+z_t^\ast = \max \sum_{c\in T_t} s_c \quad\text{subject to}\quad \sum_{c\in T_u} s_c \ge z_u^\ast \;\;(u<t),
+\end{equation*}
+and finally maximizes the original PTS objective under all fixed tier optima. A lower tier can therefore never trade away a higher one. When the traveler says that price comes first, a stage that minimizes attraction cost comes before the tiers. Restaurant selection removes forbidden cuisines, avoids discouraged ones while alternatives exist, and gives every required, then every preferred, cuisine at least one meal.
+
+\paragraph{Candidate coverage and expansion.} Before solving, attractions of a requested type that the top-$k$ step dropped are re-admitted from the full destination search, at most one per day. A pool reduced by \texttt{must\_not} is refilled with the next best allowed attractions. The four strategies are then solved under the directives and ranked with \texttt{rank\_completed\_plans()}. If no plan passes the hard checks, or if the winner misses a soft budget target, at most two extra plans are generated and the ranking is repeated once: a tighter-budget variant, and a variant with a new hotel and, when the pool allows, new attractions.
+
+\paragraph{Web session.} \texttt{POST /api/tournament} accepts \texttt{selector=astor} for a trip session. The session then stores the ASTOR result and sets the winner as the current plan. Repair re-solves with the same directives and reports \texttt{astor\_violations}, and finalization refuses a plan that breaks a hard condition. If the handoff cannot be compiled, the tournament falls back to the original selector and records the reason. A session that the legacy gate blocks only because PTS cannot enforce a \texttt{must} visit type can now run, because ASTOR compiles that condition. \texttt{POST /api/astor-preview} accepts \texttt{generation=astor} so that both generation modes can be compared on the same request.
+
+\paragraph{Effect.} Table~\ref{tab:astor-exec} compares the two modes on the offline sandbox: Da Nang, 3~days, a hard cap of VND~20 million, and $k=15$. There are 20 cases, a \texttt{must} and a \texttt{must\_not} condition for each of the ten attraction types. With legacy generation, three \texttt{must} cases fail because their type never reaches the solver (museum, local food, adventure). Four \texttt{must\_not} cases fail because every option contains the forbidden type, or because the remaining small pool fails the PTS daily time check. ASTOR generation returns a selected plan in every case and nearly doubles the number of options that pass all hard checks. Both modes take well under a second per case.
+
+\begin{table}[htbp]
+\centering
+\caption{Legacy and ASTOR generation on 20 single-condition requests (offline sandbox, ranking identical in both modes).}
+\label{tab:astor-exec}
+\small
+\begin{tabular}{@{}p{0.40\linewidth}>{\centering\arraybackslash}p{0.25\linewidth}>{\centering\arraybackslash}p{0.25\linewidth}@{}}
+\toprule
+\textbf{Generation} & \textbf{Requests with a selected plan} & \textbf{Options passing all hard checks} \\
+\midrule
+Legacy PTS, then ASTOR ranking & 13 / 20 & 30 / 80 \\
+ASTOR generation, then ASTOR ranking & \textbf{20 / 20} & \textbf{57 / 80} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Twelve new tests (\texttt{test\_astor\_execution.py}) check the compiler, the stage order (swapping two tiers swaps the selected attractions), the restaurant rules, the HTTP preview, and the full session from tournament through repair to finalization. They also cover a repair that loses the mandatory type, which is reported and cannot be finalized. These cases are generated from templates, and each contains one condition, so the table measures execution of correctly extracted conditions, not extraction quality. Distance and total cost are still verified only after solving, and only membership conditions are compiled; a typed AST, named-place binding, and an independently labeled request set remain open.
+
+\subsection{Responsibilities of the Next Milestones}
+\label{subsec:fusion-milestones}
+
+The current integration stops deliberately at the boundary described above. Table~\ref{tab:fusion-milestones} assigns the remaining responsibilities to milestones; Section~\ref{sec:roadmap} gives acceptance criteria.
+
+\begin{table}[htbp]
+\centering
+\caption{Responsibilities beyond the current Fusion integration.}
+\label{tab:fusion-milestones}
+\small
+\begin{tabularx}{\textwidth}{@{}Xl@{}}
+\toprule
+\textbf{Responsibility} & \textbf{Milestone} \\
+\midrule
+Typed AST and priority graph validation (the pilot already classifies hard, strong-soft, and weak-soft conditions for supported types) & M3 \\
+Named POI binding, general constraint compilation, individual budgets, distance and cost inside the solver (type and cuisine conditions with lexicographic tiers are compiled on \texttt{feat/astor-execution}) & M4 \\
+Priority-aware tournament reasoning & M5 \\
+DQN repair policy in the live loop & M6 \\
+Independent human or hidden-utility evaluation of personalization & M7 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\end{document}

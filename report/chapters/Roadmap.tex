@@ -1,0 +1,58 @@
+\documentclass[../report.tex]{subfiles}
+\begin{document}
+\newpage
+\section{Development Roadmap}
+\label{sec:roadmap}
+
+The previous sections show a system whose parts have reached different levels of maturity. The planning pipeline, the tournament, and repair run end to end; DISC onboarding and the Fusion Layer produce and validate a rich representation; the DQN policy and the LLM judge have been studied offline; and several parts of the representation do not yet influence the plan. This section orders the remaining work by technical risk. Before optimizing satisfaction, the system must know which data it can trust, which requirements it actually executes, and which plans truly satisfy hard constraints. Before a learned policy acts on real feedback, the repair environment must check constraints and use stable data.
+
+\subsection{Milestones and Acceptance Criteria}
+\label{subsec:roadmap-milestones}
+
+\begin{table}[htbp]
+\centering
+\caption{Milestones, deliverables, and proposed acceptance criteria.}
+\label{tab:roadmap}
+\small
+\begin{tabularx}{\textwidth}{@{}p{2.6cm}XX@{}}
+\toprule
+\textbf{Milestone} & \textbf{Deliverables} & \textbf{Acceptance criteria} \\
+\midrule
+Near term: stable foundation & Versioned dataset and snapshot, explicit flight fixture, user-facing status messages, continuous integration & All tests reproduce on a clean machine; no plan is reported as completed when required data is missing; every source is logged \\
+M3: ASTOR formalization & Typed AST, priority graph, trace from prompt and profile, conflict report (a pilot for tiers, budgets, cuisines, and attraction types exists) & Modality is never raised without evidence; schema migration exists; tests cover budget scope, negation, numeric ranges, and semantic conflicts \\
+M4: binding and compilation & Mapping from AST to candidates, CP-SAT constraints, post-solve checks & Every hard requirement is either compiled or blocked with a reason; unsatisfiable cases are explained; timeouts and fallbacks are reported \\
+M5: priority-aware selection & Judge and selector that consider hard constraints before soft ones, cross-category utility & Sensitivity tests per weight; explained trade-offs; same candidate pool for every compared variant \\
+M6: RL repair in the loop & Policy interface, shadow mode, action log, fallback & No increase in hard violations or broken locks; multiple seeds and held-out users; canary release with rollback \\
+M7: independent evaluation & Paired benchmark and user study & Dataset and splits fixed in advance; confidence intervals; failures reported; spot checks of live data \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Near Term: A Stable Foundation}
+\label{subsec:roadmap-near}
+
+The first priority is to make every reported result reproducible on a clean checkout. Concretely, the team should add a versioned flight snapshot or fixture that matches the multi-city data release, so that inter-city plans are complete without live providers; record a hash of each data release; make the one environment-dependent test use the current interpreter; and run the suite automatically on each push. Documentation written before the merge should be updated: the team guide still states that DISC is absent from the code, although \texttt{app/disc\_fusion/} now provides it with API endpoints and tests. User-facing messages should translate the statuses of Section~\ref{subsec:fusion-response} into plain language.
+
+\subsection{M3 and M4: From Representation to Execution}
+\label{subsec:roadmap-m3m4}
+
+Two steps exist. The ASTOR pilot of Section~\ref{subsec:fusion-astor-pilot} classifies supported conditions into tiers and ranks generated plans. The execution branch of Section~\ref{subsec:fusion-astor-exec} compiles attraction-type and cuisine conditions into CP-SAT with tier-by-tier optimization and uses them in the trip session. The central contribution still missing is to turn the meaning kept in the IR into constraints and objectives that the solver executes, checks after solving, and that can be evaluated independently. M3 adds the formalizer: a typed abstract syntax tree with Hard, Strong Soft, and Weak Soft classes, each linked to its evidence, and a priority graph that is checked for cycles and contradictions. M4 binds named places, units, and scopes to concrete candidates, compiles hard and soft constraints into the CP-SAT model, optimizes lexicographically by priority, and verifies the result after solving. The rule that governs both milestones is simple: a mandatory requirement must be compiled or blocked with a reason, and an IR status of \emph{ready} is never reported as a completed plan.
+
+Two technical questions raised by the team belong here. First, the DISC weights should be logged before ASTOR processes a request and again after formalization, and the preprocessing step should be checked so that the two can be compared directly; this tells the team whether formalization changes the weights and in which direction. Second, the five category weights can be said to influence the whole trip only after a cross-category objective exists and sensitivity tests show that changing a single weight changes the plan in the expected direction.
+
+\subsection{M5: Choosing Among Options by Priority}
+\label{subsec:roadmap-m5}
+
+The current selector compares plans by a composite of summary metrics or by an LLM judge (Section~\ref{subsec:impl-tournament}). Section~\ref{sec:human-validation} found that the fallback formula agrees with human raters at least as well as the LLM, and recommended judging each pair in both orders and falling back to the formula when the two verdicts differ. M5 should implement that recommendation and add an explicit order of comparison: hard feasibility first, then priority tiers, then soft utility, and finally the diversity of the option set. Rejections should carry structured reasons such as price, time, service type, or mismatch with preferences, and long-term memory should be updated only after confirmation; rejecting one candidate during a trip should not become a permanent dislike. The team should measure the number of repair rounds, the rate of changes to approved parts, response time, and satisfaction after finalization.
+
+\subsection{M6: Learned Repair in the Loop}
+\label{subsec:roadmap-m6}
+
+The DQN policy decides \emph{what} to repair, while the reranker and the solver choose the replacement. Section~\ref{sec:dqn} reported a clear advantage over rule policies in simulation, but also that part of this advantage comes from the simulator's patience rule, which lowers the acceptance threshold at every step even when the plan does not change. M6 should therefore start in shadow mode: the policy proposes an action inside a real session while the rule-based repair executes, and the log compares hard violations, broken locks, latency, number of rounds, and repair quality. Only after the policy beats the baseline on held-out users, across several seeds and several simulator assumptions (including a patience rule that does not reward waiting), should it be released to a small share of sessions with an automatic fallback. Every action needs a reason, a hard action mask, and a rollback, and evaluation with real people must use data kept apart from training.
+
+\subsection{M7: Independent Evaluation}
+\label{subsec:roadmap-m7}
+
+The final milestone is the four-variant comparison of Section~\ref{subsec:testing-protocol} together with a study with real travelers. The questionnaire of Section~\ref{sec:human-validation} provides a starting point: it already randomizes the order of plans, includes attention checks, and records individual answers. A larger study should fix the request set, the splits, and the analysis plan before collecting data, should collect structured reasons for preferences, and should report inter-rater reliability, which was low in the pilot survey. Only such a study can show whether DISC onboarding and the Fusion Layer improve the plans that people actually choose.
+
+\end{document}

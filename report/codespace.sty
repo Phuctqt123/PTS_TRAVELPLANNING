@@ -1,0 +1,10 @@
+% codespace.sty -- small helpers for code in the PTS report.
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{codespace}[2026/12/17 code helpers]
+\RequirePackage{listings}
+\RequirePackage{xcolor}
+\lstset{frame=single,rulecolor=\color{black!30},backgroundcolor=\color{black!3},
+        basicstyle=\ttfamily\small,breaklines=true,columns=fullflexible,
+        keepspaces=true,showstringspaces=false,
+        literate={–}{{--}}1 {—}{{---}}1 {≤}{{$\le$}}1 {≥}{{$\ge$}}1 {→}{{$\to$}}1}
+\endinput

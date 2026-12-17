@@ -1,0 +1,114 @@
+\documentclass[../report.tex]{subfiles}
+\begin{document}
+\newpage
+\section{Testing, Integration Evidence, and Reproducibility}
+\label{sec:testing}
+
+The experimental chapters of this report (Sections~\ref{sec:data-enrichment}--\ref{sec:human-validation}) answer research questions with benchmarks, simulated users, and human raters. This section covers a different kind of evidence: whether the software behaves as specified. It describes the automated test suite, the two integration artifacts of the DISC--Fusion work, the evaluation scripts that produce the experimental numbers, and the conditions under which those numbers can be reproduced. Keeping the two kinds of evidence apart matters, because a passing test proves that the code does what its author intended, not that the intended behavior helps travelers.
+
+\subsection{Automated Test Suite}
+\label{subsec:testing-suite}
+
+The repository contains 18 test modules (Table~\ref{tab:testing-modules}). Pytest collects 129 test cases from them, more than the number of test functions because some tests are parametrized. The DISC--Fusion migration brought eight source test modules from the original questionnaire repository with adjusted imports and fixture paths; the standalone DISC API test was excluded because the PTS server replaces it.
+
+\begin{table}[htbp]
+\centering
+\caption{Test modules and number of test functions at commit \texttt{a810dee}.}
+\label{tab:testing-modules}
+\small
+\begin{tabularx}{\textwidth}{@{}p{6.2cm}rX@{}}
+\toprule
+\textbf{Module} & \textbf{Tests} & \textbf{What it checks} \\
+\midrule
+\texttt{tests/test\_pipeline.py} & 4 & Pipeline smoke test, group cost accounting, missing-flight flag \\
+\texttt{tests/test\_translator.py} & 4 & Rule fallback, correction of bad LLM JSON \\
+\texttt{tests/test\_llm.py} & 5 & Provider selection; Claude CLI stays default; Gemini fallback \\
+\texttt{tests/test\_new\_features.py} & 13 & Budget and date parsing, reranker weights, fallback selector, smart tournament, flight normalization \\
+\texttt{tests/test\_eval\_protocol.py} & 14 & Plan checks, B1--B3 metrics, simulated users \\
+\texttt{tests/test\_rl.py} & 14 & Repair environment, action mask, reward, DQN \\
+\texttt{tests/test\_sandbox\_demo.py} & 1 & Sandbox initialization and isolation \\
+\texttt{disc\_fusion/test\_scoring.py} & 2 & Seven-question scoring consistency; invalid answers rejected \\
+\texttt{disc\_fusion/test\_normalization.py} & 3 & Weight normalization \\
+\texttt{disc\_fusion/test\_specialization.py} & 2 & Matched users with same answers but different deeper preferences \\
+\texttt{disc\_fusion/test\_onboarding\_v2.py} & 4 & Prompt constraints, provenance, invalid allocations \\
+\texttt{disc\_fusion/test\_recommendation.py} & 2 & Specialized versus general recommendations; transfer limit \\
+\texttt{disc\_fusion/test\_simulator.py} & 2 & Deterministic simulation; real answers never altered \\
+\texttt{disc\_fusion/test\_llm\_preprocessing.py} & 1 & LLM preprocessing of prompts \\
+\texttt{disc\_fusion/test\_preference\_constraint\_fusion.py} & 13 & Fusion IR construction, conflicts, overrides \\
+\texttt{disc\_fusion/test\_fusion\_hardening.py} & 13 & Invalid inputs, units, numeric contradictions \\
+\texttt{disc\_fusion/test\_pts\_integration.py} & 7 & Frozen-candidate propagation into PTS \\
+\texttt{disc\_fusion/test\_lifecycle.py} & 19 & Sessions, revisions, locks, HTTP lifecycle \\
+\midrule
+\textbf{Total} & \textbf{123} & 129 collected cases \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Result on our machine.} The team member who prepared the DISC--Fusion branch reported 129 passed cases in 21.43 seconds with Python 3.12. Re-running the suite for this report with Python 3.12.10 and OR-Tools in a virtual environment gave \textbf{128 passed and 1 failed} in 22.44 seconds. The failing case, \texttt{test\_full\_standalone\_application\_lifecycle}, copies the whole application to a temporary directory and starts it in a child process through the Windows launcher command \texttt{py -3.12}. The launcher is not installed on our machine, so the child process cannot start (\texttt{FileNotFoundError}); the assertion about the lifecycle itself is never reached. The failure is therefore caused by the test environment, not by the application. Making the test use the current interpreter (\texttt{sys.executable}) on every platform would remove this dependency.
+
+\paragraph{Earlier counts.} Before the merge, the PTS suite had 19 passing tests and grew to 50 with the evaluation and DQN work; the source DISC repository had 46 passing tests, of which 42 were migrated; the first integrated suite passed 90 tests. The growth to 129 cases comes mainly from the lifecycle, hardening, and propagation tests added in December.
+
+\paragraph{ASTOR branch.} The table above describes commit \texttt{a810dee}. Commit \texttt{38b8de1} on \texttt{feat/astor} adds \texttt{test\_astor\_lexicographic.py} and \texttt{test\_astor\_preview.py} with 31 test functions. On the same machine, pytest collects 166 cases at this commit: 165 pass, together with 9 subtests, and the one failure is the same lifecycle test. The offline check \texttt{scripts/check\_astor\_preprocessing.py} passes all five of its cases (Section~\ref{subsec:fusion-astor-pilot}).
+
+\paragraph{Later branches.} At commit \texttt{b763dda} (\texttt{feat/update-fusion}), pytest collects 254 cases: 253 pass, together with 9 subtests. At commit \texttt{03be193} (\texttt{feat/astor-execution}), it collects 266 cases: 265 pass, including the 12 tests of \texttt{test\_astor\_execution.py}. In both runs the only failure is the same launcher-dependent lifecycle test. The comparison of Table~\ref{tab:astor-exec} is reproduced by \texttt{scripts/eval\_astor\_execution.py}, which runs offline with the AI command line and all live providers disabled.
+
+\subsection{Integration Artifacts}
+\label{subsec:testing-artifacts}
+
+Two JSON files in \texttt{outputs/} record deterministic offline runs with live providers and the CLI disabled. They are produced by \texttt{scripts/evaluate\_disc\_fusion\_integration.py} and \texttt{scripts/evaluate\_disc\_fusion\_lifecycle.py}.
+
+\paragraph{Integration smoke test.} One synthetic request, \emph{3 days from Ha Noi to Da Nang under \$1100}, with an explicit per-group budget scope, is planned on a generated dataset (seed 7; 12 users, 80 attractions, 50 restaurants, 25 hotels) once in legacy mode and once in DISC--Fusion mode with a legacy user. In Fusion mode the profile provenance is \texttt{legacy\_pts\_profile} with \texttt{documented\_default} category weights (0.2 for each category), six preferences are mapped, the budget becomes the single constraint candidate \texttt{CTX\_BUDGET} ($\le 1100$ USD, normalized to 27{,}940{,}000 VND, binding pending), the handoff status is \texttt{ready\_with\_pending\_data\_binding}, the gate status is \texttt{ready}, and the plan completes. Both modes find 4 outbound flights, 3 return flights, 3 hotels, 7 restaurants, and 10 attractions, pass all nine checks, and report the same metrics (constraint rate 1.0, budget accuracy 1.0, preference match 1.0, diversity 0.31). Identical results are expected here because a legacy user carries no DISC-specific signal; the run shows that the Fusion path reaches the planner without breaking it.
+
+\paragraph{Lifecycle test.} The second artifact, described in Section~\ref{subsec:fusion-session}, follows one onboarded user through planning, tournament, repair, finalization, a returning trip, and a contradictory update, with session revisions $0\to1\to2\to3$, no profile mutation, and preserved IR after repair. Its feasibility fixture sets the daily-hour ceiling to 24 hours for both modes, which is a test setting, not an operating recommendation.
+
+Both artifacts prove software integration and session behavior on synthetic data. They do not measure the accuracy of live data or the satisfaction of real travelers.
+
+\subsection{Evaluation Scripts}
+\label{subsec:testing-scripts}
+
+The experimental results reported earlier were produced by the scripts in \texttt{eval/} (Table~\ref{tab:testing-scripts}). The scripts are committed to the shared repository; their result files are kept by the team locally because several of them contain unpublished results and the survey answer key. A reader of the shared repository therefore finds the means to reproduce the numbers but not the numbers themselves.
+
+\begin{table}[htbp]
+\centering
+\caption{Evaluation scripts and the results they produce.}
+\label{tab:testing-scripts}
+\small
+\begin{tabularx}{\textwidth}{@{}p{4.6cm}X@{}}
+\toprule
+\textbf{Script} & \textbf{Purpose} \\
+\midrule
+\texttt{harness.py}, \texttt{harness\_v2.py} & 120-request benchmark with three budget tiers; Final Pass Rate and its components (Section~\ref{sec:evaluation}) \\
+\texttt{ablation.py}, \texttt{ablation\_v2.py} & Removing one component at a time \\
+\texttt{b1\_static.py} & Original versus Improved PTS with paired tests \\
+\texttt{b2\_scalability.py} & Top-$k$ scalability and CP-SAT stress test \\
+\texttt{b3\_personalization.py} & Simulated users with hidden profiles (HPU) \\
+\texttt{multicity\_benchmark.py} & Same protocol for another city or data release (Section~\ref{sec:data-enrichment}) \\
+\texttt{fetch\_flights\_snapshot.py} & Freezing real flights into a JSON snapshot \\
+\texttt{rl\_harness.py}, \texttt{rl\_ablation.py}, \texttt{rl\_plots.py} & DQN against rule and random policies, ablations, learning curves (Section~\ref{sec:dqn}) \\
+\texttt{export\_judge\_pairs.py}, \texttt{judge\_pairs\_to\_xlsx.py}, \texttt{llm\_judge\_vs\_human.py} & Survey pairs and judge comparison (Section~\ref{sec:human-validation}); kept locally because they can regenerate the attention-check answers \\
+\texttt{stats.py} & Bootstrap confidence intervals, McNemar and Wilcoxon tests \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Reproducibility Conditions}
+\label{subsec:testing-repro}
+
+Several results in this report changed when a single condition changed. The multi-city analysis (Section~\ref{sec:data-enrichment}) showed that the same Da Nang requests reach a different Final Pass Rate on the old and the new data release, and that the frozen flight snapshot contains no return flights for six-day trips. The DQN analysis (Section~\ref{subsec:dqn-patience}) showed that part of the learned advantage depends on the simulator's patience rule and on the data release. We therefore record the following conditions for every number we publish and ask future work to do the same:
+
+\begin{enumerate}[leftmargin=*]
+  \item \textbf{Code}: the commit hash and whether OR-Tools was available (without it the planner silently uses the heuristic fallback).
+  \item \textbf{Data}: the release (old Da Nang data or the multi-city release) and, when possible, a hash of the CSV files.
+  \item \textbf{Flights}: the snapshot file used, because local CSV data has no flights.
+  \item \textbf{AI and routing}: whether the LLM and OSRM were enabled; all benchmark numbers in this report were produced with both disabled, so the fallback judge and the coordinate approximation were used.
+  \item \textbf{Solver}: the time limit and whether each result came from CP-SAT, the geographic heuristic, or the fallback.
+  \item \textbf{Randomness}: seeds of data generation, simulated users, and training, and the number of seeds.
+  \item \textbf{Splits}: train, validation, and test users kept disjoint; models chosen on validation and evaluated once on test.
+\end{enumerate}
+
+\subsection{Protocol for the Next Comparison}
+\label{subsec:testing-protocol}
+
+The DISC and ASTOR work makes a four-way comparison possible: PTS baseline; PTS with DISC; PTS with ASTOR; and PTS with DISC and ASTOR. To attribute any difference to the right component, all four variants must use the same requests, candidate pools, seeds, snapshot, and solver limit. Users are split by identity into train, validation, and test sets. Reported measures should include hard feasibility, requirement coverage, preference utility, repair success, number of interaction rounds, cost, distance, and latency, each with paired tests and confidence intervals, and the failed cases must be reported along with the successes. A study with real users should compare pairs of plans without revealing which variant produced them, to avoid expectation effects. For the weight-sensitivity question raised by the team, the category and criterion weights should be logged for every request before and after formalization, so that changes introduced by ASTOR can be measured directly.
+
+\end{document}

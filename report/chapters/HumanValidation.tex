@@ -1,0 +1,88 @@
+\documentclass[../report.tex]{subfiles}
+\begin{document}
+\newpage
+\section{Validating the LLM Judge Against Human Raters}
+\label{sec:human-validation}
+
+\subsection{Goal}
+\label{subsec:hv-goal}
+
+Reviewer R1.1 asked whether the LLM pairwise judge agrees with human preferences. The tournament selector (Section~\ref{subsec:arch-selection}) uses either the LLM judge or the deterministic fallback score of Equation~\eqref{eq:arch-fallback}. Because all batch results were produced with the LLM disabled, both judges need validation: the fallback score, which actually produced the reported results, and the LLM judge, which is used in interactive operation.
+
+\subsection{Survey Design}
+\label{subsec:hv-design}
+
+Sixteen requests from the benchmark were selected, and six pairs of candidate plans were exported for each; the three core pairs per request, 48 real pairs in total, were used in the survey together with 4 attention-check (CHECK) pairs in which one plan clearly exceeds the budget. Pairs were labeled by difficulty according to the fallback-score margin (close, medium, clear). Each respondent saw 14 items: 12 real pairs drawn from 4 random requests, one CHECK pair, and one instruction item asking for a specific answer. For each pair the question was \emph{If you were this traveler, which plan would you prefer?}, answered on a four-point scale (definitely plan 1, slightly plan 1, slightly plan 2, definitely plan 2). Information shared by both plans was removed and the position of the two plans was randomized. The median completion time was 7--8.5 minutes.
+
+\subsection{Responses and Filtering}
+\label{subsec:hv-filtering}
+
+Seventeen responses were collected. Six were excluded for a wrong instruction answer, a wrong CHECK answer, or choosing the same side for every pair, leaving 11 valid responses. One CHECK pair (CHECK-4) was answered correctly by only 2 of 6 respondents: its over-budget plan exceeded the budget by 22\% (against 60--195\% in the other checks) and was otherwise attractive, so the item was judged faulty. Four of the six excluded respondents failed CHECK-4, two of them on that item alone, so set B is filtered partly on a faulty item; a set that does not use CHECK-4 for filtering would contain 13 responses and has not been analyzed separately. The analysis is therefore reported for two sets: \textbf{A}, all 17 responses (204 answers), and \textbf{B}, the 11 valid responses (132 answers). Both cover all 48 pairs. In set B, a pair receives on average 2.75 ratings; only 6 pairs reach the target of at least five ratings, and 9 pairs have a single rating. Set B also includes one test session by the survey organizer; excluding it leaves the conclusions unchanged.
+
+\subsection{What Humans Prefer}
+\label{subsec:hv-preferences}
+
+\begin{table}[htbp]
+\centering
+\caption{Share of answers choosing the plan with a given property (set A / set B). $^{*}$More distinct attraction tags per plan; pairs with equal counts are excluded.}
+\label{tab:hv-preferences}
+\small
+\begin{tabular}{@{}lcc@{}}
+\toprule
+\textbf{Chosen plan is\ldots} & \textbf{Set A} & \textbf{Set B} \\
+\midrule
+within budget when the other plan exceeds it & 67\% (16/24) & 80\% (12/15) \\
+more diverse in attraction types$^{*}$ & 59\% (89/151) & 62\% (61/99) \\
+cheaper & 59\% (120/204) & 64\% (85/132) \\
+higher in WPR & 57\% (116/204) & 61\% (81/132) \\
+shorter in travel distance & 57\% (117/204) & 58\% (76/132) \\
+paired with a higher-rated hotel & 32\% (24/74) & 30\% (13/43) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Price and budget compliance dominate the choices; the more diverse plan is preferred about as often as the cheaper one. Higher-rated hotels are often avoided because they are more expensive, but even when a better hotel does not cost more it is chosen in only 38--45\% of answers. Respondents showed no position bias (the left plan was chosen in 48--53\% of answers).
+
+\subsection{Agreement Between Humans and Judges}
+\label{subsec:hv-agreement}
+
+The LLM judge was run on the same 48 pairs in two ways: with exactly the content shown to respondents and the same four-point question (\emph{form prompt}), and with the prompt used by the PTS selector (\emph{system prompt}). Every pair was judged in both presentation orders. The judge was Claude Opus 5.5 (recorded by the team; the output files themselves carry no model metadata), run as four independent sub-agents (one per prompt and order) that had no access to the survey results; the production system calls the default model of the Claude Code command-line interface, which may differ. A pair whose verdict flips when the order is swapped is treated as a tie.
+
+\begin{table}[htbp]
+\centering
+\caption{Agreement with human answers (set A / set B). Majority agreement excludes pairs with a tied human vote or a flipped LLM verdict.}
+\label{tab:hv-agreement}
+\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+\textbf{Judge} & \textbf{Per-answer agreement} & \textbf{Cohen's $\kappa$} & \textbf{Majority agreement} \\
+\midrule
+Human vs.\ human (reference) & 0.536 / 0.551 & -- & -- \\
+Fallback score & 0.593 / 0.659 & 0.19 / 0.31 & 0.690 / 0.744 \\
+LLM, form prompt & 0.519 / 0.602 & 0.05 / 0.17 & 0.590 / 0.667 \\
+LLM, system prompt & 0.536 / 0.592 & 0.09 / 0.18 & 0.575 / 0.649 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Human agreement is low.} Two respondents choose the same plan only 54--55\% of the time, and Krippendorff's $\alpha$ is 0.08 (A) to 0.16 (B). Personal taste dominates, so only majority trends can be compared.
+  \item \textbf{The LLM behaves like an additional human rater} (52--60\% per-answer agreement) but does not exceed the fallback score. The difference between the fallback score and the LLM is not significant (McNemar $p=0.10$/0.23 for the system prompt and 0.12/0.39 for the form prompt, sets A/B), so the evidence supports \emph{no improvement} rather than a deficit.
+  \item \textbf{The LLM is stable.} It keeps its verdict in 94--96\% of pairs when the order is swapped and chooses the left plan in 49--52\% of cases, so no position bias is observed. It agrees with the fallback score on 76--83\% of pairs.
+  \item \textbf{All judges are price-driven to a similar degree.} The cheaper plan is chosen by the human majority in 74--77\% of pairs, by the fallback score in 75\%, and by the LLM in 76--78\%.
+  \item \textbf{Pairs labeled clear are not easier for the judges.} On these pairs, human agreement is 54--62\% for the fallback score and 45--55\% for the LLM, similar to or below close pairs (49--61\%) and below medium pairs (64--82\%). The margin is driven mainly by travel distance and WPR, which respondents weigh little, whereas they value budget compliance and attraction diversity.
+\end{itemize}
+
+\subsection{Recommended Improvements}
+\label{subsec:hv-improvements}
+
+\begin{enumerate}[leftmargin=*]
+  \item \textbf{Judge both orders.} Query the LLM with both presentation orders and accept its verdict only if both agree; otherwise fall back to the deterministic score. The observed flip rate (4--6\%) makes this inexpensive, and the matches can run in parallel.
+  \item \textbf{Re-weight the criteria} of both the prompt and the fallback score toward budget compliance and attraction diversity, reduce the weight of travel distance, and re-measure agreement on the clear pairs.
+  \item \textbf{Remove strategy names} (for example, cost-efficient) from the system prompt, since respondents never saw them.
+  \item \textbf{Use the four-point scale} so that the judge can express uncertainty, and let the fallback score decide close pairs.
+  \item \textbf{Calibrate with human data:} use high-consensus pairs as few-shot examples and validate on the remaining pairs.
+  \item \textbf{Collect more ratings:} reduce the pool to about 24 pairs and target at least five valid ratings per pair, which is required for a conclusive answer to R1.1.
+\end{enumerate}
+
+\end{document}

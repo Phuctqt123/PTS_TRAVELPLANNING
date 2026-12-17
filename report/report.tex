@@ -1,0 +1,92 @@
+% 'draft' mode can be used to speed up compilation
+\documentclass[twoside]{hcmut-report}
+\usepackage{subfiles}
+\usepackage{codespace}
+\usepackage{float}
+% Diagrams (loaded once here so every chapter can use them)
+\usepackage{tikz}
+\usetikzlibrary{positioning}
+% Draft watermark
+% https://github.com/callegar/LaTeX-draftwatermark
+\usepackage{pdflscape}
+% Encodings
+\usepackage{gensymb,textcomp}
+
+% Better tables
+% Wide tables go to https://tex.stackexchange.com/q/332902
+\usepackage{array,longtable,multicol,multirow,siunitx,tabularx}
+
+% Better enum
+\usepackage{enumitem}
+
+% Graphics
+\usepackage{caption,float}
+
+% Add options for figures, like max width, framing, etc.
+\usepackage[export]{adjustbox}
+
+% References
+% Use \Cref{} instead of \ref{}
+\usepackage[nameinlink]{cleveref}
+
+% FOR DEMONSTRATION PURPOSES, REMOVE IN PRODUCTION
+\usepackage{mwe}
+
+% Sub-preambles
+% https://github.com/MartinScharrer/standalone
+
+% Configurations
+% Cover-page fields (layout defined by \coverpage in hcmut-report.cls)
+\coursename{Specialized Project Report}
+\title{Reinforcement Learning-Based Personal Travel Solver with User Feedback and Tournament Pairwise Reasoning}
+\major{Artificial Intelligent}
+\supervisorone{PhD. Nguyen Quoc Minh}
+\studentone{Bui Dinh Phuc (2312664)}
+\studenttwo{Hoang Duc Hieu Anh (2352030)}
+% Optional: \supervisortwo{Supervisor's Name}
+% Optional: \reporttime{November 2026}
+
+% Allow page breaks inside align* environment
+%\allowdisplaybreaks{}
+
+% Makes a lot of things blue, avoid at all costs
+%\everymath{\color{blue}}
+
+% Set depth of numbering for counters
+\AtBeginDocument{\counterwithin{lstlisting}{section}}
+
+% Rename some sections
+%\AtBeginDocument{\renewcommand*{\contentsname}{Contents}}
+%\AtBeginDocument{\renewcommand*{\refname}{References}}
+%\AtBeginDocument{\renewcommand*{\bibname}{References}}
+
+% Custom commands
+%\newcommand*\mean[1]{\bar{#1}}
+
+\begin{document}
+\coverpage%
+\begingroup
+\setstretch{1}
+\tableofcontents
+\endgroup
+\clearpage
+
+%include chapters
+\subfile{chapters/Introduction.tex}
+\subfile{chapters/Architecture.tex}
+\subfile{chapters/Implementation.tex}
+\subfile{chapters/DISC.tex}
+\subfile{chapters/FusionLayer.tex}
+\subfile{chapters/DataEnrichment.tex}
+\subfile{chapters/Evaluation.tex}
+\subfile{chapters/DQN.tex}
+\subfile{chapters/HumanValidation.tex}
+\subfile{chapters/Testing.tex}
+\subfile{chapters/Roadmap.tex}
+\subfile{chapters/Conclusion.tex}
+\subfile{chapters/Appendix.tex}
+
+
+%report1
+
+\end{document}

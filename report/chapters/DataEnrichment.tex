@@ -1,0 +1,155 @@
+\documentclass[../report.tex]{subfiles}
+\begin{document}
+\newpage
+\section{Data Enrichment: Extending the Candidate Data to Hanoi}
+\label{sec:data-enrichment}
+
+\subsection{Motivation}
+\label{subsec:data-motivation}
+
+All experiments in the published paper use one route (Ho Chi Minh City to Da Nang) and a pool of 302 local candidates. Reviewers R1.2 and R2.1 asked whether the framework generalizes beyond this single setting. The data enrichment workstream therefore collected a second city, Hanoi, with the same schema, and enlarged the Da Nang pool. Because the retrieval layer filters candidates by the destination city, a new city can be added purely as data, without code changes. This section documents the collected data, its quality checks, and a first multi-city evaluation.
+
+\subsection{Collected Dataset}
+\label{subsec:data-dataset}
+
+Table~\ref{tab:data-counts} compares the original and enriched repositories. The enriched release (PTS\_Multi) keeps every original Da Nang row (except one closing time normalized from 24:00 to 23:59), adds 50 attractions and 50 hotels to Da Nang, and adds a complete Hanoi pool, raising the total from 302 to 802 candidates.
+
+\begin{table}[htbp]
+\centering
+\caption{Candidate counts before and after enrichment.}
+\label{tab:data-counts}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+\textbf{City / release} & \textbf{Attractions} & \textbf{Restaurants} & \textbf{Hotels} & \textbf{Total} \\
+\midrule
+Da Nang (original) & 50 & 202 & 50 & 302 \\
+Da Nang (enriched) & 100 & 202 & 100 & 402 \\
+Hanoi (new) & 100 & 200 & 100 & 400 \\
+\midrule
+\textbf{Total (enriched)} & \textbf{200} & \textbf{402} & \textbf{200} & \textbf{802} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The Hanoi pool has a distinct profile. Attractions are dominated by history (64 items), architecture (47), family (31), and museums (19), and there is no beach tag, as expected for Hanoi; 66\% of attractions are free of charge. Restaurants are mostly Vietnamese (97) and street food (36), followed by vegetarian (19), Japanese (15), seafood (10), Korean (9), French (7), and Italian (7). Hotels cover all five room types (33 private, 27 deluxe, 15 family, 15 shared, 10 suites) with nightly prices from 8 to 758~USD (median 77.5~USD). Entrance fees for well-known sites (for example, 2.80~USD for the Temple of Literature and 2.00~USD for Hoa Lo Prison) were taken from public price lists; no dated record of the check is kept, so it should be repeated before the data are reused.
+
+\subsection{Collection and Standardization Pipeline}
+\label{subsec:data-pipeline}
+
+Each candidate passes through four steps:
+\begin{enumerate}[leftmargin=*]
+  \item \textbf{Discovery:} identify candidate places for the city.
+  \item \textbf{Geocoding:} obtain coordinates from OpenStreetMap through Nominatim.
+  \item \textbf{Enrichment:} add price, opening hours, visit duration, rating, and tags from the project's tag taxonomy.
+  \item \textbf{Validation:} check the schema and tags, then export CSV and JSON files.
+\end{enumerate}
+The output keeps exactly the 11 attraction fields, 9 restaurant fields, and 10 hotel fields of the original repository (Table~\ref{tab:arch-schema}).
+
+\subsection{Data Quality Checks}
+\label{subsec:data-quality}
+
+Table~\ref{tab:data-quality} summarizes automated checks run before the data was installed. The original Da Nang files were backed up before replacement.
+
+\begin{table}[htbp]
+\centering
+\caption{Data quality checks on the enriched release.}
+\label{tab:data-quality}
+\small
+\begin{tabularx}{\textwidth}{@{}X p{6.4cm}@{}}
+\toprule
+\textbf{Check} & \textbf{Result} \\
+\midrule
+Same columns as the original schema & Pass \\
+Unique identifiers; no duplicate names within a city & Pass \\
+Opening hours in HH:MM--HH:MM format & Pass (200/200) \\
+Original Da Nang rows preserved & Pass (one closing time normalized from 24:00 to 23:59) \\
+Coordinates within the city & 20 attractions more than 25~km from the center (12 in Hanoi, 8 in Da Nang) \\
+Duplicate coordinates & 9 restaurants share coordinates in groups of 2--3 (possibly the same building) \\
+Missing tags & 6 Da Nang restaurants (inherited from the original data) \\
+Tag vocabulary & 11 new hotel tags (e.g., near the beach, spa, resort, boutique); no errors \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Multi-City Evaluation}
+\label{subsec:data-eval}
+
+\paragraph{Setup.} The benchmark protocol of the paper (Section~\ref{subsec:eval-setup}) was re-run for each city with the same random seed, so that the 120 requests have the same trip length, party size, preferences, cuisine, room type, and survey answers; only the destination, the dates, and the absolute budgets, which are re-pegged to the cost floor of each configuration, change. Real Hanoi flights were collected from Google Flights through SerpApi for an outbound date of 5 December 2026 and return dates from 7 to 11 December (12 options per leg). As in the extended evaluation, the LLM and OSRM were disabled so that results are deterministic.
+
+\paragraph{Hanoi results.} Table~\ref{tab:data-hanoi} shows that the system plans Hanoi trips without modification and keeps a large overall margin over both baselines (it ties Greedy on the very-tight tier).
+
+\begin{table}[htbp]
+\centering
+\caption{Final Pass Rate on 120 requests from Ho Chi Minh City to Hanoi (95\% bootstrap CI for the overall rate).}
+\label{tab:data-hanoi}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\textbf{Method} & \textbf{Comfortable} & \textbf{Tight} & \textbf{Very tight} & \textbf{Overall} \\
+\midrule
+Greedy & 0.450 & 0.500 & 0.125 & 0.358 [0.275, 0.442] \\
+Direct & 0.650 & 0.125 & 0.025 & 0.267 [0.192, 0.350] \\
+\textbf{Improved PTS} & \textbf{0.900} & \textbf{0.750} & \textbf{0.125} & \textbf{0.592} [0.500, 0.683] \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Comparison across cities.} Table~\ref{tab:data-cities} compares the Improved PTS on three configurations. The first row re-runs the paper setting in November 2026; it reproduces the published overall rate (0.675) but not the per-tier split (published: 0.875 / 0.900 / 0.250). Row 1 uses the original flight snapshot without six-day returns, whereas rows 2--3 use complete snapshots; with the original snapshot, the enriched Da Nang data reaches 0.583.
+
+\begin{table}[htbp]
+\centering
+\caption{Final Pass Rate of the Improved PTS across data releases and cities.}
+\label{tab:data-cities}
+\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\textbf{Configuration} & \textbf{Comfortable} & \textbf{Tight} & \textbf{Very tight} & \textbf{Overall} \\
+\midrule
+Da Nang, original data (paper reproduction) & 0.900 & 0.925 & 0.200 & 0.675 \\
+Da Nang, enriched data & 0.925 & 0.900 & 0.100 & 0.642 \\
+Hanoi, enriched data & 0.900 & 0.750 & 0.125 & 0.592 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The lower overall rate with the enriched Da Nang data should not be read as a loss of quality. Each request's budget is defined relative to the cheapest plan the system can build from the available data (Section~\ref{subsec:eval-setup}). The new data contains cheaper deluxe rooms and suites and more free attractions, which lowers this cost floor; the absolute budgets of the same 120 requests fall by about 25\% on average (from 15.9 to 11.9 million VND), making the very-tight tier harder.
+
+\subsection{Failure Analysis}
+\label{subsec:data-failures}
+
+Table~\ref{tab:data-failures} counts the failed checks of the Improved PTS (a plan can fail several checks).
+
+\begin{table}[htbp]
+\centering
+\caption{Failed checks of the Improved PTS per configuration (120 requests each).}
+\label{tab:data-failures}
+\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\textbf{Configuration} & \textbf{Budget} & \textbf{Cuisine} & \textbf{Daily time} & \textbf{Return flight} \\
+\midrule
+Da Nang, original data & 30 & 14 & 1 & 10 \\
+Da Nang, enriched data & 38 & 14 & 7 & 0 \\
+Hanoi, enriched data & 35 & 14 & 12 & 0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Budget and cuisine} failures are common to all cities. The 14 cuisine failures are intentional: 35\% of very-tight requests ask for cuisines that do not exist in the data, so no method can satisfy them.
+  \item \textbf{Daily time} failures increase sharply with the enriched data. In all 12 Hanoi cases, the planner placed one or more remote attractions, such as Ba Vi National Park (about 50~km away, 5 hours), the Perfume Pagoda, Duong Lam ancient village, Dong Quan Lake (Soc Son), or Quang Phu Cau incense village, on a single day, producing 13--18 hours of activity against a 9-hour limit. The 7 Da Nang cases exceed the limit only slightly (9.1--12.5 hours); two involve new remote eco-tourism sites, and the others stack several long visits, some from the original data, on one day. The root cause is that the planner checks the daily time limit only after planning (Section~\ref{subsec:arch-planning}).
+  \item \textbf{Return flight} failures in the paper reproduction come from the frozen flight snapshot, which lacks return flights for six-day trips (Section~\ref{subsec:eval-snapshot}). The enriched runs use a complete snapshot.
+\end{itemize}
+
+\subsection{Findings and Next Steps}
+\label{subsec:data-next}
+
+The enriched data is clean and directly usable, and the framework transfers to a second city without code changes, which partly answers reviewers R1.2 and R2.1. The evaluation also revealed that richer data exposes a planner weakness rather than a data defect. The next steps are:
+\begin{enumerate}[leftmargin=*]
+  \item mark remote attractions with an explicit tag (for example, day trip) and verify their durations;
+  \item impose the daily time limit as a constraint inside the solver and schedule day trips separately;
+  \item confirm the nine restaurants with duplicate coordinates and add tags to the six untagged restaurants;
+  \item agree on whether the new hotel tags join the standard taxonomy;
+  \item extend the evaluation to more cities and longer routes.
+\end{enumerate}
+
+\end{document}

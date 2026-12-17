@@ -1,0 +1,69 @@
+\documentclass[../report.tex]{subfiles}
+\begin{document}
+\newpage
+\section{Introduction}
+\label{sec:intro}
+
+\subsection{Context}
+\label{subsec:intro-context}
+
+Travel planning requires many interdependent decisions: outbound and return flights, accommodation, restaurants, attractions, local transportation, daily time allocation, and the total budget. A useful planner must produce an itinerary that is \emph{feasible} with respect to explicit constraints and, at the same time, \emph{personalized} to preferences that the traveler often does not state completely. Two travelers who submit almost identical requests may expect very different plans because one cares about local food and cultural sites, whereas another values low cost and a relaxed pace.
+
+The original Personal Travel Solver (PTS) of Shao et al.~\cite{shao2025pts} formulates personalized travel planning as a hybrid problem in which a large language model (LLM) and a numerical solver cooperate. A Translator module converts a natural-language request into structured constraints, a Search module retrieves candidates, a Preference Encode module infers user preferences, a Re-rank module filters candidates, and a Planning module produces feasible itineraries. Separating language understanding from constraint satisfaction makes the architecture a strong foundation, but several obstacles appear when such a system is deployed for real users.
+
+\subsection{Problem Statement}
+\label{subsec:intro-problem}
+
+This project addresses three practical limitations of the original design:
+\begin{enumerate}[leftmargin=*]
+  \item \textbf{Static candidate pools.} A benchmark-style repository does not reflect current flight schedules, prices, hotel availability, or local mobility conditions.
+  \item \textbf{Cold-start preferences.} A new user has no review history or prior interactions, so every user initially receives the same default preference weights.
+  \item \textbf{Coarse feedback.} Selecting one complete plan does not mean that the user likes every component of it. A user may accept the hotel, reject the restaurants, and ask for less travel on one day.
+\end{enumerate}
+The guiding research question is therefore: \emph{how can a travel-planning system generate feasible itineraries while continuously adapting to the preferences of each individual user?}
+
+\subsection{Objectives and Scope}
+\label{subsec:intro-objectives}
+
+The project develops and evaluates an \emph{Improved PTS} with the following objectives:
+\begin{enumerate}[leftmargin=*]
+  \item build a real-data candidate retrieval layer with fallback repositories (Section~\ref{sec:architecture});
+  \item represent preferences dynamically through onboarding, personalized weights, and multi-level preference memory (Sections~\ref{sec:architecture} and~\ref{sec:disc-onboarding});
+  \item combine constraint-aware optimization with tournament-style pairwise selection and component-level feedback (Section~\ref{sec:architecture});
+  \item evaluate the system rigorously, including a comparison with the original PTS, scalability tests, and simulation-based personalization tests (Section~\ref{sec:evaluation});
+  \item replace the rule-based plan-repair decision with a learned Deep Q-Network policy (Section~\ref{sec:dqn});
+  \item extend the candidate data from Da Nang to a second city, Hanoi (Section~\ref{sec:data-enrichment});
+  \item validate the LLM pairwise judge against human preferences (Section~\ref{sec:human-validation}).
+\end{enumerate}
+The prototype focuses on domestic trips from Ho Chi Minh City (SGN) to Da Nang (DAD), and, after the data enrichment work, to Hanoi (HAN).
+
+\subsection{Publication Status}
+\label{subsec:intro-publication}
+
+The core system was submitted to EAI FISAT 2026 under the title \emph{Reinforcement Learning Enhanced Personal Travel Solver with User Feedback Loop Learning and Tournament Pairwise Reasoning Selector} and was accepted subject to revision. Table~\ref{tab:intro-reviews} lists the reviewers' requests and the part of this report that answers each of them.
+
+\begin{table}[htbp]
+\centering
+\caption{Reviewer requests from EAI FISAT 2026 and where they are addressed.}
+\label{tab:intro-reviews}
+\small
+\begin{tabularx}{\textwidth}{@{}p{1.6cm}X p{3.2cm}@{}}
+\toprule
+\textbf{ID} & \textbf{Request} & \textbf{Addressed in} \\
+\midrule
+R1.1 & Validate the LLM pairwise judge against human preferences. & Section~\ref{sec:human-validation} \\
+R1.2, R2.1 & Evaluate beyond the single SGN--DAD route; show that CP-SAT remains stable on denser data. & Sections~\ref{sec:evaluation} (B2) and~\ref{sec:data-enrichment} \\
+R1.3 & Compare directly with the original PTS. & Section~\ref{sec:evaluation} (B1) \\
+R1.4 & Report per-tier sample sizes and confidence intervals. & Section~\ref{sec:evaluation} (B1) \\
+R2.2 & Test whether small ablation differences are statistically significant. & Section~\ref{sec:evaluation} \\
+R2.3 & Validate the onboarding survey against random or uniform weights. & Sections~\ref{sec:evaluation} (B3) and~\ref{sec:disc-onboarding} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Report Organization}
+\label{subsec:intro-organization}
+
+Section~\ref{sec:architecture} describes the Improved PTS architecture, and Section~\ref{sec:implementation} documents its implementation module by module, with the planner parameters, the reranking rule, and the CP-SAT model. Section~\ref{sec:disc-onboarding} presents the DISC-based onboarding questionnaire for cold-start users, and Section~\ref{sec:fusion} explains how the resulting profile is fused with the trip request, validated for the ASTOR stage (with a first ASTOR pilot that ranks generated plans by priority tiers), gated before execution, and kept in trip sessions. Section~\ref{sec:data-enrichment} documents the extension of the candidate data to Hanoi and its multi-city evaluation. Section~\ref{sec:evaluation} reports the main experiments and the extended evaluation protocol (B1--B3). Section~\ref{sec:dqn} introduces the learned plan-repair policy. Section~\ref{sec:human-validation} compares the LLM judge with human raters. Section~\ref{sec:testing} reports the automated tests, the integration artifacts, and the conditions needed to reproduce the results, and Section~\ref{sec:roadmap} orders the remaining work into milestones. Section~\ref{sec:conclusion} summarizes the findings, limitations, and future work. The appendices list the configuration variables, the HTTP API, the full DISC questionnaire, the data schemas, an excerpt of a Fusion IR, and a glossary.
+
+\end{document}
