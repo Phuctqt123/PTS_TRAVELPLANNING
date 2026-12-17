@@ -235,7 +235,8 @@ def cover_required_types(prep, directives):
     PTS keeps only the top-k reranked attractions. A hard ``must`` visit type, or a soft
     preferred one, can vanish at that step before the solver ever sees it. For each such
     type missing from the pool, the best-ranked attractions of that type from the full
-    destination search are added back (at most one per trip day).
+    destination search are added back (at most one per trip day). When ``must_not``
+    removes part of the pool, it is refilled with the next best allowed attractions.
     """
     import dataclasses
 
@@ -258,7 +259,9 @@ def cover_required_types(prep, directives):
         present = set().union(*(PlannerSolver._row_tags(value) for value in pool["tags"] if usable(value)))
     missing = [(name, tag, hard) for name, tag, hard in wanted if tag.casefold() not in present]
     report = {"added": {}, "unavailable": []}
-    if not missing:
+    usable_count = int(pool["tags"].map(usable).sum()) if forbidden and not pool.empty and "tags" in pool.columns else len(pool)
+    shortfall = len(pool) - usable_count
+    if not missing and not shortfall:
         return prep, report
     full = SearchEngine().attractions(prep.query)
     if full is None or full.empty or "tags" not in full.columns:
@@ -276,6 +279,14 @@ def cover_required_types(prep, directives):
         report["added"][name] = [int(value) for value in tagged["attraction_id"]]
         known.update(tagged["attraction_id"])
         extra.append(tagged)
+    if shortfall > 0:
+        # must_not removed part of the top-k pool: refill it with the next best allowed attractions,
+        # so the forbidden type does not also shrink the choice PTS needs for its time windows.
+        refill = ranked[ranked["tags"].map(usable) & ~ranked["attraction_id"].isin(known)].head(shortfall)
+        if not refill.empty:
+            report["added"]["refill_after_must_not"] = [int(value) for value in refill["attraction_id"]]
+            known.update(refill["attraction_id"])
+            extra.append(refill)
     if not extra:
         return prep, report
     merged = pd.concat([pool, *extra], ignore_index=True) if not pool.empty else pd.concat(extra, ignore_index=True)
