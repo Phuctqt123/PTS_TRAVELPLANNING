@@ -120,7 +120,7 @@
   \vfill
   {\bfseries HO CHI MINH CITY, \MakeUppercase{\@reporttime}\par}
   \vspace*{0.8cm}
-  \restoregeometry
   \end{titlepage}%
+  \restoregeometry
   \pagenumbering{arabic}}
 \AtEndOfClass{\RequirePackage{tikz}}
