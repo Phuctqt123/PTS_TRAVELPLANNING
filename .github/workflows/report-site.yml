@@ -1,0 +1,85 @@
+# Builds the ĐACN report PDF from report/ and publishes the reader page
+# (report/site/index.html) to the gh-pages branch, which GitHub Pages serves.
+# Runs on every push that touches report/ on the listed branches.
+name: Report site
+
+on:
+  push:
+    branches: [main, feat/astor-execution]
+    paths:
+      - "report/**"
+      - ".github/workflows/report-site.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: report-site
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Cache LaTeX packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/Tectonic
+          key: tectonic-${{ hashFiles('report/**/*.tex', 'report/*.cls', 'report/*.sty') }}
+          restore-keys: tectonic-
+
+      - name: Install Tectonic 0.17.0
+        run: |
+          curl -fsSL -o tectonic.tar.gz \
+            "https://github.com/tectonic-typesetting/tectonic/releases/download/tectonic%400.17.0/tectonic-0.17.0-x86_64-unknown-linux-musl.tar.gz"
+          tar -xzf tectonic.tar.gz
+          sudo mv tectonic /usr/local/bin/
+          tectonic --version
+
+      - name: Build PDF
+        working-directory: report
+        run: tectonic -X compile report.tex --outdir build
+
+      - name: Assemble site
+        env:
+          COMMIT_MSG: ${{ github.event.head_commit.message }}
+        run: |
+          mkdir -p _site
+          cp report/site/index.html _site/
+          cp report/graphics/hcmut.png _site/
+          cp report/build/report.pdf _site/report.pdf
+          touch _site/.nojekyll
+          python3 - <<'EOF'
+          import json, os
+          msg = (os.environ.get("COMMIT_MSG") or "").splitlines()
+          info = {
+              "repo": os.environ["GITHUB_REPOSITORY"],
+              "branch": os.environ["GITHUB_REF_NAME"],
+              "sha": os.environ["GITHUB_SHA"],
+              "message": msg[0] if msg else "",
+              "date": __import__("datetime").datetime.now(__import__("datetime").timezone.utc).isoformat(),
+              "size": os.path.getsize("_site/report.pdf"),
+          }
+          json.dump(info, open("_site/build.json", "w", encoding="utf-8"), ensure_ascii=False)
+          EOF
+
+      - name: Keep the PDF as a run artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: PTS_DACN_report
+          path: _site/report.pdf
+
+      - name: Publish to gh-pages
+        working-directory: _site
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git init -q -b gh-pages
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Report site from ${GITHUB_SHA::7} (${GITHUB_REF_NAME})"
+          git push -q -f "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" gh-pages

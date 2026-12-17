@@ -12,7 +12,7 @@ Reviewer R1.1 asked whether the LLM pairwise judge agrees with human preferences
 \subsection{Survey Design}
 \label{subsec:hv-design}
 
-Sixteen requests from the benchmark were selected, and six pairs of candidate plans were exported for each; the three core pairs per request, 48 real pairs in total, were used in the survey together with 4 attention-check (CHECK) pairs in which one plan clearly exceeds the budget. Pairs were labeled by difficulty according to the fallback-score margin (close, medium, clear). Each respondent saw 14 items: 12 real pairs drawn from 4 random requests, one CHECK pair, and one instruction item asking for a specific answer. For each pair the question was \emph{If you were this traveler, which plan would you prefer?}, answered on a four-point scale (definitely plan 1, slightly plan 1, slightly plan 2, definitely plan 2). Information shared by both plans was removed and the position of the two plans was randomized. The median completion time was 7--8.5 minutes.
+Sixteen requests from the benchmark were selected, and six pairs of candidate plans were exported for each; the three core pairs per request, 48 real pairs in total, were used in the survey together with 4 attention-check (CHECK) pairs~\cite{meade2012careless} in which one plan clearly exceeds the budget. Pairs were labeled by difficulty according to the fallback-score margin (close, medium, clear). Each respondent saw 14 items: 12 real pairs drawn from 4 random requests, one CHECK pair, and one instruction item asking for a specific answer. For each pair the question was \emph{If you were this traveler, which plan would you prefer?}, answered on a four-point scale (definitely plan 1, slightly plan 1, slightly plan 2, definitely plan 2). Information shared by both plans was removed and the position of the two plans was randomized. The median completion time was 7--8.5 minutes.
 
 \subsection{Responses and Filtering}
 \label{subsec:hv-filtering}
@@ -46,7 +46,7 @@ Price and budget compliance dominate the choices; the more diverse plan is prefe
 \subsection{Agreement Between Humans and Judges}
 \label{subsec:hv-agreement}
 
-The LLM judge was run on the same 48 pairs in two ways: with exactly the content shown to respondents and the same four-point question (\emph{form prompt}), and with the prompt used by the PTS selector (\emph{system prompt}). Every pair was judged in both presentation orders. The judge was Claude Opus 5.5 (recorded by the team; the output files themselves carry no model metadata), run as four independent sub-agents (one per prompt and order) that had no access to the survey results; the production system calls the default model of the Claude Code command-line interface, which may differ. A pair whose verdict flips when the order is swapped is treated as a tie.
+The LLM judge was run on the same 48 pairs in two ways: with exactly the content shown to respondents and the same four-point question (\emph{form prompt}), and with the prompt used by the PTS selector (\emph{system prompt}). Every pair was judged in both presentation orders. The judge was Claude Opus 5.5 (recorded by the team; the output files themselves carry no model metadata), run as four independent sub-agents (one per prompt and order) that had no access to the survey results; the production system calls the default model of the Claude Code command-line interface, which may differ. A pair whose verdict flips when the order is swapped is treated as a tie. Table~\ref{tab:hv-agreement} reports per-answer agreement, Cohen's $\kappa$~\cite{cohen1960kappa}, and majority agreement.
 
 \begin{table}[htbp]
 \centering
@@ -66,7 +66,7 @@ LLM, system prompt & 0.536 / 0.592 & 0.09 / 0.18 & 0.575 / 0.649 \\
 \end{table}
 
 \begin{itemize}[leftmargin=*]
-  \item \textbf{Human agreement is low.} Two respondents choose the same plan only 54--55\% of the time, and Krippendorff's $\alpha$ is 0.08 (A) to 0.16 (B). Personal taste dominates, so only majority trends can be compared.
+  \item \textbf{Human agreement is low.} Two respondents choose the same plan only 54--55\% of the time, and Krippendorff's $\alpha$~\cite{hayes2007krippendorff} is 0.08 (A) to 0.16 (B). Personal taste dominates, so only majority trends can be compared.
   \item \textbf{The LLM behaves like an additional human rater} (52--60\% per-answer agreement) but does not exceed the fallback score. The difference between the fallback score and the LLM is not significant (McNemar $p=0.10$/0.23 for the system prompt and 0.12/0.39 for the form prompt, sets A/B), so the evidence supports \emph{no improvement} rather than a deficit.
   \item \textbf{The LLM is stable.} It keeps its verdict in 94--96\% of pairs when the order is swapped and chooses the left plan in 49--52\% of cases, so no position bias is observed. It agrees with the fallback score on 76--83\% of pairs.
   \item \textbf{All judges are price-driven to a similar degree.} The cheaper plan is chosen by the human majority in 74--77\% of pairs, by the fallback score in 75\%, and by the LLM in 76--78\%.
@@ -77,7 +77,7 @@ LLM, system prompt & 0.536 / 0.592 & 0.09 / 0.18 & 0.575 / 0.649 \\
 \label{subsec:hv-improvements}
 
 \begin{enumerate}[leftmargin=*]
-  \item \textbf{Judge both orders.} Query the LLM with both presentation orders and accept its verdict only if both agree; otherwise fall back to the deterministic score. The observed flip rate (4--6\%) makes this inexpensive, and the matches can run in parallel.
+  \item \textbf{Judge both orders.} Query the LLM with both presentation orders, a common guard against the position bias of LLM judges~\cite{zheng2023judging,wang2024fair}, and accept its verdict only if both agree; otherwise fall back to the deterministic score. The observed flip rate (4--6\%) makes this inexpensive, and the matches can run in parallel.
   \item \textbf{Re-weight the criteria} of both the prompt and the fallback score toward budget compliance and attraction diversity, reduce the weight of travel distance, and re-measure agreement on the clear pairs.
   \item \textbf{Remove strategy names} (for example, cost-efficient) from the system prompt, since respondents never saw them.
   \item \textbf{Use the four-point scale} so that the judge can express uncertainty, and let the fallback score decide close pairs.

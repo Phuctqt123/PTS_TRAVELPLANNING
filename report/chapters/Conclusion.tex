@@ -7,7 +7,7 @@
 \subsection{Summary of Findings}
 \label{subsec:concl-summary}
 
-This report presented an Improved Personal Travel Solver that adds real-data retrieval, dynamic preferences, tournament pairwise selection, and component-level feedback to the original PTS, together with the research that followed its acceptance at EAI FISAT 2026.
+This report presented an Improved Personal Travel Solver that adds real-data retrieval, dynamic preferences, tournament pairwise selection, and component-level feedback to the original PTS, together with the research that followed its acceptance at EAI FISAT 2026~\cite{bui2026rlpts}.
 \begin{itemize}[leftmargin=*]
   \item On 120 budget-stratified requests, the system reaches a Final Pass Rate of 0.68, against 0.22 for Direct and 0.06 for Greedy. Real-data retrieval is the most influential component.
   \item Against a rebuilt original PTS on identical requests, the improvement is significant (0.51 to 0.66 in the controlled setting, 0.17 to 0.66 end to end); about two thirds of the end-to-end gain comes from the data layer.
@@ -48,33 +48,5 @@ Two cities, one origin & Multi-destination and larger-scale evaluation \\
 \label{subsec:concl-future}
 
 The immediate priorities are to (1) enforce a single cost function as a hard constraint through selection and every repair step and add the daily time constraint to the solver; (2) re-run the published benchmark with the completed flight snapshot; (3) judge every pair in both orders and re-weight the judging criteria toward budget compliance and attraction diversity; (4) evaluate the implemented DISC questionnaire with the B3 protocol; (5) collect at least five valid ratings per pair in a second survey round; and (6) connect the learned repair policy to the web demonstration so that real feedback can be collected.
-
-\begin{thebibliography}{9}
-
-\bibitem{shao2025pts}
-Z.~Shao, J.~Wu, W.~Chen, and X.~Wang,
-Personal Travel Solver: A preference-driven LLM-solver system for travel planning,
-in \emph{Proceedings of the 63rd Annual Meeting of the Association for Computational Linguistics}, 2025, pp.~27622--27642.
-
-\bibitem{xie2024travelplanner}
-J.~Xie, K.~Zhang, J.~Chen, et al.,
-TravelPlanner: A benchmark for real-world planning with language agents,
-in \emph{Proceedings of the International Conference on Machine Learning}, 2024.
-
-\bibitem{mnih2015dqn}
-V.~Mnih, K.~Kavukcuoglu, D.~Silver, et al.,
-Human-level control through deep reinforcement learning,
-\emph{Nature}, vol.~518, pp.~529--533, 2015.
-
-\bibitem{ortools}
-L.~Perron and F.~Didier,
-\emph{CP-SAT}, Google OR-Tools, \texttt{developers.google.com/optimization}.
-
-\bibitem{osrm}
-D.~Luxen and C.~Vetter,
-Real-time routing with OpenStreetMap data,
-in \emph{Proceedings of the 19th ACM SIGSPATIAL International Conference on Advances in Geographic Information Systems}, 2011, pp.~513--516.
-
-\end{thebibliography}
 
 \end{document}

@@ -45,7 +45,7 @@ The Translator converts a request such as ``Plan a 3-day trip from Ho Chi Minh C
 Retrieval follows a \emph{real-data first, fallback second} principle. Each provider caches responses on disk and falls back to a normalized repository when a service fails or a quota is exceeded.
 \begin{itemize}[leftmargin=*]
   \item \textbf{Flights:} SerpApi Google Flights for both legs; both fares are counted in the budget. A frozen snapshot (17 July 2026) is used for reproducible experiments.
-  \item \textbf{Local mobility:} road distances and durations from OSRM~\cite{osrm}; ride-hailing costs are estimated per leg, recommending a motorbike for short solo trips and a car for groups or long legs.
+  \item \textbf{Local mobility:} road distances and durations from OSRM~\cite{osrm} on OpenStreetMap data~\cite{haklay2008osm}; ride-hailing costs are estimated per leg, recommending a motorbike for short solo trips and a car for groups or long legs.
   \item \textbf{Attractions, restaurants, hotels:} a coordinate-verified repository. The Da Nang release used in the paper contains 50 attractions, 202 restaurants and 50 hotels (302 candidates); Section~\ref{sec:data-enrichment} extends it to 802 candidates in two cities.
 \end{itemize}
 All candidates share a common schema (Table~\ref{tab:arch-schema}), which allows new cities to be added without code changes.
@@ -94,7 +94,7 @@ where $\mathcal{F}$ contains semantic similarity, liked-attribute match, dislike
 S_{\mathrm{tag}}=0.15\,|T_j\cap L_u|-0.25\,|T_j\cap D_u|,
 \label{eq:arch-tag}
 \end{equation}
-with $S_{\mathrm{rating}}=\mathrm{rating}/10$ and $S_{\mathrm{price}}=\mathrm{price}/100$. Disliked tags are penalized more strongly than liked tags are rewarded. $S_{\mathrm{sem}}$ uses Gemini embeddings when configured and TF--IDF otherwise. The top $K=30$ attractions are passed to the planner; Section~\ref{subsec:eval-b2} shows that this value is sufficient.
+with $S_{\mathrm{rating}}=\mathrm{rating}/10$ and $S_{\mathrm{price}}=\mathrm{price}/100$. Disliked tags are penalized more strongly than liked tags are rewarded. $S_{\mathrm{sem}}$ uses Gemini embeddings~\cite{lee2025geminiembedding} when configured and TF--IDF~\cite{salton1988termweighting} otherwise. The top $K=30$ attractions are passed to the planner; Section~\ref{subsec:eval-b2} shows that this value is sufficient.
 
 \subsection{Constraint-Aware Plan Generation}
 \label{subsec:arch-planning}
@@ -104,14 +104,14 @@ In general form, the total cost is a hard constraint,
 C_{\mathrm{total}}=C^{\mathrm{out}}_{\mathrm{flight}}+C^{\mathrm{ret}}_{\mathrm{flight}}+C_{\mathrm{hotel}}+C_{\mathrm{dining}}+C_{\mathrm{attractions}}+C_{\mathrm{transport}}\le B,
 \label{eq:arch-budget}
 \end{equation}
-and the planner maximizes reward terms (preference, rating, diversity) minus penalty terms (budget, time, distance, rejection). In the prototype, attraction selection is a 0/1 knapsack solved with OR-Tools CP-SAT~\cite{ortools}: it maximizes $\sum_i(\mathrm{value}_i-w_{\mathrm{cost}}\,\mathrm{price}_i)\,x_i$ subject to the remaining budget, a total limit of $D\cdot\mathit{cap}$ attractions, and at least one attraction per day; the per-day cap is applied when attractions are assigned to days, and the time/distance strategy first tries a geographic heuristic and falls back to CP-SAT. The budget is reserved sequentially (flights, then hotel, then the rest), and the hotel price is capped at 45\% of the daily budget. Attractions are clustered geographically by day and routed with OSRM after selection. Four strategies produce distinct candidate plans: \emph{preference}, \emph{discovery}, \emph{cost-efficient}, and \emph{time/distance-efficient}.
+and the planner maximizes reward terms (preference, rating, diversity) minus penalty terms (budget, time, distance, rejection). Choosing attractions under budget and time limits is closely related to the orienteering and tourist trip design problems~\cite{vansteenwegen2011orienteering,gavalas2014ttdp}. In the prototype, attraction selection is a 0/1 knapsack~\cite{kellerer2004knapsack} solved with the constraint programming~\cite{rossi2006cphandbook} solver OR-Tools CP-SAT~\cite{ortools}: it maximizes $\sum_i(\mathrm{value}_i-w_{\mathrm{cost}}\,\mathrm{price}_i)\,x_i$ subject to the remaining budget, a total limit of $D\cdot\mathit{cap}$ attractions, and at least one attraction per day; the per-day cap is applied when attractions are assigned to days, and the time/distance strategy first tries a geographic heuristic and falls back to CP-SAT. The budget is reserved sequentially (flights, then hotel, then the rest), and the hotel price is capped at 45\% of the daily budget. Attractions are clustered geographically by day and routed with OSRM after selection. Four strategies produce distinct candidate plans: \emph{preference}, \emph{discovery}, \emph{cost-efficient}, and \emph{time/distance-efficient}.
 
 Two limitations of this instantiation are important for interpreting later results: the total budget is enforced only partially (restaurants and the day-filling step can still overshoot), and the 9-hour daily time limit is checked after planning rather than imposed as a solver constraint.
 
 \subsection{Tournament Pairwise Selection}
 \label{subsec:arch-selection}
 
-Instead of scoring all plans at once, the selector compares two plans at a time (tournament size $k=2$) in a round-robin; with four strategies this gives six matches, and the plan with the most wins is selected. Each match is judged by an LLM that returns a winner and a short reason. When the LLM is unavailable, a deterministic fallback score is used:
+Instead of scoring all plans at once, the selector compares two plans at a time (tournament size $k=2$) in a round-robin, a step inspired by the tournament selection of Agentar-Scale-SQL~\cite{wang2025agentarscalesql}; with four strategies this gives six matches, and the plan with the most wins is selected. Each match is judged by an LLM~\cite{zheng2023judging} that returns a winner and a short reason. When the LLM is unavailable, a deterministic fallback score is used:
 \begin{equation}
 \mathrm{fallback}=2.0\,S_{\mathrm{pref}}+1.5\,S_{\mathrm{constraint}}+1.0\,S_{\mathrm{budget}}-0.5\,S_{\mathrm{travel}}+0.5\,S_{\mathrm{div}},
 \label{eq:arch-fallback}
