@@ -1,0 +1,46 @@
+\documentclass[../report.tex]{subfiles}
+\begin{document}
+\newpage
+\section{Thesis Plan for Semester 262 (Weeks 1--15)}
+\label{sec:thesis-plan}
+
+This last section turns the roadmap of Section~\ref{sec:roadmap} into a week-by-week plan for the graduation thesis in semester 262. The thesis keeps the scope of this report and finishes what it leaves open: requirements that the solver executes and checks (M3--M4), selection by priority (M5), the learned repair policy inside the live loop (M6), and an independent evaluation with real users (M7). The thesis must contain a working prototype, the introduction, the methodology, the overall pipeline, and the dataset; drafts of all five already exist in this report (Sections~\ref{sec:intro}, \ref{sec:architecture}, \ref{sec:implementation}, and~\ref{sec:data-enrichment}), and the thesis will extend them.
+
+\subsection{Weekly Schedule}
+\label{subsec:plan-weeks}
+
+\begin{longtable}{@{}p{1.2cm}p{6.4cm}p{7.4cm}@{}}
+\caption{Thesis plan for semester 262. Each week ends with a short demonstration in the group meeting.}\label{tab:thesis-plan}\\
+\toprule
+\textbf{Week} & \textbf{Work} & \textbf{Deliverable and check} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Week} & \textbf{Work} & \textbf{Deliverable and check} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+1 & Freeze the thesis scope with the supervisor; merge the ASTOR execution branch; set up continuous integration and a versioned data release & Scope document; all tests pass on a clean checkout; dataset hash recorded \\
+2 & Add the missing flight snapshot for the multi-city data; translate session statuses into user-facing messages & Complete round trips without live providers; status messages in the web demonstration \\
+3 & M3: typed abstract syntax tree with Hard, Strong Soft, and Weak Soft classes linked to evidence & Schema and migration; unit tests for budget scope, negation, and numeric ranges \\
+4 & M3: priority graph with cycle and contradiction checks; conflict report shown to the user & Contradictory requests blocked with a reason; tests for semantic conflicts \\
+5 & M4: bind named places, units, and scopes to concrete candidates & Binding accuracy measured on a labeled request set \\
+6 & M4: compile distance, total cost, and daily time limits into CP-SAT with lexicographic tiers; verify every plan after solving & Every hard requirement compiled or blocked with a reason; timeouts and fallbacks reported \\
+7 & M5: priority-aware selector (hard feasibility, then tiers, then soft utility, then diversity); judge each pair in both orders & Sensitivity test per weight; agreement with the formula fallback reported \\
+8 & Mid-term review: thesis chapters on introduction, related work, methodology, pipeline, and dataset & Mid-term draft and demonstration to the supervisor \\
+9 & M6: connect the DQN repair policy to the trip session in shadow mode; log proposed and executed actions & Action log; no change to user-visible behavior \\
+10 & M6: retrain and compare the policy on held-out users, several seeds, and a simulator without the patience rule & Report of hard violations, broken locks, rounds, and latency versus the rule policy \\
+11 & M7: fix the request set, the splits, and the analysis plan; prepare the user-study form & Protocol fixed in advance; pilot with group members \\
+12 & M7: run the study with real travelers and the four-variant benchmark & Collected ratings with attention checks; inter-rater reliability \\
+13 & Analyze the results with confidence intervals and paired tests; update the pipeline and dataset chapters & Result tables and figures; failure analysis \\
+14 & Write the remaining chapters and the conclusion; prepare the camera-ready version of the paper if requested & Full thesis draft reviewed by the supervisor \\
+15 & Final revisions, slides, and demonstration video; rehearse the defense & Submitted thesis, slides, source code, and data release \\
+\end{longtable}
+
+\subsection{Risks and Fallbacks}
+\label{subsec:plan-risks}
+
+Three risks could delay the plan. First, live providers may change their quotas or prices; every experiment therefore uses a frozen snapshot, and live data is used only for spot checks. Second, the learned repair policy may not beat the rule policy on held-out users; in that case the thesis reports the negative result and keeps the rule policy in the live system, as M6 already prescribes. Third, recruiting enough participants for the user study may take longer than two weeks; the survey of Section~\ref{sec:human-validation} can then be extended with the same protocol, and the comparison is reported with its confidence intervals. Weeks 8 and 14 are review points at which the scope is adjusted with the supervisor if a milestone slips.
+
+\end{document}
