@@ -54,6 +54,7 @@
 % ---- Cover-page fields ---------------------------------------------------
 \newcommand*{\@coursename}{}
 \newcommand*{\@major}{}
+\newcommand*{\@committee}{}
 \newcommand*{\@supervisorone}{}
 \newcommand*{\@supervisortwo}{}
 \newcommand*{\@studentone}{}
@@ -64,6 +65,7 @@
   November\or December\fi\ \number\year}
 \newcommand*{\coursename}[1]{\renewcommand*{\@coursename}{#1}}
 \newcommand*{\major}[1]{\renewcommand*{\@major}{#1}}
+\newcommand*{\committee}[1]{\renewcommand*{\@committee}{#1}}
 \newcommand*{\supervisorone}[1]{\renewcommand*{\@supervisorone}{#1}}
 \newcommand*{\supervisortwo}[1]{\renewcommand*{\@supervisortwo}{#1}}
 \newcommand*{\studentone}[1]{\renewcommand*{\@studentone}{#1}}
@@ -89,9 +91,9 @@
 % course name, title, major, THESIS COMMITTEE block with ---o0o--- separator,
 % place and date. Positions are measured from the top-left corner of the
 % A4 page (595 x 842 pt) so the page does not depend on text flow.
-\newcommand{\hcmut@at}[4]{% x, y (pt from top-left), font, content
-  \node[anchor=north, inner sep=0pt, align=center, font=#3] at
-    ([xshift=#1pt, yshift=-#2pt]current page.north west) {#4};}
+\newcommand{\hcmut@at}[3]{% y (pt from the top), font, content; centred on the page
+  \node[anchor=north, inner sep=0pt, align=center, font=#2] at
+    ([yshift=-#1pt]current page.north) {#3};}
 \newcommand{\hcmut@row}[2]{\ifx#2\@empty\else
   \makebox[100pt][l]{#1} & #2\\\fi}
 \newcommand{\coverpage}{%
@@ -106,30 +108,30 @@
     \draw[line width=0.5pt]
       ([xshift=31pt,yshift=-39pt]current page.north west) rectangle
       ([xshift=-31pt,yshift=31pt]current page.south east);
-    \hcmut@at{326}{123}{\fontsize{12.5}{12.5}\selectfont}{%
+    \hcmut@at{123}{\fontsize{12.5}{12.5}\selectfont}{%
       Vietnam National University Ho Chi Minh City\\University of Technology}
-    \hcmut@at{326}{156}{\fontsize{12.5}{14}\selectfont}{Faculty of Computer Science and Engineering}
-    \hcmut@at{326}{200}{}{\includegraphics[height=94pt]{hcmut.png}}
-    \hcmut@at{326}{347}{\bfseries\fontsize{14.75}{23}\selectfont}{%
+    \hcmut@at{156}{\fontsize{12.5}{14}\selectfont}{Faculty of Computer Science and Engineering}
+    \hcmut@at{200}{}{\includegraphics[height=94pt]{hcmut.png}}
+    \hcmut@at{347}{\bfseries\fontsize{14.75}{23}\selectfont}{%
       \parbox{200pt}{\centering\MakeUppercase{\@coursename}}}
-    \hcmut@at{326}{419}{\bfseries\fontsize{19.9}{30}\selectfont}{%
+    \hcmut@at{419}{\bfseries\fontsize{19.9}{30}\selectfont}{%
       \parbox{400pt}{\centering\@title}}
-    \hcmut@at{326}{507}{\fontsize{11.7}{14}\selectfont}{Major: \@major}
+    \hcmut@at{507}{\fontsize{11.7}{14}\selectfont}{Major: \@major}
     \node[anchor=north west, inner sep=0pt, font=\fontsize{11.75}{14}\selectfont] at
-      ([xshift=122pt, yshift=-548pt]current page.north west) {%
+      ([xshift=145pt, yshift=-548pt]current page.north west) {%
       \renewcommand{\arraystretch}{1.46}%
       \begin{tabular}{@{}l@{}}
-        \textbf{THESIS COMMITTEE:}\\[-1pt]
+        \makebox[146pt][l]{\textbf{THESIS COMMITTEE:}}\@committee\\[-1pt]
         \hspace{46pt}\begin{tabular}{@{}l@{}p{216pt}@{}}
           \hcmut@row{SUPERVISOR 1:}{\@supervisorone}
           \hcmut@row{SUPERVISOR 2:}{\@supervisortwo}
-          \multicolumn{2}{@{}c@{}}{\rule{0pt}{17pt}---o0o---}\\
+          \multicolumn{2}{@{}l@{}}{\rule{0pt}{17pt}\makebox[215pt][c]{---o0o---}}\\
           \hcmut@row{STUDENT 1:}{\@studentone}
           \hcmut@row{STUDENT 2:}{\@studenttwo}
           \hcmut@row{STUDENT 3:}{\@studentthree}
         \end{tabular}
       \end{tabular}};
-    \hcmut@at{326}{757}{\fontsize{12}{14}\selectfont}{Ho Chi Minh City, \ \@reporttime}
+    \hcmut@at{757}{\fontsize{12}{14}\selectfont}{Ho Chi Minh City, \ \@reporttime}
   \end{tikzpicture}%
   \null
   \end{titlepage}%
